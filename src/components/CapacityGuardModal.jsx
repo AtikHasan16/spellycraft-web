@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { HiExclamationTriangle, HiArrowPath } from "react-icons/hi2";
 import apiClient from "../services/apiClient";
 
-const MAX_CONCURRENT_USERS = 50;
+const envLimit = Number(import.meta.env?.VITE_MAX_CONCURRENT_USERS);
+const MAX_CONCURRENT_USERS = Number.isFinite(envLimit) && envLimit > 0 ? envLimit : 500;
 
 export default function CapacityGuardModal() {
   const [isOverCapacity, setIsOverCapacity] = useState(false);
