@@ -22,6 +22,11 @@ import {
   saveSpellingMastery,
 } from "../utils/spellingMastery";
 import {
+  getNextDrillIndex,
+  loadDrillPosition,
+  saveDrillPosition,
+} from "../utils/drillPosition";
+import {
   buildSpellingGroups,
   buildSpellingMistakes,
   paginateSpellingGroups,
@@ -180,11 +185,14 @@ export default function SpellingPage() {
   const saveSpellingResult = async (word, outcome, topic, index) => {
     try {
       recordLocalMastery(topic, word, outcome);
+      if (viewMode === "drill" && !mistakesOnly) {
+        saveDrillPosition("spelling", masteryOwnerId, topic, index);
+      }
     } catch (error) {
       console.error("Could not save local spelling mastery:", error);
       showErrorAlert(
         "Mastery Not Saved",
-        "Your spelling result could not be saved in this browser. Please check browser storage and try again.",
+        "Your spelling result or resume position could not be saved in this browser. Please check browser storage and try again.",
       );
       return false;
     }
@@ -196,7 +204,7 @@ export default function SpellingPage() {
           topic,
           word: word.word,
           isCorrect: outcome === "know",
-          currentIndex: index,
+          lastIndex: index,
         });
         if (result.data?.success && result.data.data) {
           setUserProgress(result.data.data);
@@ -303,6 +311,22 @@ export default function SpellingPage() {
             userName: user?.name,
           },
         });
+        let remoteProgress = null;
+        if (user?.id) {
+          try {
+            const progress = await apiClient.get("/spelling/progress", {
+              params: { userId: user.id, topic: group.title },
+            });
+            remoteProgress = progress.data?.data;
+          } catch (error) {
+            console.warn(
+              onlyMistakes
+                ? "Could not load saved spelling mistakes:"
+                : "Could not load spelling resume position:",
+              error,
+            );
+          }
+        }
         let loaded = res.data?.data || [];
         // Some uploaded groups return no rows by topic; fall back to the
         // caller's visible corpus rather than showing an empty drill.
@@ -322,17 +346,7 @@ export default function SpellingPage() {
 
         setWords(loaded);
         if (onlyMistakes) {
-          let legacyMistakes = [];
-          if (user?.id) {
-            try {
-              const progress = await apiClient.get("/spelling/progress", {
-                params: { userId: user.id, topic: group.title },
-              });
-              legacyMistakes = progress.data?.data?.incorrectWords || [];
-            } catch (error) {
-              console.warn("Could not load saved spelling mistakes:", error);
-            }
-          }
+          const legacyMistakes = remoteProgress?.incorrectWords || [];
           const savedMistakes = getSpellingMistakes(masteryRef.current, group.title).map(
             (entry) => entry.word,
           );
@@ -350,7 +364,16 @@ export default function SpellingPage() {
           setMistakesList([...mistakesByKey.values()]);
         }
         if (loadWordsRequestId.current !== requestId || !isMountedRef.current) return;
-        setCurrentIndex(0);
+        const cloudHasAnswers = [
+          ...(remoteProgress?.masteredWords || []),
+          ...(remoteProgress?.incorrectWords || []),
+        ].length > 0;
+        const lastIndex = cloudHasAnswers
+          ? remoteProgress.lastIndex
+          : loadDrillPosition("spelling", masteryOwnerId, group.title);
+        setCurrentIndex(
+          onlyMistakes ? 0 : getNextDrillIndex(lastIndex, loaded.length),
+        );
       } catch (err) {
         if (loadWordsRequestId.current === requestId && isMountedRef.current) {
           console.error("Failed to load spelling words:", err);
@@ -361,7 +384,7 @@ export default function SpellingPage() {
         }
       }
     },
-    [user],
+    [masteryOwnerId, user],
   );
 
   const handleStartDrill = useCallback((group, isMistakes = false) => {
