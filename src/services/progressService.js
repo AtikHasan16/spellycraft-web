@@ -1,11 +1,25 @@
-import { supabase } from "./supabaseClient";
-import { requireSupabaseUserId, toCamel } from "./dataMappers";
+import { supabase } from "./supabaseClient.js";
+import { requireSupabaseUserId, toCamel } from "./dataMappers.js";
 
-async function fallbackRecordSpelling({ p_topic, p_word, p_is_correct, p_last_index }) {
-  const { data: { user } } = await supabase.auth.getUser();
+async function resolvePreservedLastIndex(client, table, userId, topic, lastIndex) {
+  if (lastIndex !== undefined && lastIndex !== null) {
+    return Math.max(0, Number.parseInt(lastIndex, 10) || 0);
+  }
+  const { data, error } = await client
+    .from(table)
+    .select("last_index")
+    .eq("user_id", userId)
+    .eq("topic", topic)
+    .maybeSingle();
+  if (error) throw error;
+  return Math.max(0, Number.parseInt(data?.last_index, 10) || 0);
+}
+
+async function fallbackRecordSpelling({ p_topic, p_word, p_is_correct, p_last_index }, client = supabase) {
+  const { data: { user } } = await client.auth.getUser();
   if (!user?.id) throw new Error("Authentication is required to save progress");
 
-  const { data: existing } = await supabase
+  const { data: existing } = await client
     .from("spelling_progress")
     .select("*")
     .eq("user_id", user.id)
@@ -28,11 +42,11 @@ async function fallbackRecordSpelling({ p_topic, p_word, p_is_correct, p_last_in
     topic: p_topic,
     mastered_words: [...mastered],
     incorrect_words: [...incorrect],
-    last_index: Math.max(0, p_last_index || 0),
+    last_index: Math.max(0, (p_last_index ?? existing?.last_index) || 0),
     updated_at: new Date().toISOString(),
   };
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from("spelling_progress")
     .upsert(payload, { onConflict: "user_id,topic" })
     .select()
@@ -46,11 +60,11 @@ async function fallbackRecordSpelling({ p_topic, p_word, p_is_correct, p_last_in
   };
 }
 
-async function fallbackRecordFlashcard({ p_topic, p_word, p_status, p_last_index }) {
-  const { data: { user } } = await supabase.auth.getUser();
+async function fallbackRecordFlashcard({ p_topic, p_word, p_status, p_last_index }, client = supabase) {
+  const { data: { user } } = await client.auth.getUser();
   if (!user?.id) throw new Error("Authentication is required to save progress");
 
-  const { data: existing } = await supabase
+  const { data: existing } = await client
     .from("flashcard_progress")
     .select("*")
     .eq("user_id", user.id)
@@ -75,11 +89,11 @@ async function fallbackRecordFlashcard({ p_topic, p_word, p_status, p_last_index
     known_words: [...known],
     unknown_words: [...unknown],
     forgot_words: [...forgot],
-    last_index: Math.max(0, p_last_index || 0),
+    last_index: Math.max(0, (p_last_index ?? existing?.last_index) || 0),
     updated_at: new Date().toISOString(),
   };
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from("flashcard_progress")
     .upsert(payload, { onConflict: "user_id,topic" })
     .select()
@@ -94,9 +108,9 @@ async function fallbackRecordFlashcard({ p_topic, p_word, p_status, p_last_index
   };
 }
 
-async function callProgressRpc(functionName, parameters) {
+async function callProgressRpc(functionName, parameters, client = supabase) {
   try {
-    const { data, error } = await supabase.rpc(functionName, parameters);
+    const { data, error } = await client.rpc(functionName, parameters);
     if (!error && data && typeof data === "object") {
       return data;
     }
@@ -111,9 +125,9 @@ async function callProgressRpc(functionName, parameters) {
 
   // Graceful fallback to table-level upsert if RPC is missing
   if (functionName === "record_spelling_result") {
-    return fallbackRecordSpelling(parameters);
+    return fallbackRecordSpelling(parameters, client);
   } else if (functionName === "record_flashcard_result") {
-    return fallbackRecordFlashcard(parameters);
+    return fallbackRecordFlashcard(parameters, client);
   }
 
   throw new Error(`The ${functionName} RPC returned an invalid progress result.`);
@@ -261,26 +275,37 @@ export async function resetVocabularyProgress(body = {}) {
   return { data: { success: true, message: "Progress reset successfully" } };
 }
 
-export async function recordFlashcardProgress(body = {}) {
+export async function recordFlashcardProgress(body = {}, client = supabase) {
   const {
     userId,
     topic = "Academic Word List: Sublist A",
     word,
     status,
-    lastIndex = 0,
+    lastIndex,
   } = body;
-  requireSupabaseUserId(userId);
+  const cleanId = requireSupabaseUserId(userId);
   const cleanWord = String(word || "").trim();
   if (!cleanWord) throw new Error("A word is required to record flashcard progress.");
 
-  const progress = await callProgressRpc("record_flashcard_result", {
-    p_topic: topic,
-    p_word: cleanWord,
-    p_status: ["knew", "forgot", "unknown"].includes(status)
-      ? status
-      : "unknown",
-    p_last_index: Math.max(0, Number.parseInt(lastIndex, 10) || 0),
-  });
+  const resolvedLastIndex = await resolvePreservedLastIndex(
+    client,
+    "flashcard_progress",
+    cleanId,
+    topic,
+    lastIndex,
+  );
+  const progress = await callProgressRpc(
+    "record_flashcard_result",
+    {
+      p_topic: topic,
+      p_word: cleanWord,
+      p_status: ["knew", "forgot", "unknown"].includes(status)
+        ? status
+        : "unknown",
+      p_last_index: resolvedLastIndex,
+    },
+    client,
+  );
 
   return {
     data: { success: true, data: progress },
@@ -301,24 +326,35 @@ export async function resetFlashcardProgress(body = {}) {
   return { data: { success: true, message: "Flashcard progress reset" } };
 }
 
-export async function recordSpellingProgress(body = {}) {
+export async function recordSpellingProgress(body = {}, client = supabase) {
   const {
     userId,
     topic = "Academic Word List: Sublist A",
     word,
     isCorrect,
-    lastIndex = 0,
+    lastIndex,
   } = body;
-  requireSupabaseUserId(userId);
+  const cleanId = requireSupabaseUserId(userId);
   const cleanWord = String(word || "").trim();
   if (!cleanWord) throw new Error("A word is required to record spelling progress.");
 
-  const progress = await callProgressRpc("record_spelling_result", {
-    p_topic: topic,
-    p_word: cleanWord,
-    p_is_correct: isCorrect,
-    p_last_index: Math.max(0, Number.parseInt(lastIndex, 10) || 0),
-  });
+  const resolvedLastIndex = await resolvePreservedLastIndex(
+    client,
+    "spelling_progress",
+    cleanId,
+    topic,
+    lastIndex,
+  );
+  const progress = await callProgressRpc(
+    "record_spelling_result",
+    {
+      p_topic: topic,
+      p_word: cleanWord,
+      p_is_correct: isCorrect,
+      p_last_index: resolvedLastIndex,
+    },
+    client,
+  );
 
   return {
     data: { success: true, data: progress },

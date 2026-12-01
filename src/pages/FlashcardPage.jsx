@@ -29,6 +29,11 @@ import {
   saveFlashcardMastery,
 } from "../utils/flashcardMastery";
 import {
+  getNextDrillIndex,
+  loadDrillPosition,
+  saveDrillPosition,
+} from "../utils/drillPosition";
+import {
   buildFlashcardGroups,
   paginateFlashcardGroups,
 } from "../utils/flashcardGroups";
@@ -288,11 +293,16 @@ export default function FlashcardPage() {
           userName: user?.name,
         });
         let remoteProgress = null;
-        if (onlyMistakes && user?.id) {
-          const progressRes = await apiClient.get("/flashcard/progress", {
-            params: { userId: user.id, topic: group.title },
-          });
-          remoteProgress = progressRes.data?.data;
+        if (user?.id) {
+          try {
+            const progressRes = await apiClient.get("/flashcard/progress", {
+              params: { userId: user.id, topic: group.title },
+            });
+            remoteProgress = progressRes.data?.data;
+          } catch (error) {
+            if (onlyMistakes) throw error;
+            console.warn("Could not load flashcard resume position:", error);
+          }
         }
 
         if (loadWordsRequestId.current !== requestId || !isMountedRef.current) return;
@@ -330,7 +340,17 @@ export default function FlashcardPage() {
         } else {
           setWords(loaded);
         }
-        setCurrentIndex(0);
+        const cloudHasAnswers = [
+          ...(remoteProgress?.knownWords || []),
+          ...(remoteProgress?.unknownWords || []),
+          ...(remoteProgress?.forgotWords || []),
+        ].length > 0;
+        const lastIndex = cloudHasAnswers
+          ? remoteProgress.lastIndex
+          : loadDrillPosition("flashcard", user?.id, group.title);
+        setCurrentIndex(
+          onlyMistakes ? 0 : getNextDrillIndex(lastIndex, loaded.length),
+        );
       } catch (err) {
         if (loadWordsRequestId.current === requestId && isMountedRef.current) {
           console.error("Failed to load flashcard words:", err);
@@ -448,6 +468,9 @@ export default function FlashcardPage() {
       try {
         updatedMastery = recordFlashcardAttempt(masteryRecords, topic, word, status);
         saveFlashcardMastery(user?.id, updatedMastery);
+        if (viewMode === "drill" && !mistakesOnly) {
+          saveDrillPosition("flashcard", user?.id, topic, lastIndex);
+        }
         setMasteryRecords(updatedMastery);
       } catch (error) {
         console.error("Could not save local flashcard mastery:", error);
@@ -499,7 +522,7 @@ export default function FlashcardPage() {
       }
       return true;
     },
-    [masteryRecords, selectedGroup, user],
+    [masteryRecords, mistakesOnly, selectedGroup, user, viewMode],
   );
 
   const speakCurrentWord = useCallback(

@@ -2,6 +2,7 @@
  * Spelling drill surface (src/components/spelling/SpellingDrillView.jsx)
  * Audio prompt, dictation input, feedback, and navigation only.
  */
+import { useEffect, useRef } from "react";
 import {
   HiArrowLeft,
   HiCheckCircle,
@@ -13,6 +14,10 @@ import {
 } from "react-icons/hi2";
 import AudioEqualizer from "../AudioEqualizer";
 import { getVocabularyMeaning } from "../../utils/meaningLanguages";
+import {
+  getSpellingPromptKey,
+  syncSpellingInputFocus,
+} from "../../utils/spellingDrillFocus";
 
 export default function SpellingDrillView({
   currentWord,
@@ -37,6 +42,22 @@ export default function SpellingDrillView({
   onPrev,
   onSpeak,
 }) {
+  const inputRef = useRef(null);
+  const lastFocusedPromptRef = useRef(null);
+  const promptKey = getSpellingPromptKey(currentWord, currentIndex);
+  const shouldFocusInput = Boolean(!loading && currentWord && !hasAnsweredCurrent);
+
+  // Restore focus on the writing box whenever an unanswered prompt becomes
+  // active (including mistake-mode index reuse) without stealing Tab focus.
+  useEffect(() => {
+    lastFocusedPromptRef.current = syncSpellingInputFocus({
+      input: inputRef.current,
+      promptKey,
+      shouldFocus: shouldFocusInput,
+      lastFocusedPromptKey: lastFocusedPromptRef.current,
+    });
+  }, [promptKey, shouldFocusInput]);
+
   const meaning =
     getVocabularyMeaning(currentWord, meaningLanguageCode) ||
     `No ${meaningLanguageLabel} meaning saved yet.`;
@@ -81,7 +102,7 @@ export default function SpellingDrillView({
           </div>
 
           <div
-            key={currentIndex}
+            key={promptKey}
             className={`imlaa-card p-8 sm:p-12 text-center bg-white border border-plum/20 shadow-md flex flex-col items-center space-y-6 ${
               slideDirection === "next" ? "animate-slide-next" : "animate-slide-prev"
             }`}
@@ -108,6 +129,7 @@ export default function SpellingDrillView({
 
             <form onSubmit={onSubmit} className="w-full max-w-md flex flex-col space-y-4">
               <input
+                ref={inputRef}
                 type="text"
                 autoFocus
                 autoComplete="off"
