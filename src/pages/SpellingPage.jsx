@@ -183,9 +183,10 @@ export default function SpellingPage() {
   };
 
   const saveSpellingResult = async (word, outcome, topic, index) => {
+    const shouldUpdateCorpusPosition = viewMode === "drill" && !mistakesOnly;
     try {
       recordLocalMastery(topic, word, outcome);
-      if (viewMode === "drill" && !mistakesOnly) {
+      if (shouldUpdateCorpusPosition) {
         saveDrillPosition("spelling", masteryOwnerId, topic, index);
       }
     } catch (error) {
@@ -204,7 +205,9 @@ export default function SpellingPage() {
           topic,
           word: word.word,
           isCorrect: outcome === "know",
-          lastIndex: index,
+          // Mistake practice and random quizzes must not overwrite the shared
+          // corpus resume position.
+          ...(shouldUpdateCorpusPosition ? { lastIndex: index } : {}),
         });
         if (result.data?.success && result.data.data) {
           setUserProgress(result.data.data);
@@ -217,7 +220,8 @@ export default function SpellingPage() {
         );
       }
 
-      // Correct spelling also clears an older flashcard mistake for that word.
+      // Correct spelling also clears an older flashcard mistake for that word
+      // without overwriting flashcard's resume position.
       if (outcome === "know") {
         try {
           await apiClient.post("/flashcard/progress", {
@@ -225,7 +229,6 @@ export default function SpellingPage() {
             topic,
             word: word.word,
             status: "knew",
-            lastIndex: index,
           });
         } catch (error) {
           console.error("Could not clear the flashcard mistake after spelling practice:", error);
@@ -520,6 +523,7 @@ export default function SpellingPage() {
         setViewMode("finished");
         return;
       }
+      setSlideDirection("next");
       setCurrentIndex(Math.min(currentIndex, remainingMistakes.length - 1));
       setSpellingInput("");
       setStatusFeedback(null);
@@ -546,7 +550,7 @@ export default function SpellingPage() {
     mistakesList,
   ]);
 
-  const handlePrevWord = () => {
+  const handlePrevWord = useCallback(() => {
     if (currentIndex > 0) {
       setSlideDirection("prev");
       setCurrentIndex((prev) => prev - 1);
@@ -554,7 +558,7 @@ export default function SpellingPage() {
       setStatusFeedback(null);
       setHasAnsweredCurrent(false);
     }
-  };
+  }, [currentIndex]);
 
   useEffect(() => {
     if (viewMode !== "drill") return;
@@ -571,19 +575,13 @@ export default function SpellingPage() {
       } else if (e.key === "ArrowLeft") {
         if (isInput && e.target.selectionStart > 0) return;
         e.preventDefault();
-        if (currentIndex > 0) {
-          setSlideDirection("prev");
-          setCurrentIndex((prev) => prev - 1);
-          setSpellingInput("");
-          setStatusFeedback(null);
-          setHasAnsweredCurrent(false);
-        }
+        handlePrevWord();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [viewMode, hasAnsweredCurrent, currentIndex, activeWords.length, handleNextWord]);
+  }, [viewMode, hasAnsweredCurrent, handleNextWord, handlePrevWord]);
 
   const startRandomQuiz = (group) => {
     setSelectedGroup(group || null);
