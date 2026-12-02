@@ -70,6 +70,8 @@ const WORKSPACE_METADATA = {
   "/workspace/flashcard": ["Vocabulary Flashcards", "Practise English vocabulary with SpellyCraft flashcards."],
   "/workspace/spelling": ["Spelling Practice", "Improve English spelling with interactive SpellyCraft dictation practice."],
   "/workspace/grammar": ["Grammar Practice", "Practise English grammar with interactive SpellyCraft quizzes."],
+  "/workspace/skills": ["Skills Lab", "Build IELTS reading speed with the 3-Pass Repeated Reading trainer and dictionary lookup."],
+  "/workspace/saved-words": ["Saved Word List", "Review word cards saved from reading passages and Quick Dictionary searches."],
   "/workspace/upload": ["Study Upload", "Upload study materials to your SpellyCraft learning workspace."],
   "/workspace/upload-monitor": ["Upload Monitor", "Manage SpellyCraft vocabulary and grammar learning content."],
   "/workspace/admin": ["Administration", "Manage SpellyCraft platform administration."],

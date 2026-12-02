@@ -87,9 +87,10 @@ export default function AboutPage() {
             </div>
             <p className="text-base text-body-dark leading-relaxed">
               SpellyCraft eliminates visual crutches in vocabulary learning. By isolating
-              pure phonemic listening and requiring active spelling recall, candidates
-              form deep auditory-orthographic neural connections that prevent avoidable
-              spelling errors in IELTS Academic listening and writing.
+              pure phonemic listening, active spelling recall, and structured 3-Pass
+              repeated reading speed drills with instant dictionary word cards, candidates
+              build both auditory-orthographic precision and comfortable 200–220 WPM
+              academic reading fluency.
             </p>
           </div>
 

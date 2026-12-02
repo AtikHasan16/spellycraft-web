@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import {
   HiArrowRight,
+  HiBolt,
   HiCheck,
   HiOutlineAcademicCap,
   HiHeart,
@@ -33,6 +34,13 @@ const features = [
     description:
       "Explore flashcards, spelling practice, grammar modules, AI-assisted vocabulary, and saved mastery progress.",
     label: "Practice with purpose",
+  },
+  {
+    icon: HiBolt,
+    title: "3-Pass Reading Speed & Quick Dictionary",
+    description:
+      "Build IELTS reading pace with relative timers, instant dictionary lookups, and deletable saved word cards.",
+    label: "Read. Unlock. Glide.",
   },
 ];
 
@@ -360,10 +368,10 @@ export default function LandingPage() {
                 A focused toolkit
               </p>
               <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
-                Three ways to strengthen your academic English.
+                Four ways to strengthen your academic English.
               </h2>
             </div>
-            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
               {features.map((feature) => (
                 <FeatureCard key={feature.title} {...feature} />
               ))}

@@ -1,5 +1,6 @@
 import { supabase } from "./supabaseClient";
 import { invalidateVocabularyCache } from "./queryCache";
+import { MEANING_LANGUAGES } from "../utils/meaningLanguages";
 
 const GENERATION_TIMEOUT_MS = 120_000;
 const CHAT_TIMEOUT_MS = 120_000;
@@ -95,6 +96,40 @@ export function sendHelpAssistantMessage(messages) {
     }
     return result.answer.trim();
   });
+}
+
+function parseAssistantMeaningReply(answer) {
+  const blocks = String(answer || "")
+    .split(/\n\s*-{3,}\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+  const first = blocks[0] || "";
+  return first
+    .replace(/^(?:Meaning|Answer|Translation)\s*:\s*/i, "")
+    .replace(/\*\*|__/g, "")
+    .trim();
+}
+
+export async function generateNativeWordMeaning(word, languageCode, contextSentence = "") {
+  const cleanWord = String(word || "").trim();
+  if (!cleanWord) {
+    throw new Error("Select a valid word first.");
+  }
+  const targetLang = MEANING_LANGUAGES.find((item) => item.code === languageCode);
+  if (!targetLang || targetLang.code === "en") {
+    return "";
+  }
+  const cleanContext = String(contextSentence || "").replace(/\s+/g, " ").trim().slice(0, 180);
+  const prompt = cleanContext
+    ? `Give the ${targetLang.label} meaning of the English word "${cleanWord}" in this context: "${cleanContext}".`
+    : `Give the ${targetLang.label} meaning of the English vocabulary word "${cleanWord}".`;
+
+  const rawAnswer = await sendHelpAssistantMessage([{ role: "user", content: prompt }]);
+  const parsed = parseAssistantMeaningReply(rawAnswer);
+  if (!parsed) {
+    throw new Error("AI did not return a translation. Please try again.");
+  }
+  return parsed;
 }
 
 export function generateVocabularyMeaning(vocabularyId, languageCode) {
