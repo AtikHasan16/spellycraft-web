@@ -42,7 +42,14 @@ export default function WorkspaceLayout() {
               : "max-w-7xl px-3 sm:px-6 pt-18 pb-4 sm:pb-6 md:px-8 md:py-8 md:pt-20 md:pl-28 md:pr-8 mb-24 md:mb-8"
         }`}
       >
-        <Outlet />
+        <div
+          key={normalizedPath}
+          className={`animate-page-enter flex-1 flex flex-col ${
+            isSkillsLabRoute ? "lg:h-full lg:min-h-0" : ""
+          }`}
+        >
+          <Outlet />
+        </div>
       </main>
 
       {/* Minimal Footer */}

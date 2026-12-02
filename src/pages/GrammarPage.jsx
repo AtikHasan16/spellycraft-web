@@ -356,13 +356,14 @@ export default function GrammarPage() {
           </div>
 
           <div
+            key={activeCategory}
             data-guide-target="grammar-topics"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-tab-enter"
           >
             {filteredTopics.map((topic) => (
               <div
                 key={topic.id}
-                className="imlaa-card p-6 flex flex-col justify-between hover:shadow-md transition-all duration-200 border border-plum/20"
+                className="imlaa-card p-6 flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-plum/20"
               >
                 <div>
                   <div className="flex items-center justify-between text-base font-semibold mb-2">

@@ -149,7 +149,17 @@ export function computeGapFillTimerSeconds(gapCount, level = "medium") {
   return Math.min(600, Math.max(30, gapCount * cfg.secondsPerGap));
 }
 
+export function pickCuratedPassage(level = "medium", scope = "paragraph", excludeId = null) {
+  const bank =
+    CURATED_GAP_FILL_BANK[level]?.[scope] || CURATED_GAP_FILL_BANK.medium.paragraph;
+  const filtered = excludeId && bank.length > 1
+    ? bank.filter((item) => item.id !== excludeId)
+    : bank;
+  return secureShuffle([...filtered])[0];
+}
+
 export function generateGapFillExercise({
+  id = "",
   text,
   title = "Academic Gap Fill",
   scope = "paragraph",
@@ -158,20 +168,29 @@ export function generateGapFillExercise({
 } = {}) {
   const cfg = GAP_FILL_LEVELS[level] || GAP_FILL_LEVELS.medium;
   let workingText = String(text || "").replace(/\s+/g, " ").trim();
+  const sentences = workingText
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   if (scope === "sentence") {
-    const sentences = workingText
-      .split(/(?<=[.!?])\s+/)
-      .map((s) => s.trim())
-      .filter((s) => s.split(/\s+/).length >= 7);
-    if (sentences.length > 0) {
-      workingText = sentences[0];
+    const validSentences = sentences.filter((s) => s.split(/\s+/).length >= 7);
+    if (validSentences.length > 0) {
+      workingText = validSentences[0];
     }
   }
+
+  // Keep the opening sentence intact as context on multi-sentence paragraphs.
+  const leadTokenCount =
+    scope === "paragraph" && sentences.length >= 2
+      ? sentences[0].split(/\s+/).filter(Boolean).length
+      : 0;
 
   const rawTokens = workingText.split(/\s+/).filter(Boolean);
   const candidates = [];
 
   rawTokens.forEach((raw, tokenIndex) => {
+    if (tokenIndex < leadTokenCount) return;
     const match = raw.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/);
     if (!match) return;
     const [, leading, core, trailing] = match;
@@ -230,6 +249,7 @@ export function generateGapFillExercise({
       : [];
 
   return {
+    sourceId: id,
     title,
     scope,
     mode,

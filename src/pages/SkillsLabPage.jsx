@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router";
 import {
   HiBolt,
   HiBookOpen,
@@ -40,10 +40,50 @@ const SKILL_MODULES = [
   },
 ];
 
+const VALID_TABS = new Set(SKILL_MODULES.map((m) => m.id));
+
+function getTabStorageKey(userId) {
+  return `spellycraft_skills_tab_${userId || "anon"}`;
+}
+
+function readSavedTab(userId) {
+  try {
+    const saved = window.localStorage.getItem(getTabStorageKey(userId));
+    return VALID_TABS.has(saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedTab(userId, tab) {
+  try {
+    window.localStorage.setItem(getTabStorageKey(userId), tab);
+  } catch {
+    // Ignore storage quota / privacy mode failures
+  }
+}
+
 export default function SkillsLabPage() {
   const { user } = useAuth();
   const userId = user?.id || null;
-  const [activeModule, setActiveModule] = useState("reading-speed");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const urlTab = searchParams.get("tab");
+  const activeModule = VALID_TABS.has(urlTab)
+    ? urlTab
+    : readSavedTab(userId) || "reading-speed";
+
+  useEffect(() => {
+    if (urlTab !== activeModule) {
+      setSearchParams({ tab: activeModule }, { replace: true });
+    }
+    writeSavedTab(userId, activeModule);
+  }, [activeModule, setSearchParams, urlTab, userId]);
+
+  const handleSelectModule = (tabId) => {
+    writeSavedTab(userId, tabId);
+    setSearchParams({ tab: tabId }, { replace: true });
+  };
 
   const activeGuideKey =
     activeModule === "reading-speed" ? "skills" : activeModule;
@@ -80,8 +120,8 @@ export default function SkillsLabPage() {
                   key={id}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => setActiveModule(id)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold border transition cursor-pointer ${
+                  onClick={() => handleSelectModule(id)}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold border transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs active:scale-95 cursor-pointer ${
                     isSelected
                       ? "bg-plum text-white border-plum shadow-xs"
                       : "theme-card-soft text-body-dark hover:border-plum hover:text-plum"
@@ -94,7 +134,7 @@ export default function SkillsLabPage() {
             })}
             <Link
               to="/workspace/saved-words"
-              className="theme-card-soft inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-body-dark hover:border-plum hover:text-plum transition"
+              className="theme-card-soft inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-body-dark hover:border-plum hover:text-plum hover:-translate-y-0.5 hover:shadow-xs active:scale-95 transition-all duration-150"
             >
               <HiBookOpen className="h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
               <span>Saved Words</span>
@@ -108,7 +148,7 @@ export default function SkillsLabPage() {
             type="button"
             onClick={openGuide}
             aria-label={`Open ${currentModule.title} focus guide`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-plum/20 px-3.5 text-sm font-semibold text-plum transition hover:bg-plum/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-plum/20 px-3.5 text-sm font-semibold text-plum transition-all duration-150 hover:bg-plum/5 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum cursor-pointer"
           >
             <HiQuestionMarkCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Guide</span>
@@ -117,7 +157,7 @@ export default function SkillsLabPage() {
         </div>
       </header>
 
-      <div className="lg:flex-1 lg:min-h-0">
+      <div key={activeModule} className="lg:flex-1 lg:min-h-0 animate-tab-enter">
         {activeModule === "reading-speed" && (
           <ReadingSpeedBuilder
             guideOpen={guideOpen}

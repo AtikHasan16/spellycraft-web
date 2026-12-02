@@ -41,8 +41,9 @@ export default function SpellingSetsView({
       </div>
 
       <div
+        key={activePart}
         data-guide-target="spelling-sets"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-tab-enter"
       >
         {activePart === "Mistakes" ? (
           mistakes.length === 0 ? (

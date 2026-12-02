@@ -39,8 +39,9 @@ export default function FlashcardSetsView({
       </div>
 
       <div
+        key={activePart}
         data-guide-target="flashcard-sets"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-tab-enter"
       >
         {groups.length === 0 ? (
           <p className="imlaa-card md:col-span-2 lg:col-span-3 p-6 text-center text-muted-label">

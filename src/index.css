@@ -30,6 +30,8 @@
 @utility theme-card {
   background-color: var(--surface-1);
   border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.05));
+  transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @utility theme-card-soft {
@@ -132,7 +134,8 @@ html {
     background-color: var(--surface-1, #ffffff);
     border-radius: 0.75rem; /* rounded-xl */
     border: 1px solid var(--brand-border, rgba(109, 78, 86, 0.2));
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-card, 0 1px 3px 0 rgba(0, 0, 0, 0.05));
+    transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Universal primary button (Deep Muted Plum) */
@@ -144,7 +147,12 @@ html {
     font-weight: 500;
     padding: 0.75rem 1.25rem;
     border-radius: 0.75rem;
-    transition: all 150ms ease-in-out;
+    box-shadow: 0 2px 6px -1px rgba(109, 78, 86, 0.28);
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -155,10 +163,13 @@ html {
   .spellycraft-btn-primary:hover:not(:disabled),
   .imlaa-btn-primary:hover:not(:disabled) {
     background-color: #5a3e45;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -4px rgba(109, 78, 86, 0.38);
   }
   .spellycraft-btn-primary:active:not(:disabled),
   .imlaa-btn-primary:active:not(:disabled) {
-    transform: scale(0.99);
+    transform: scale(0.97);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
   }
   .spellycraft-btn-primary:disabled,
   .imlaa-btn-primary:disabled {
@@ -176,7 +187,11 @@ html {
     padding: 0.75rem 1.25rem;
     border-radius: 0.75rem;
     border: 1px solid var(--brand-border, rgba(109, 78, 86, 0.25));
-    transition: all 150ms ease-in-out;
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms ease,
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -184,8 +199,14 @@ html {
   }
   .spellycraft-btn-secondary:hover:not(:disabled),
   .imlaa-btn-secondary:hover:not(:disabled) {
-    background-color: var(--brand-tint, rgba(109, 78, 86, 0.06));
+    background-color: var(--brand-tint, rgba(109, 78, 86, 0.08));
     border-color: var(--brand-accent, #6d4e56);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.12);
+  }
+  .spellycraft-btn-secondary:active:not(:disabled),
+  .imlaa-btn-secondary:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   /* Universal text inputs */
@@ -236,17 +257,26 @@ html {
     border-radius: 0.5rem;
     color: var(--text-muted, #6b7280);
     background-color: transparent;
-    transition: all 150ms ease-in-out;
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms ease,
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 160ms ease;
     cursor: pointer;
     border: none;
   }
   .imlaa-tab-btn:hover {
     color: var(--text-primary, #1f2937);
-    background-color: var(--brand-tint, rgba(109, 78, 86, 0.05));
+    background-color: var(--brand-tint, rgba(109, 78, 86, 0.08));
+    transform: translateY(-1px);
+  }
+  .imlaa-tab-btn:active {
+    transform: scale(0.97);
   }
   .imlaa-tab-btn.active {
     color: #ffffff;
     background-color: #6d4e56;
+    box-shadow: 0 3px 10px -3px rgba(109, 78, 86, 0.4);
   }
 
   /* 3D Flip Card Container & Transitions */
@@ -285,11 +315,42 @@ html {
     transform: rotateY(180deg);
   }
 
+  /* Smooth route & tab panel transitions */
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-page-enter {
+    animation: pageEnter 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes tabEnter {
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.994);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .animate-tab-enter {
+    animation: tabEnter 185ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   /* Smooth slide & fade transition */
   @keyframes imlaaSlideIn {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -298,7 +359,7 @@ html {
   }
 
   .animate-slide-up {
-    animation: imlaaSlideIn 300ms ease-out forwards;
+    animation: imlaaSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   @keyframes supportPanelEnter {
@@ -313,17 +374,14 @@ html {
   }
 
   .animate-support-panel-enter {
-    animation: supportPanelEnter 220ms ease-out both;
+    animation: supportPanelEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Flashcard slide transitions when moving forward / backward - Smooth & clearly noticeable */
+  /* Flashcard & word deck swipe transitions (crisp directional entrance) */
   @keyframes cardSlideNext {
     0% {
-      opacity: 0.15;
-      transform: translateX(110px) scale(0.95);
-    }
-    60% {
-      opacity: 0.9;
+      opacity: 0.2;
+      transform: translateX(36px) scale(0.985);
     }
     100% {
       opacity: 1;
@@ -333,11 +391,8 @@ html {
 
   @keyframes cardSlidePrev {
     0% {
-      opacity: 0.15;
-      transform: translateX(-110px) scale(0.95);
-    }
-    60% {
-      opacity: 0.9;
+      opacity: 0.2;
+      transform: translateX(-36px) scale(0.985);
     }
     100% {
       opacity: 1;
@@ -345,12 +400,14 @@ html {
     }
   }
 
-  .animate-card-next {
-    animation: cardSlideNext 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .animate-card-next,
+  .animate-slide-next {
+    animation: cardSlideNext 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .animate-card-prev {
-    animation: cardSlidePrev 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .animate-card-prev,
+  .animate-slide-prev {
+    animation: cardSlidePrev 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* SweetAlert2 Custom Clean Design */
@@ -499,47 +556,48 @@ body {
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-page: #171316;
-  --surface-1: #241f23;
-  --surface-2: #30272c;
-  --surface-3: #393137;
-  --text-primary: #f5eef1;
-  --text-muted: #c0b3b8;
-  --text-placeholder: #b2a3a9;
-  --brand-accent: #d0a0ab;
-  --brand-accent-hover: #e0b7c0;
+  --surface-page: #181417;
+  --surface-1: #221d21;
+  --surface-2: #2b2428;
+  --surface-3: #342c31;
+  --text-primary: #e8dfe3;
+  --text-muted: #b9abb0;
+  --text-placeholder: #a4969c;
+  --brand-accent: #cca0ab;
+  --brand-accent-hover: #dbb3bd;
   --brand-button: #6d4e56;
-  --brand-button-hover: #805c66;
-  --brand-tint: rgba(208, 160, 171, 0.12);
-  --brand-border: rgba(208, 160, 171, 0.28);
-  --dark-border: rgba(255, 255, 255, 0.12);
+  --brand-button-hover: #7d5b64;
+  --brand-tint: rgba(204, 160, 171, 0.11);
+  --brand-border: rgba(204, 160, 171, 0.22);
+  --dark-border: rgba(255, 255, 255, 0.1);
   --status-danger: #fda4af;
   --status-success: #86efac;
   --status-warning: #fcd34d;
   --status-info: #93c5fd;
-  --surface-border: rgba(208, 160, 171, 0.2);
-  --surface-nav: rgba(36, 31, 35, 0.94);
-  --surface-hero: linear-gradient(135deg, #171316 0%, #241f23 56%, #30272c 100%);
-  --surface-section: #1c181b;
-  --surface-card-soft: linear-gradient(135deg, #241f23, #30272c);
-  --surface-card-accent: linear-gradient(135deg, #292127, #382a31);
-  --surface-badge: #30272c;
-  --surface-tooltip: #f5eef1;
-  --text-tooltip: #171316;
-  --surface-code: #30272c;
-  --text-code: #f5eef1;
-  --surface-spotlight: linear-gradient(115deg, #241f23, #30272c 55%, #382a31);
-  --surface-review: #302126;
-  --border-review: #74414b;
-  --surface-review-button: #3b252c;
+  --surface-border: rgba(204, 160, 171, 0.16);
+  --shadow-card: 0 8px 24px -12px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --surface-nav: rgba(34, 29, 33, 0.94);
+  --surface-hero: linear-gradient(135deg, #181417 0%, #221d21 56%, #2b2428 100%);
+  --surface-section: #1b171a;
+  --surface-card-soft: linear-gradient(135deg, #221d21, #2b2428);
+  --surface-card-accent: linear-gradient(135deg, #272025, #34292f);
+  --surface-badge: #2b2428;
+  --surface-tooltip: #e8dfe3;
+  --text-tooltip: #181417;
+  --surface-code: #2b2428;
+  --text-code: #e8dfe3;
+  --surface-spotlight: linear-gradient(115deg, #221d21, #2b2428 55%, #34292f);
+  --surface-review: #2d2025;
+  --border-review: #6e414b;
+  --surface-review-button: #37242b;
   --text-review: #fecdd3;
   --button-review: #9f3f52;
-  --color-base-100: #241f23;
-  --color-base-200: #30272c;
-  --color-base-300: #393137;
-  --color-base-content: #f5eef1;
-  --color-primary: #d0a0ab;
-  --color-primary-content: #171316;
+  --color-base-100: #221d21;
+  --color-base-200: #2b2428;
+  --color-base-300: #342c31;
+  --color-base-content: #e8dfe3;
+  --color-primary: #cca0ab;
+  --color-primary-content: #181417;
 }
 
 :root[data-theme="dark"] body {
@@ -689,12 +747,29 @@ body {
     scroll-behavior: auto;
   }
 
-  .landing-corrected-word {
-    animation: none;
+  .landing-corrected-word,
+  .animate-support-panel-enter,
+  .animate-page-enter,
+  .animate-tab-enter,
+  .animate-slide-up,
+  .animate-card-next,
+  .animate-card-prev,
+  .animate-slide-next,
+  .animate-slide-prev {
+    animation: none !important;
   }
 
-  .animate-support-panel-enter {
-    animation: none;
+  .spellycraft-btn-primary:hover:not(:disabled),
+  .imlaa-btn-primary:hover:not(:disabled),
+  .spellycraft-btn-primary:active:not(:disabled),
+  .imlaa-btn-primary:active:not(:disabled),
+  .spellycraft-btn-secondary:hover:not(:disabled),
+  .imlaa-btn-secondary:hover:not(:disabled),
+  .spellycraft-btn-secondary:active:not(:disabled),
+  .imlaa-btn-secondary:active:not(:disabled),
+  .imlaa-tab-btn:hover,
+  .imlaa-tab-btn:active {
+    transform: none !important;
   }
 }
 

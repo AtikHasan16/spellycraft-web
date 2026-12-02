@@ -178,7 +178,7 @@ export default function NavigationDock() {
                       `relative group w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer min-h-11 min-w-11 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
                         isActive
                           ? "bg-plum text-white shadow-xs ring-2 ring-plum/30"
-                          : "text-muted-label hover:text-body-dark hover:bg-plum/10 active:scale-95"
+                          : "text-muted-label hover:text-body-dark hover:bg-plum/10 hover:-translate-y-0.5 active:scale-95"
                       }`
                     }
                   >
