@@ -31,11 +31,17 @@ import {
   tokenizeParagraphWords,
 } from "../../utils/readingSpeed";
 import { showSuccessToast } from "../../utils/sweetalert";
+import PageFocusGuide from "../../components/PageFocusGuide";
+import { buildSkillsFocusGuideSteps } from "../../data/pageFocusGuideSteps";
 import PassageControls from "./PassageControls";
 import ReadingPassageView from "./ReadingPassageView";
 import VocabUnlockPanel from "./VocabUnlockPanel";
 
-export default function ReadingSpeedBuilder() {
+export default function ReadingSpeedBuilder({
+  guideOpen = false,
+  onCloseGuide,
+  guideReturnFocusRef,
+} = {}) {
   const { user } = useAuth();
   const userId = user?.id || null;
 
@@ -461,6 +467,10 @@ export default function ReadingSpeedBuilder() {
   }, [glideTotalSeconds, stopGlideTimers]);
 
   const selectedWordsList = useMemo(() => Object.values(selectedWordsMap), [selectedWordsMap]);
+  const focusGuideSteps = useMemo(
+    () => buildSkillsFocusGuideSteps(setRightTab),
+    [],
+  );
 
   return (
     <div className="grid gap-3 lg:grid-cols-12 lg:h-full lg:min-h-0">
@@ -508,6 +518,7 @@ export default function ReadingSpeedBuilder() {
 
       {/* Right: Unified Tools, Configs & Vocabulary Unlock Sidebar */}
       <aside
+        data-guide-target="right-sidebar"
         aria-label="Reading tools and vocabulary sidebar"
         className="theme-card rounded-2xl flex flex-col lg:col-span-4 lg:h-full lg:min-h-0 overflow-hidden"
       >
@@ -584,6 +595,14 @@ export default function ReadingSpeedBuilder() {
           )}
         </div>
       </aside>
+
+      <PageFocusGuide
+        isOpen={guideOpen}
+        onClose={onCloseGuide}
+        steps={focusGuideSteps}
+        finishLabel="Start Reading"
+        returnFocusRef={guideReturnFocusRef}
+      />
     </div>
   );
 }

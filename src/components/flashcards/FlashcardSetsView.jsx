@@ -23,7 +23,7 @@ export default function FlashcardSetsView({
 }) {
   return (
     <div className="flex flex-col space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-guide-target="flashcard-parts" className="flex flex-wrap items-center gap-2">
         {parts.map((part) => (
           <button
             key={part}
@@ -38,7 +38,10 @@ export default function FlashcardSetsView({
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        data-guide-target="flashcard-sets"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
         {groups.length === 0 ? (
           <p className="imlaa-card md:col-span-2 lg:col-span-3 p-6 text-center text-muted-label">
             {activePart === "Mistakes"
