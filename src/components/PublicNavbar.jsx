@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { HiBars3, HiOutlineUserCircle, HiXMark } from "react-icons/hi2";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
+import QuickDictionaryLookup from "./QuickDictionaryLookup";
 
 const links = [
   { to: "/", label: "Home" },
@@ -119,23 +120,27 @@ export default function PublicNavbar() {
               ))}
             </nav>
             <div className="hidden shrink-0 items-center gap-2 lg:flex">
+              <QuickDictionaryLookup variant="navbar" />
               {accountActions}
             </div>
-            <button
-              type="button"
-              aria-label={
-                mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
-              }
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-plum/20 text-plum lg:hidden"
-            >
-              {mobileMenuOpen ? (
-                <HiXMark aria-hidden="true" className="h-5 w-5" />
-              ) : (
-                <HiBars3 aria-hidden="true" className="h-5 w-5" />
-              )}
-            </button>
+            <div className="flex items-center gap-2 lg:hidden">
+              <QuickDictionaryLookup variant="navbar" />
+              <button
+                type="button"
+                aria-label={
+                  mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+                }
+                aria-expanded={mobileMenuOpen}
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-plum/20 text-plum"
+              >
+                {mobileMenuOpen ? (
+                  <HiXMark aria-hidden="true" className="h-5 w-5" />
+                ) : (
+                  <HiBars3 aria-hidden="true" className="h-5 w-5" />
+                )}
+              </button>
+            </div>
           </div>
           {mobileMenuOpen && (
             <div className="border-t border-plum/10 px-4 pb-4 pt-2 lg:hidden">

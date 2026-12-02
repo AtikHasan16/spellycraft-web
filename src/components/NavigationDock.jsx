@@ -8,6 +8,7 @@ import {
   HiCloudArrowUp,
   HiFolder,
   HiArrowRightOnRectangle,
+  HiBolt,
   HiUserGroup,
 } from "react-icons/hi2";
 import { showConfirmModal } from "../utils/sweetalert";
@@ -72,6 +73,12 @@ export default function NavigationDock() {
       show: true,
     },
     {
+      to: "/workspace/skills",
+      label: "Skills Lab",
+      icon: HiBolt,
+      show: true,
+    },
+    {
       to: "/workspace/resources",
       label: "Resources",
       icon: HiFolder,
@@ -106,9 +113,11 @@ export default function NavigationDock() {
   // Active module lookup for the badge header
   const activeItem =
     navItems.find((item) => location.pathname.startsWith(item.to)) ||
-    (location.pathname.includes("profile")
-      ? { label: "Profile" }
-      : { label: "SpellyCraft" });
+    (location.pathname.includes("saved-words")
+      ? { label: "Saved Words" }
+      : location.pathname.includes("profile")
+        ? { label: "Profile" }
+        : { label: "SpellyCraft" });
 
   const avatarColor = getAvatarColor(user?.name);
   const initials = getInitials(user?.name);

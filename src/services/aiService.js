@@ -1,5 +1,7 @@
 import { supabase } from "./supabaseClient";
 import { invalidateVocabularyCache } from "./queryCache";
+import { MEANING_LANGUAGES } from "../utils/meaningLanguages";
+import { lookupNativeTranslationFallback } from "./dictionaryService";
 
 const GENERATION_TIMEOUT_MS = 120_000;
 const CHAT_TIMEOUT_MS = 120_000;
@@ -73,7 +75,7 @@ async function postAuthenticated(
           : payload?.error === "AI_IP_RATE_LIMIT_EXCEEDED"
             ? "Too many AI requests came from this network. Please wait and try again."
             : payload?.error === "CHAT_TOPIC_NOT_SUPPORTED"
-              ? "I can only help with vocabulary, grammar, and using the SpellyCraft platform."
+              ? "Please ask an English vocabulary, translation, grammar, IELTS reading, or SpellyCraft question."
               : operation === "Chat request"
                 ? "The assistant is temporarily unavailable. Please try again shortly."
                 : "AI generation is temporarily unavailable. Please try again later.",
@@ -95,6 +97,59 @@ export function sendHelpAssistantMessage(messages) {
     }
     return result.answer.trim();
   });
+}
+
+function parseAssistantMeaningReply(answer) {
+  const blocks = String(answer || "")
+    .split(/\n\s*-{3,}\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+  const first = blocks[0] || "";
+  return first
+    .replace(/^(?:Meaning|Answer|Translation)\s*:\s*/i, "")
+    .replace(/\*\*|__/g, "")
+    .trim();
+}
+
+export async function generateNativeWordMeaning(word, languageCode, contextSentence = "") {
+  const cleanWord = String(word || "").trim();
+  if (!cleanWord) {
+    throw new Error("Select a valid word first.");
+  }
+  const targetLang = MEANING_LANGUAGES.find((item) => item.code === languageCode);
+  if (!targetLang || targetLang.code === "en") {
+    return "";
+  }
+  const cleanContext = String(contextSentence || "").replace(/\s+/g, " ").trim().slice(0, 120);
+  const simplePrompt = `What is the ${targetLang.label} meaning of the English vocabulary word "${cleanWord}"?`;
+  const contextualPrompt = cleanContext
+    ? `What is the ${targetLang.label} meaning of the English vocabulary word "${cleanWord}" in this sentence: "${cleanContext}"?`
+    : simplePrompt;
+
+  let rawAnswer;
+  try {
+    rawAnswer = await sendHelpAssistantMessage([{ role: "user", content: contextualPrompt }]);
+  } catch (error) {
+    if (error?.code === "CHAT_TOPIC_NOT_SUPPORTED" && cleanContext) {
+      try {
+        rawAnswer = await sendHelpAssistantMessage([{ role: "user", content: simplePrompt }]);
+      } catch (retryError) {
+        if (retryError?.code === "CHAT_TOPIC_NOT_SUPPORTED") {
+          return lookupNativeTranslationFallback(cleanWord, targetLang.code);
+        }
+        throw retryError;
+      }
+    } else if (error?.code === "CHAT_TOPIC_NOT_SUPPORTED") {
+      return lookupNativeTranslationFallback(cleanWord, targetLang.code);
+    } else {
+      throw error;
+    }
+  }
+  const parsed = parseAssistantMeaningReply(rawAnswer);
+  if (!parsed) {
+    throw new Error("AI did not return a translation. Please try again.");
+  }
+  return parsed;
 }
 
 export function generateVocabularyMeaning(vocabularyId, languageCode) {

@@ -15,6 +15,18 @@ const features = [
   ["Upload your own vocabulary", "Practise personal word lists in your workspace."],
   ["AI vocabulary support", "AI assisted vocabulary learning and word exploration."],
   ["Grammar assistant", "Get guided help while learning grammar."],
+  [
+    "3-Pass Reading Speed Builder",
+    "Train IELTS reading speed (up to 210+ WPM) using Wikipedia, scientific articles, or pasted passages.",
+  ],
+  [
+    "Quick Dictionary Lookup",
+    "Look up meanings, IPA, synonyms, and antonyms anywhere across the website.",
+  ],
+  [
+    "Saved Word Cards",
+    "Save reading and dictionary words as clean review cards with optional AI native meanings.",
+  ],
 ];
 
 export default function PricingPage() {

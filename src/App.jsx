@@ -20,6 +20,8 @@ const FlashcardPage = lazy(() => import("./pages/FlashcardPage"));
 const SpellingPage = lazy(() => import("./pages/SpellingPage"));
 const GrammarPage = lazy(() => import("./pages/GrammarPage"));
 const GrammarLessonPage = lazy(() => import("./pages/GrammarLessonPage"));
+const SkillsLabPage = lazy(() => import("./pages/SkillsLabPage"));
+const SavedWordsPage = lazy(() => import("./pages/SavedWordsPage"));
 const UploadStudyPage = lazy(() => import("./pages/UploadStudyPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
 const VocabMonitorPage = lazy(() => import("./pages/VocabMonitorPage"));
@@ -162,6 +164,8 @@ export default function App() {
             <Route path="vocab" element={<Navigate to="/workspace/flashcard" replace />} />
             <Route path="grammar" element={<PageRoute component={GrammarPage} />} />
             <Route path="grammar/lesson/:topicId?" element={<PageRoute component={GrammarLessonPage} />} />
+            <Route path="skills" element={<PageRoute component={SkillsLabPage} />} />
+            <Route path="saved-words" element={<PageRoute component={SavedWordsPage} />} />
             <Route path="contribute" element={<Navigate to="/workspace/community" replace />} />
             <Route path="community" element={<PageRoute component={ContributePage} />} />
             <Route path="developer" element={<Navigate to="/workspace/community?tab=developer" replace />} />
