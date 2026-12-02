@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import RandomQuizSetupModal from "../components/RandomQuizSetupModal";
+import PageFocusGuide from "../components/PageFocusGuide";
 import SpellingHeader from "../components/spelling/SpellingHeader";
 import SpellingSetsView from "../components/spelling/SpellingSetsView";
 import SpellingDrillView from "../components/spelling/SpellingDrillView";
 import SpellingQuizView from "../components/spelling/SpellingQuizView";
 import SpellingSessionSummary from "../components/spelling/SpellingSessionSummary";
+import { SPELLING_GUIDE_STEPS } from "../data/pageFocusGuideSteps";
 import { useCountdownTimer } from "../hooks/useCountdownTimer";
 import { useModalEffects } from "../hooks/useModalEffects";
+import { usePageFocusGuide } from "../hooks/usePageFocusGuide";
 import apiClient from "../services/apiClient";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../services/supabaseClient";
@@ -760,10 +763,20 @@ export default function SpellingPage() {
     stopQuizTimer();
     setViewMode("sets");
   };
+  const { guideOpen, openGuide, closeGuide, guideButtonRef } = usePageFocusGuide(
+    "spelling",
+    user?.id || null,
+    viewMode === "sets",
+  );
 
   return (
     <div className="w-full flex flex-col space-y-7 animate-slide-up">
-      <SpellingHeader loading={loading} onStartQuiz={startRandomQuiz} />
+      <SpellingHeader
+        loading={loading}
+        onStartQuiz={startRandomQuiz}
+        onOpenGuide={openGuide}
+        guideButtonRef={guideButtonRef}
+      />
 
       {viewMode === "sets" && (
         <SpellingSetsView
@@ -864,6 +877,14 @@ export default function SpellingPage() {
           onStart={launchQuizSession}
         />
       )}
+
+      <PageFocusGuide
+        isOpen={guideOpen}
+        onClose={closeGuide}
+        steps={SPELLING_GUIDE_STEPS}
+        finishLabel="Start Spelling"
+        returnFocusRef={guideButtonRef}
+      />
     </div>
   );
 }

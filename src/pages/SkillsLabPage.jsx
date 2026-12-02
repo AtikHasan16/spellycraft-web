@@ -1,24 +1,60 @@
+import { useState } from "react";
 import { Link } from "react-router";
-import { HiBolt, HiBookOpen, HiSparkles } from "react-icons/hi2";
+import {
+  HiBolt,
+  HiBookOpen,
+  HiCheckBadge,
+  HiPencilSquare,
+  HiQuestionMarkCircle,
+} from "react-icons/hi2";
+import PageFocusGuide from "../components/PageFocusGuide";
 import QuickDictionaryLookup from "../components/QuickDictionaryLookup";
+import { useAuth } from "../context/AuthContext";
+import {
+  GAP_FILL_GUIDE_STEPS,
+  IS_IT_ENGLISH_GUIDE_STEPS,
+} from "../data/pageFocusGuideSteps";
+import IsItEnglishTrainer from "../features/skills/IsItEnglishTrainer";
 import ReadingSpeedBuilder from "../features/skills/ReadingSpeedBuilder";
+import WordGapFillTrainer from "../features/skills/WordGapFillTrainer";
+import { usePageFocusGuide } from "../hooks/usePageFocusGuide";
 
 const SKILL_MODULES = [
   {
     id: "reading-speed",
     label: "3-Pass Reading",
-    status: "active",
+    title: "3-Pass Reading Speed",
     icon: HiBolt,
   },
   {
-    id: "det-word-check",
-    label: "DET Word Check",
-    status: "soon",
-    icon: HiSparkles,
+    id: "is-it-english",
+    label: "Is It English?",
+    title: "Is It English?",
+    icon: HiCheckBadge,
+  },
+  {
+    id: "gap-fill",
+    label: "Gap Fill",
+    title: "Word Gap Fill",
+    icon: HiPencilSquare,
   },
 ];
 
 export default function SkillsLabPage() {
+  const { user } = useAuth();
+  const userId = user?.id || null;
+  const [activeModule, setActiveModule] = useState("reading-speed");
+
+  const activeGuideKey =
+    activeModule === "reading-speed" ? "skills" : activeModule;
+  const { guideOpen, openGuide, closeGuide, guideButtonRef } = usePageFocusGuide(
+    activeGuideKey,
+    userId,
+  );
+
+  const currentModule =
+    SKILL_MODULES.find((item) => item.id === activeModule) || SKILL_MODULES[0];
+
   return (
     <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
       {/* Compact Top Bar + Top Navigation Tabs */}
@@ -29,29 +65,33 @@ export default function SkillsLabPage() {
               Skills Lab
             </span>
             <h1 className="text-base sm:text-lg font-black tracking-tight text-body-dark">
-              3-Pass Reading Speed
+              {currentModule.title}
             </h1>
           </div>
 
-          <nav aria-label="Skills Lab modules" className="flex flex-wrap items-center gap-1.5">
-            {SKILL_MODULES.map(({ id, label, status, icon: Icon }) => (
-              <span
-                key={id}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold border ${
-                  status === "active"
-                    ? "bg-plum text-white border-plum shadow-xs"
-                    : "theme-card-soft text-muted-label opacity-80"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{label}</span>
-                {status === "soon" && (
-                  <span className="rounded-full bg-plum-light px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-plum">
-                    Soon
-                  </span>
-                )}
-              </span>
-            ))}
+          <nav
+            aria-label="Skills Lab modules"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {SKILL_MODULES.map(({ id, label, icon: Icon }) => {
+              const isSelected = activeModule === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setActiveModule(id)}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold border transition cursor-pointer ${
+                    isSelected
+                      ? "bg-plum text-white border-plum shadow-xs"
+                      : "theme-card-soft text-body-dark hover:border-plum hover:text-plum"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
             <Link
               to="/workspace/saved-words"
               className="theme-card-soft inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-body-dark hover:border-plum hover:text-plum transition"
@@ -63,13 +103,61 @@ export default function SkillsLabPage() {
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
+          <button
+            ref={guideButtonRef}
+            type="button"
+            onClick={openGuide}
+            aria-label={`Open ${currentModule.title} focus guide`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-plum/20 px-3.5 text-sm font-semibold text-plum transition hover:bg-plum/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum cursor-pointer"
+          >
+            <HiQuestionMarkCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Guide</span>
+          </button>
           <QuickDictionaryLookup variant="navbar" />
         </div>
       </header>
 
       <div className="lg:flex-1 lg:min-h-0">
-        <ReadingSpeedBuilder />
+        {activeModule === "reading-speed" && (
+          <ReadingSpeedBuilder
+            guideOpen={guideOpen}
+            onCloseGuide={closeGuide}
+            guideReturnFocusRef={guideButtonRef}
+          />
+        )}
+
+        {activeModule === "is-it-english" && (
+          <div className="lg:h-full lg:overflow-y-auto pr-0.5">
+            <IsItEnglishTrainer />
+          </div>
+        )}
+
+        {activeModule === "gap-fill" && (
+          <div className="lg:h-full lg:overflow-y-auto pr-0.5">
+            <WordGapFillTrainer />
+          </div>
+        )}
       </div>
+
+      {activeModule === "is-it-english" && (
+        <PageFocusGuide
+          isOpen={guideOpen}
+          onClose={closeGuide}
+          steps={IS_IT_ENGLISH_GUIDE_STEPS}
+          finishLabel="Start Word Check"
+          returnFocusRef={guideButtonRef}
+        />
+      )}
+
+      {activeModule === "gap-fill" && (
+        <PageFocusGuide
+          isOpen={guideOpen}
+          onClose={closeGuide}
+          steps={GAP_FILL_GUIDE_STEPS}
+          finishLabel="Start Gap Fill"
+          returnFocusRef={guideButtonRef}
+        />
+      )}
     </div>
   );
 }

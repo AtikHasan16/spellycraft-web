@@ -2,8 +2,11 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import RandomQuizSetupModal from "../components/RandomQuizSetupModal";
 import GrammarLessonModal from "../components/GrammarLessonModal";
+import PageFocusGuide from "../components/PageFocusGuide";
+import { GRAMMAR_GUIDE_STEPS } from "../data/pageFocusGuideSteps";
 import { useCountdownTimer } from "../hooks/useCountdownTimer";
 import { useModalEffects } from "../hooks/useModalEffects";
+import { usePageFocusGuide } from "../hooks/usePageFocusGuide";
 import apiClient from "../services/apiClient";
 import { useAuth } from "../context/AuthContext";
 import { secureShuffle } from "../utils/cryptoRandom";
@@ -22,6 +25,7 @@ import {
   HiBookOpen,
   HiLightBulb,
   HiArrowRight,
+  HiQuestionMarkCircle,
 } from "react-icons/hi2";
 
 const GRAMMAR_CATEGORIES = [
@@ -269,6 +273,11 @@ export default function GrammarPage() {
       : dynamicGrammarTopics.filter((t) => t.category === activeCategory);
 
   const totalQuestionsInDatabase = grammarStats?.totalCount ?? 0;
+  const { guideOpen, openGuide, closeGuide, guideButtonRef } = usePageFocusGuide(
+    "grammar",
+    user?.id || null,
+    viewMode === "overview",
+  );
 
   return (
     <div className="w-full flex flex-col space-y-7 animate-slide-up">
@@ -283,11 +292,23 @@ export default function GrammarPage() {
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            ref={guideButtonRef}
+            type="button"
+            onClick={openGuide}
+            aria-label="Open Grammar focus guide"
+            className="imlaa-btn-secondary text-sm py-2 px-3 flex items-center space-x-1.5 font-bold min-h-11"
+          >
+            <HiQuestionMarkCircle className="w-4 h-4 text-plum" />
+            <span>Guide</span>
+          </button>
+
           <button
             type="button"
+            data-guide-target="grammar-quiz"
             onClick={() => setQuizModalOpen(true)}
-            className="imlaa-btn-secondary text-sm py-2 px-4 flex items-center space-x-2 font-bold"
+            className="imlaa-btn-secondary text-sm py-2 px-4 flex items-center space-x-2 font-bold min-h-11"
           >
             <HiSparkles className="w-4 h-4 text-plum" />
             <span>Random Grammar Quiz</span>
@@ -303,7 +324,7 @@ export default function GrammarPage() {
       {/* 2. Topics Overview */}
       {viewMode === "overview" && (
         <div className="flex flex-col space-y-6">
-          <div className="flex flex-wrap items-center gap-3">
+          <div data-guide-target="grammar-categories" className="flex flex-wrap items-center gap-3">
             {GRAMMAR_CATEGORIES.map((cat) => {
               const count =
                 cat.id === "all"
@@ -334,7 +355,10 @@ export default function GrammarPage() {
             })}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            data-guide-target="grammar-topics"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
             {filteredTopics.map((topic) => (
               <div
                 key={topic.id}
@@ -790,6 +814,14 @@ export default function GrammarPage() {
           onStart={launchRandomQuiz}
         />
       )}
+
+      <PageFocusGuide
+        isOpen={guideOpen}
+        onClose={closeGuide}
+        steps={GRAMMAR_GUIDE_STEPS}
+        finishLabel="Start Grammar"
+        returnFocusRef={guideButtonRef}
+      />
     </div>
   );
 }

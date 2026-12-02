@@ -106,7 +106,10 @@ export default function ReadingPassageView({
 
   if (!passage) {
     return (
-      <section className="theme-card rounded-2xl p-6 lg:h-full flex flex-col items-center justify-center text-center gap-3">
+      <section
+        data-guide-target="passage-pane"
+        className="theme-card rounded-2xl p-6 lg:h-full flex flex-col items-center justify-center text-center gap-3"
+      >
         <p className="text-base font-semibold text-body-dark">
           {loadingPassage
             ? "Loading your 3-minute IELTS reading passage..."
@@ -127,6 +130,7 @@ export default function ReadingPassageView({
 
   return (
     <section
+      data-guide-target="passage-pane"
       aria-label="Reading passage workspace"
       className="theme-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 lg:h-full lg:min-h-0"
     >
@@ -382,7 +386,10 @@ export default function ReadingPassageView({
       </div>
 
       {/* Pinned Bottom Pass Footer */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-plum/10 pt-2.5">
+      <div
+        data-guide-target="pass-action"
+        className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-plum/10 pt-2.5"
+      >
         <p className="text-xs text-muted-label">
           Click slow words in Pass 1 · Check right panel in Pass 2 · Glide in Pass 3.
         </p>

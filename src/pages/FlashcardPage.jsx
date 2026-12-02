@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import RandomQuizSetupModal from "../components/RandomQuizSetupModal";
+import PageFocusGuide from "../components/PageFocusGuide";
 import FlashcardHeader from "../components/flashcards/FlashcardHeader";
 import FlashcardSetsView from "../components/flashcards/FlashcardSetsView";
 import FlashcardDrillView from "../components/flashcards/FlashcardDrillView";
 import FlashcardQuizView from "../components/flashcards/FlashcardQuizView";
 import FlashcardSessionSummary from "../components/flashcards/FlashcardSessionSummary";
+import { FLASHCARD_GUIDE_STEPS } from "../data/pageFocusGuideSteps";
 import { useCountdownTimer } from "../hooks/useCountdownTimer";
 import { useModalEffects } from "../hooks/useModalEffects";
+import { usePageFocusGuide } from "../hooks/usePageFocusGuide";
 import apiClient from "../services/apiClient";
 import { useAuth } from "../context/AuthContext";
 import { speakWithMicrosoftTTS, stopAudioPlayback } from "../utils/speechTts";
@@ -795,6 +798,11 @@ export default function FlashcardPage() {
   const selectedTopicMistakes = selectedGroup
     ? getTopicMistakeCount(selectedGroup.title)
     : 0;
+  const { guideOpen, openGuide, closeGuide, guideButtonRef } = usePageFocusGuide(
+    "flashcard",
+    user?.id || null,
+    viewMode === "sets",
+  );
 
   return (
     <div className="w-full flex flex-col space-y-7 animate-slide-up">
@@ -802,6 +810,8 @@ export default function FlashcardPage() {
         totalCount={vocabStats?.totalCount}
         loading={loading}
         onStartQuiz={startRandomQuiz}
+        onOpenGuide={openGuide}
+        guideButtonRef={guideButtonRef}
       />
 
       {viewMode === "sets" && (
@@ -891,6 +901,14 @@ export default function FlashcardPage() {
           onStart={launchQuizSession}
         />
       )}
+
+      <PageFocusGuide
+        isOpen={guideOpen}
+        onClose={closeGuide}
+        steps={FLASHCARD_GUIDE_STEPS}
+        finishLabel="Start Flashcards"
+        returnFocusRef={guideButtonRef}
+      />
     </div>
   );
 }

@@ -15,8 +15,11 @@ import { parseDelimitedText } from "../utils/csvParser";
 import { escapeHtml } from "../utils/escapeHtml";
 import { extractErrorDetails } from "../utils/errorParser";
 import UploadGuideModal from "../components/UploadGuideModal";
+import PageFocusGuide from "../components/PageFocusGuide";
 import GrammarQuestionBulkUpload from "../components/GrammarQuestionBulkUpload";
 import ResourceUploadTab from "../components/admin/ResourceUploadTab";
+import { UPLOAD_GUIDE_STEPS } from "../data/pageFocusGuideSteps";
+import { usePageFocusGuide } from "../hooks/usePageFocusGuide";
 
 const TARGET_DESTINATIONS = [
   {
@@ -96,6 +99,11 @@ export default function UploadStudyPage() {
   const [activeUploadTab, setActiveUploadTab] = useState("vocabulary");
 
   const fileInputRef = useRef(null);
+  const { guideOpen, openGuide, closeGuide, guideButtonRef } = usePageFocusGuide(
+    "upload",
+    user?.id || null,
+    activeUploadTab === "vocabulary",
+  );
 
   // Pre-validate internal duplicates within user input batch
   const internalBatchDuplicates = useMemo(() => {
@@ -304,19 +312,37 @@ export default function UploadStudyPage() {
           </p>
         </div>
 
-        {activeUploadTab === "vocabulary" && (
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
+            ref={guideButtonRef}
             type="button"
-            onClick={() => setIsGuideOpen(true)}
-            className="imlaa-btn-secondary py-2.5 px-4 text-sm font-bold flex items-center space-x-2 shrink-0 cursor-pointer self-start sm:self-auto"
+            onClick={openGuide}
+            aria-label="Open Upload Study focus guide"
+            className="imlaa-btn-secondary py-2.5 px-3.5 text-sm font-bold flex items-center space-x-1.5 shrink-0 cursor-pointer min-h-11"
           >
             <HiQuestionMarkCircle className="w-5 h-5 text-plum" />
-            <span>Upload Guide & Examples</span>
+            <span>Focus Guide</span>
           </button>
-        )}
+
+          {activeUploadTab === "vocabulary" && (
+            <button
+              type="button"
+              data-guide-target="upload-format-guide"
+              onClick={() => setIsGuideOpen(true)}
+              className="imlaa-btn-secondary py-2.5 px-4 text-sm font-bold flex items-center space-x-2 shrink-0 cursor-pointer min-h-11"
+            >
+              <HiQuestionMarkCircle className="w-5 h-5 text-plum" />
+              <span>Upload Guide & Examples</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      <div aria-label="Study content upload type" className="flex flex-wrap gap-2">
+      <div
+        data-guide-target="upload-tabs"
+        aria-label="Study content upload type"
+        className="flex flex-wrap gap-2"
+      >
         <button
           type="button"
           aria-pressed={activeUploadTab === "vocabulary"}
@@ -403,7 +429,7 @@ export default function UploadStudyPage() {
             </div>
 
             {/* Input & Upload Controls */}
-            <div className="imlaa-card p-6 sm:p-8 space-y-5">
+            <div data-guide-target="upload-input" className="imlaa-card p-6 sm:p-8 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <label className="block text-base font-bold text-body-dark">
@@ -445,7 +471,10 @@ export default function UploadStudyPage() {
               </div>
 
               {/* Target Corpus Destination Selector */}
-              <div className="p-4 rounded-xl bg-plum/5 border border-plum/15 flex flex-col space-y-3">
+              <div
+                data-guide-target="upload-destination"
+                className="p-4 rounded-xl bg-plum/5 border border-plum/15 flex flex-col space-y-3"
+              >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center space-x-2">
                     <HiShieldCheck
@@ -800,6 +829,14 @@ export default function UploadStudyPage() {
           />
         </>
       )}
+
+      <PageFocusGuide
+        isOpen={guideOpen}
+        onClose={closeGuide}
+        steps={UPLOAD_GUIDE_STEPS}
+        finishLabel="Start Uploading"
+        returnFocusRef={guideButtonRef}
+      />
     </div>
   );
 }
