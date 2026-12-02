@@ -3,6 +3,7 @@
  * Owns only the drill presentation: progress, flip card, rating buttons,
  * and previous/next controls. Persistence stays in FlashcardPage.
  */
+import { useRef } from "react";
 import {
   HiArrowLeft,
   HiChevronLeft,
@@ -35,6 +36,22 @@ export default function FlashcardDrillView({
   onNext,
 }) {
   const meaning = currentWord ? getVocabularyMeaning(currentWord, languageCode) : "";
+  const touchStartXRef = useRef(null);
+
+  const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    const startX = touchStartXRef.current;
+    touchStartXRef.current = null;
+    const endX = e.changedTouches?.[0]?.clientX ?? null;
+    if (startX == null || endX == null) return;
+    const deltaX = endX - startX;
+    if (Math.abs(deltaX) < 48) return;
+    if (deltaX < 0) onNext();
+    else onPrev();
+  };
 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col items-center space-y-6">
@@ -79,6 +96,8 @@ export default function FlashcardDrillView({
 
           <div
             key={currentIndex}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
             className={`imlaa-flip-card-container ${
               slideDirection === "next" ? "animate-card-next" : "animate-card-prev"
             }`}

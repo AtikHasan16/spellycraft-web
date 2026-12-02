@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  CURATED_GAP_FILL_BANK,
   buildPartialWordParts,
   generateGapFillExercise,
   gradeGapFillAnswers,
+  pickCuratedPassage,
 } from "./wordGapFillEngine.js";
 
 test("splits words into prefix and missing letters for partial C-test mode", () => {
@@ -49,4 +51,20 @@ test("grades partial and whole-word answers case-insensitively", () => {
   const graded = gradeGapFillAnswers(exercise.gaps, inputs);
   assert.equal(graded.correctCount, 1);
   assert.equal(graded.totalGaps, exercise.gaps.length);
+});
+
+test("keeps opening sentence intact on multi-sentence paragraphs and cycles curated prompts", () => {
+  const passage = CURATED_GAP_FILL_BANK.medium.paragraph[0];
+  const exercise = generateGapFillExercise({
+    ...passage,
+    scope: "paragraph",
+    mode: "partial",
+    level: "medium",
+  });
+  const firstSentenceWordCount = passage.text.split(/(?<=[.!?])\s+/)[0].split(/\s+/).length;
+  assert.ok(exercise.gaps.length >= 2);
+  assert.ok(exercise.gaps.every((gap) => gap.tokenIndex >= firstSentenceWordCount));
+
+  const nextPassage = pickCuratedPassage("medium", "paragraph", passage.id);
+  assert.notEqual(nextPassage.id, passage.id);
 });

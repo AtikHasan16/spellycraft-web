@@ -26,9 +26,11 @@ export default function IsItEnglishTrainer() {
   const [answers, setAnswers] = useState([]);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [swipeDirection, setSwipeDirection] = useState("next");
 
   const timerRef = useRef(null);
   const startTimeRef = useRef(0);
+  const touchStartXRef = useRef(null);
 
   const autoTimeSeconds = useMemo(
     () => computeAutoTimeSeconds(quantity, intensity),
@@ -88,6 +90,7 @@ export default function IsItEnglishTrainer() {
       if (!item) return;
 
       const isCorrect = userSaysEnglish === item.isEnglish;
+      setSwipeDirection(userSaysEnglish ? "next" : "prev");
       setAnswers((prev) => [
         ...prev,
         { ...item, userSaysEnglish, isCorrect },
@@ -251,7 +254,19 @@ export default function IsItEnglishTrainer() {
         <section
           data-guide-target="is-english-card"
           aria-label="Word verification card"
-          className="theme-card rounded-2xl p-6 sm:p-8 space-y-7 text-center"
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            const startX = touchStartXRef.current;
+            touchStartXRef.current = null;
+            const endX = e.changedTouches?.[0]?.clientX ?? null;
+            if (startX == null || endX == null) return;
+            const deltaX = endX - startX;
+            if (Math.abs(deltaX) < 48) return;
+            handleAnswer(deltaX > 0);
+          }}
+          className="theme-card rounded-2xl p-6 sm:p-8 space-y-7 text-center animate-tab-enter"
         >
           <div className="flex items-center justify-between gap-2 text-xs font-bold">
             <span className="rounded-full bg-plum-light px-3 py-1 text-plum">
@@ -271,13 +286,18 @@ export default function IsItEnglishTrainer() {
                 stopTimer();
                 setPhase("setup");
               }}
-              className="min-h-11 px-2 text-muted-label hover:text-plum cursor-pointer"
+              className="min-h-11 px-2 text-muted-label hover:text-plum active:scale-95 transition cursor-pointer"
             >
               Quit
             </button>
           </div>
 
-          <div className="py-8">
+          <div
+            key={activeItem?.id || currentIndex}
+            className={`py-8 ${
+              swipeDirection === "next" ? "animate-card-next" : "animate-card-prev"
+            }`}
+          >
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-label mb-3">
               Is this a real English word?
             </p>

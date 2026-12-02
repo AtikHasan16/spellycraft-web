@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  HiArrowPath,
   HiCheckCircle,
-  HiClock,
+  HiChevronRight,
   HiSparkles,
 } from "react-icons/hi2";
 import {
@@ -17,7 +16,14 @@ import {
   GAP_FILL_LEVELS,
   generateGapFillExercise,
   gradeGapFillAnswers,
+  pickCuratedPassage,
 } from "../../utils/wordGapFillEngine";
+
+function getPromptHeading(mode, scope) {
+  const noun = mode === "partial" ? "letters" : "words";
+  const target = scope === "sentence" ? "sentence" : "paragraph";
+  return `Type the missing ${noun} to complete the ${target} below`;
+}
 
 export default function WordGapFillTrainer() {
   const [mode, setMode] = useState("partial"); // "partial" | "whole"
@@ -41,6 +47,7 @@ export default function WordGapFillTrainer() {
   const [remainingSeconds, setRemainingSeconds] = useState(exercise.timerSeconds);
 
   const timerRef = useRef(null);
+  const cellRefs = useRef(new Map());
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) {
@@ -76,6 +83,26 @@ export default function WordGapFillTrainer() {
     }
   }, [remainingSeconds, timed, graded, exercise.gaps, userInputs]);
 
+  const orderedCellKeys = useMemo(() => {
+    if (exercise.mode !== "partial") return [];
+    const keys = [];
+    exercise.gaps.forEach((gap) => {
+      for (let i = 0; i < gap.expectedInput.length; i += 1) {
+        keys.push({ key: `${gap.id}:${i}`, gapId: gap.id, charIndex: i });
+      }
+    });
+    return keys;
+  }, [exercise.gaps, exercise.mode]);
+
+  const focusCellByFlatIndex = useCallback(
+    (flatIdx) => {
+      const target = orderedCellKeys[flatIdx];
+      if (!target) return;
+      cellRefs.current.get(target.key)?.focus();
+    },
+    [orderedCellKeys],
+  );
+
   const loadNewExercise = useCallback(
     async ({
       nextMode = mode,
@@ -83,6 +110,7 @@ export default function WordGapFillTrainer() {
       nextLevel = level,
       nextSource = source,
       nextTimed = timed,
+      excludeId = exercise.sourceId,
     } = {}) => {
       setLoadingExercise(true);
       setLoadError("");
@@ -98,6 +126,7 @@ export default function WordGapFillTrainer() {
             targetWords: nextScope === "sentence" ? 140 : 180,
           });
           baseItem = {
+            id: wiki.title,
             title: wiki.title,
             text: wiki.paragraphs[0] || "",
           };
@@ -108,15 +137,16 @@ export default function WordGapFillTrainer() {
             targetWords: nextScope === "sentence" ? 140 : 180,
           });
           baseItem = {
+            id: sci.title,
             title: sci.title,
             text: sci.paragraphs[0] || "",
           };
         } else {
-          const bank = CURATED_GAP_FILL_BANK[nextLevel]?.[nextScope] || CURATED_GAP_FILL_BANK.medium.paragraph;
-          baseItem = secureShuffle([...bank])[0];
+          baseItem = pickCuratedPassage(nextLevel, nextScope, excludeId);
         }
 
         const nextExercise = generateGapFillExercise({
+          id: baseItem.id || "",
           title: baseItem.title,
           text: baseItem.text,
           scope: nextScope,
@@ -126,10 +156,12 @@ export default function WordGapFillTrainer() {
         setExercise(nextExercise);
         startCountdown(nextExercise.timerSeconds, nextTimed);
       } catch (error) {
-        setLoadError(error.message || "Could not load a live article. Using curated bank instead.");
-        const fallbackBank = CURATED_GAP_FILL_BANK[nextLevel]?.[nextScope] || CURATED_GAP_FILL_BANK.medium.paragraph;
-        const fallbackItem = secureShuffle([...fallbackBank])[0];
+        setLoadError(
+          error.message || "Could not load a live article. Using curated bank instead.",
+        );
+        const fallbackItem = pickCuratedPassage(nextLevel, nextScope, excludeId);
         const fallbackEx = generateGapFillExercise({
+          id: fallbackItem.id,
           title: fallbackItem.title,
           text: fallbackItem.text,
           scope: nextScope,
@@ -142,13 +174,92 @@ export default function WordGapFillTrainer() {
         setLoadingExercise(false);
       }
     },
-    [level, mode, scope, source, startCountdown, timed],
+    [exercise.sourceId, level, mode, scope, source, startCountdown, timed],
   );
+
+  const handleRetrySame = () => {
+    setGraded(null);
+    setUserInputs({});
+    startCountdown(exercise.timerSeconds, timed);
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
     stopTimer();
     setGraded(gradeGapFillAnswers(exercise.gaps, userInputs));
+  };
+
+  const getBlankChars = (gapId, expectedLen) => {
+    const raw = String(userInputs[gapId] || "");
+    return Array.from({ length: expectedLen }, (_, idx) =>
+      raw[idx] && raw[idx] !== " " ? raw[idx] : "",
+    );
+  };
+
+  const updateBlankChar = (gapId, expectedLen, charIndex, nextChar, flatIndex) => {
+    const clean = String(nextChar || "").replace(/[^A-Za-z]/g, "").slice(-1);
+    const chars = getBlankChars(gapId, expectedLen);
+    chars[charIndex] = clean;
+    // Use space sentinel between unfilled positions so indices stay exact before trim() grading
+    const packed = chars.map((ch) => (ch ? ch : " ")).join("").replace(/\s+$/, "");
+    setUserInputs((prev) => ({ ...prev, [gapId]: packed }));
+    if (clean) {
+      focusCellByFlatIndex(flatIndex + 1);
+    }
+  };
+
+  const handleCellKeyDown = (event, gapId, expectedLen, charIndex, flatIndex) => {
+    if (graded) return;
+    if (event.key === "Backspace") {
+      event.preventDefault();
+      const chars = getBlankChars(gapId, expectedLen);
+      if (chars[charIndex]) {
+        chars[charIndex] = "";
+        const packed = chars.map((ch) => (ch ? ch : " ")).join("").replace(/\s+$/, "");
+        setUserInputs((prev) => ({ ...prev, [gapId]: packed }));
+        return;
+      }
+      if (flatIndex > 0) {
+        const prevTarget = orderedCellKeys[flatIndex - 1];
+        if (prevTarget) {
+          const prevGap = exercise.gaps.find((g) => g.id === prevTarget.gapId);
+          if (prevGap) {
+            const prevChars = getBlankChars(prevGap.id, prevGap.expectedInput.length);
+            prevChars[prevTarget.charIndex] = "";
+            const packedPrev = prevChars
+              .map((ch) => (ch ? ch : " "))
+              .join("")
+              .replace(/\s+$/, "");
+            setUserInputs((prev) => ({ ...prev, [prevGap.id]: packedPrev }));
+          }
+          focusCellByFlatIndex(flatIndex - 1);
+        }
+      }
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      focusCellByFlatIndex(flatIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      focusCellByFlatIndex(flatIndex + 1);
+    }
+  };
+
+  const handleCellPaste = (event, gapId, expectedLen, startCharIndex, flatIndex) => {
+    const pasted = event.clipboardData
+      .getData("text")
+      .replace(/[^A-Za-z]/g, "");
+    if (!pasted) return;
+    event.preventDefault();
+    const chars = getBlankChars(gapId, expectedLen);
+    let offset = 0;
+    while (startCharIndex + offset < expectedLen && offset < pasted.length) {
+      chars[startCharIndex + offset] = pasted[offset];
+      offset += 1;
+    }
+    const packed = chars.map((ch) => (ch ? ch : " ")).join("").replace(/\s+$/, "");
+    setUserInputs((prev) => ({ ...prev, [gapId]: packed }));
+    const nextFlat = Math.min(orderedCellKeys.length - 1, flatIndex + offset);
+    focusCellByFlatIndex(nextFlat);
   };
 
   const gradedById = useMemo(() => {
@@ -181,7 +292,7 @@ export default function WordGapFillTrainer() {
                     setMode(opt.id);
                     loadNewExercise({ nextMode: opt.id });
                   }}
-                  className={`min-h-11 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`min-h-11 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer ${
                     mode === opt.id
                       ? "bg-plum text-white shadow-xs"
                       : "border border-plum/20 text-body-dark hover:bg-plum/10"
@@ -209,7 +320,7 @@ export default function WordGapFillTrainer() {
                     setScope(opt.id);
                     loadNewExercise({ nextScope: opt.id });
                   }}
-                  className={`min-h-11 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`min-h-11 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer ${
                     scope === opt.id
                       ? "bg-plum text-white shadow-xs"
                       : "border border-plum/20 text-body-dark hover:bg-plum/10"
@@ -234,7 +345,7 @@ export default function WordGapFillTrainer() {
                     setLevel(lvl.id);
                     loadNewExercise({ nextLevel: lvl.id });
                   }}
-                  className={`min-h-11 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`min-h-11 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer ${
                     level === lvl.id
                       ? "bg-plum text-white shadow-xs"
                       : "border border-plum/20 text-body-dark hover:bg-plum/10"
@@ -272,7 +383,7 @@ export default function WordGapFillTrainer() {
                   setTimed(nextTimed);
                   startCountdown(exercise.timerSeconds, nextTimed);
                 }}
-                className={`min-h-11 rounded-xl px-3 text-xs font-bold border transition cursor-pointer ${
+                className={`min-h-11 rounded-xl px-3 text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
                   timed
                     ? "bg-plum text-white border-plum"
                     : "border-plum/20 text-body-dark hover:bg-plum/10"
@@ -295,78 +406,180 @@ export default function WordGapFillTrainer() {
       <form
         data-guide-target="gapfill-exercise"
         onSubmit={handleSubmit}
-        className="theme-card rounded-2xl p-5 sm:p-6 space-y-5"
+        className="theme-card rounded-2xl p-5 sm:p-8 space-y-6 animate-tab-enter"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-plum/10 pb-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-plum">
-              {GAP_FILL_LEVELS[exercise.level]?.label} &bull;{" "}
-              {exercise.mode === "partial" ? "Letter Completion" : "Whole-Word Blank"} &bull;{" "}
-              {exercise.gaps.length} Gaps
-            </p>
-            <h2 className="mt-0.5 text-lg sm:text-xl font-bold text-body-dark">
-              {exercise.title}
-            </h2>
+        {/* Exam Header: Topic Meta + Prominent Timer + Difficulty Pill */}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex items-center rounded-full border border-plum/20 bg-plum-light px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-plum">
+              {exercise.title} &bull; {exercise.gaps.length} Gaps
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {timed && (
+          <div className="ml-auto flex flex-col items-end gap-1">
+            {timed ? (
               <span
                 aria-live="polite"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-plum px-3.5 font-mono text-sm font-bold text-white"
+                className="font-mono text-2xl sm:text-3xl font-black tracking-tight text-body-dark tabular-nums"
               >
-                <HiClock className="h-4 w-4" aria-hidden="true" />
-                <span>{formatDurationClock(remainingSeconds)}</span>
+                {formatDurationClock(remainingSeconds)}
+              </span>
+            ) : (
+              <span className="font-mono text-sm font-bold text-muted-label">
+                Untimed Practice
               </span>
             )}
-            <button
-              type="button"
-              disabled={loadingExercise}
-              onClick={() => loadNewExercise()}
-              className="imlaa-btn-secondary min-h-11 gap-1.5 px-3.5 text-xs font-bold"
-            >
-              <HiArrowPath className="h-4 w-4 text-plum" aria-hidden="true" />
-              <span>{loadingExercise ? "Loading..." : "New Prompt"}</span>
-            </button>
+            <span className="rounded-full bg-plum px-3 py-0.5 text-[11px] font-bold text-white shadow-xs">
+              {GAP_FILL_LEVELS[exercise.level]?.label}
+            </span>
           </div>
         </div>
 
-        {exercise.mode === "whole" && exercise.wordBank.length > 0 && level !== "advanced" && (
-          <div className="theme-card-soft rounded-xl p-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-plum mr-1">
-              Word Bank:
-            </span>
-            {exercise.wordBank.map((word) => (
-              <span
-                key={word}
-                className="rounded-full bg-plum-light px-3 py-1 text-xs font-semibold text-plum"
-              >
-                {word}
-              </span>
-            ))}
-          </div>
-        )}
+        <h2 className="text-center text-xl sm:text-2xl font-black tracking-tight text-body-dark">
+          {getPromptHeading(exercise.mode, exercise.scope)}
+        </h2>
 
-        <div className="text-base sm:text-lg leading-[2.4] text-body-dark">
+        {exercise.mode === "whole" &&
+          exercise.wordBank.length > 0 &&
+          level !== "advanced" && (
+            <div className="theme-card-soft rounded-xl p-3 flex flex-wrap items-center justify-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-plum mr-1">
+                Word Bank:
+              </span>
+              {exercise.wordBank.map((word) => (
+                <span
+                  key={word}
+                  className="rounded-full bg-plum-light px-3 py-1 text-xs font-semibold text-plum"
+                >
+                  {word}
+                </span>
+              ))}
+            </div>
+          )}
+
+        {/* Passage Body with Segmented Character Boxes (Partial) or Blank Pill (Whole Word) */}
+        <div className="mx-auto max-w-4xl text-base sm:text-[17px] leading-[2.7] text-body-dark">
           {exercise.tokens.map((token) => {
             if (!token.isGap) {
               return <span key={token.tokenIndex}>{token.raw} </span>;
             }
 
             const result = gradedById.get(token.gapId);
-            const widthCh = Math.max(4, token.expectedInput.length + 2);
-            const inputStateClass = result
+
+            if (exercise.mode === "partial") {
+              const prefixChars = Array.from(token.prefix);
+              const missingChars = getBlankChars(
+                token.gapId,
+                token.expectedInput.length,
+              );
+              const groupBorderClass = result
+                ? result.isCorrect
+                  ? "border-emerald-500 bg-emerald-50"
+                  : "border-rose-500 bg-rose-50"
+                : "border-plum/35 bg-plum-light/25 focus-within:border-plum focus-within:shadow-xs";
+
+              return (
+                <span
+                  key={token.tokenIndex}
+                  className="inline-flex items-center align-middle flex-wrap"
+                >
+                  {token.leading && <span>{token.leading}</span>}
+                  <span
+                    className={`mx-1 inline-flex items-stretch rounded-lg border overflow-hidden transition-colors ${groupBorderClass}`}
+                  >
+                    {prefixChars.map((ch, idx) => (
+                      <span
+                        key={`${token.gapId}-p-${idx}`}
+                        aria-hidden="true"
+                        className="inline-flex min-h-11 w-7 sm:w-8 items-center justify-center border-r border-plum/20 bg-plum-light/40 font-mono text-sm sm:text-base font-bold text-body-dark select-none"
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                    {missingChars.map((ch, charIndex) => {
+                      const flatIndex = orderedCellKeys.findIndex(
+                        (item) =>
+                          item.gapId === token.gapId &&
+                          item.charIndex === charIndex,
+                      );
+                      const cellTone = result
+                        ? result.isCorrect
+                          ? "text-emerald-800"
+                          : "text-rose-800"
+                        : "text-body-dark";
+
+                      return (
+                        <input
+                          key={`${token.gapId}-m-${charIndex}`}
+                          ref={(el) => {
+                            const key = `${token.gapId}:${charIndex}`;
+                            if (el) cellRefs.current.set(key, el);
+                            else cellRefs.current.delete(key);
+                          }}
+                          type="text"
+                          inputMode="text"
+                          autoComplete="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          maxLength={1}
+                          value={ch}
+                          disabled={Boolean(graded)}
+                          aria-label={`Letter ${prefixChars.length + charIndex + 1} of word starting with ${token.prefix}`}
+                          onChange={(e) =>
+                            updateBlankChar(
+                              token.gapId,
+                              token.expectedInput.length,
+                              charIndex,
+                              e.target.value,
+                              flatIndex,
+                            )
+                          }
+                          onKeyDown={(e) =>
+                            handleCellKeyDown(
+                              e,
+                              token.gapId,
+                              token.expectedInput.length,
+                              charIndex,
+                              flatIndex,
+                            )
+                          }
+                          onPaste={(e) =>
+                            handleCellPaste(
+                              e,
+                              token.gapId,
+                              token.expectedInput.length,
+                              charIndex,
+                              flatIndex,
+                            )
+                          }
+                          className={`min-h-11 w-7 sm:w-8 border-r last:border-r-0 border-plum/20 bg-transparent text-center font-mono text-sm sm:text-base font-bold outline-none focus:bg-plum/10 transition-colors ${cellTone}`}
+                        />
+                      );
+                    })}
+                  </span>
+                  {result && !result.isCorrect && (
+                    <span className="mx-1 rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                      {token.fullWord}
+                    </span>
+                  )}
+                  <span>{token.trailing} </span>
+                </span>
+              );
+            }
+
+            const widthCh = Math.max(5, token.expectedInput.length + 2);
+            const wholeInputClass = result
               ? result.isCorrect
                 ? "border-emerald-500 bg-emerald-50 text-emerald-800"
                 : "border-rose-500 bg-rose-50 text-rose-800"
-              : "border-plum/40 bg-plum-light/40 text-body-dark focus:border-plum";
+              : "border-plum/35 bg-plum-light/30 text-body-dark focus:border-plum";
 
             return (
-              <span key={token.tokenIndex} className="inline-flex items-baseline flex-wrap">
+              <span
+                key={token.tokenIndex}
+                className="inline-flex items-baseline flex-wrap"
+              >
                 <span>{token.leading}</span>
-                {token.prefix && (
-                  <span className="font-mono font-bold text-body-dark">{token.prefix}</span>
-                )}
                 <input
                   type="text"
                   value={userInputs[token.gapId] || ""}
@@ -377,16 +590,12 @@ export default function WordGapFillTrainer() {
                       [token.gapId]: e.target.value,
                     }))
                   }
-                  aria-label={
-                    token.prefix
-                      ? `Complete word starting with ${token.prefix}`
-                      : `Fill blank word`
-                  }
+                  aria-label="Fill blank word"
                   style={{ width: `${widthCh}ch` }}
-                  className={`mx-0.5 inline-block min-h-11 rounded-lg border-2 px-2 text-center font-mono text-sm sm:text-base font-bold outline-none transition ${inputStateClass}`}
+                  className={`mx-1 inline-block min-h-11 rounded-lg border px-2.5 text-center font-mono text-sm sm:text-base font-bold outline-none transition ${wholeInputClass}`}
                 />
                 {result && !result.isCorrect && (
-                  <span className="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">
+                  <span className="mr-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">
                     {token.fullWord}
                   </span>
                 )}
@@ -396,55 +605,55 @@ export default function WordGapFillTrainer() {
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-plum/10 pt-3">
-          {graded ? (
-            <div className="flex items-center gap-2 text-sm font-bold text-body-dark">
-              <HiSparkles className="h-5 w-5 text-plum" aria-hidden="true" />
+        {/* Centered Retry / Submit Pill Actions */}
+        <div className="flex flex-col items-center gap-3 pt-2">
+          {graded && (
+            <div className="inline-flex items-center gap-2 rounded-full border border-plum/20 bg-plum-light px-4 py-1.5 text-sm font-bold text-body-dark animate-tab-enter">
+              <HiSparkles className="h-4 w-4 text-plum" aria-hidden="true" />
               <span>
                 Score: {graded.correctCount} / {graded.totalGaps} correct
               </span>
             </div>
-          ) : (
-            <p className="text-xs text-muted-label">
-              {exercise.mode === "partial"
-                ? "Type only the missing letters after each visible prefix."
-                : "Type the complete missing word for each blank."}
-            </p>
           )}
 
-          <div className="flex flex-wrap gap-2">
-            {!graded ? (
-              <button
-                type="submit"
-                className="imlaa-btn-primary min-h-11 gap-2 px-5 text-sm font-bold"
-              >
-                <HiCheckCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Check Answers</span>
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGraded(null);
-                    setUserInputs({});
-                    startCountdown(exercise.timerSeconds, timed);
-                  }}
-                  className="imlaa-btn-secondary min-h-11 px-4 text-sm font-bold"
-                >
-                  Retry Same
-                </button>
-                <button
-                  type="button"
-                  onClick={() => loadNewExercise()}
-                  className="imlaa-btn-primary min-h-11 gap-1.5 px-5 text-sm font-bold"
-                >
-                  <HiArrowPath className="h-4 w-4" aria-hidden="true" />
-                  <span>Next Exercise</span>
-                </button>
-              </>
-            )}
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-14">
+            <button
+              type="button"
+              onClick={handleRetrySame}
+              className="imlaa-btn-secondary min-h-11 min-w-28 rounded-full px-6 text-xs font-bold uppercase tracking-wider"
+            >
+              Retry
+            </button>
+            <button
+              type="submit"
+              disabled={Boolean(graded)}
+              className="imlaa-btn-primary min-h-11 min-w-28 gap-2 rounded-full px-6 text-xs font-bold uppercase tracking-wider"
+            >
+              <HiCheckCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Submit</span>
+            </button>
           </div>
+        </div>
+
+        {/* Bottom Divider + Next Question Affordance */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-plum/15 pt-4">
+          <p className="text-xs text-muted-label">
+            {exercise.mode === "partial"
+              ? "Letters advance automatically across boxes as you type; Backspace steps back."
+              : "Type the complete missing word for each blank."}
+          </p>
+
+          <button
+            type="button"
+            disabled={loadingExercise}
+            onClick={() => loadNewExercise()}
+            className="ml-auto inline-flex min-h-11 items-center gap-2.5 rounded-full pl-3 pr-1 text-xs sm:text-sm font-semibold text-body-dark hover:text-plum transition-all active:scale-95 cursor-pointer"
+          >
+            <span>{loadingExercise ? "Loading..." : "Next Question"}</span>
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-plum text-white shadow-sm">
+              <HiChevronRight className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </button>
         </div>
       </form>
     </div>

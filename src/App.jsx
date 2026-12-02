@@ -66,6 +66,9 @@ function ScrollToTop() {
 }
 
 function PageRoute({ component: Page }) {
+  const { pathname } = useLocation();
+  const isWorkspaceShell = pathname === "/workspace" || pathname.startsWith("/workspace/");
+
   return (
     <ErrorBoundary>
       <Suspense
@@ -77,7 +80,13 @@ function PageRoute({ component: Page }) {
           </div>
         }
       >
-        <Page />
+        {isWorkspaceShell ? (
+          <Page />
+        ) : (
+          <div key={pathname} className="animate-page-enter">
+            <Page />
+          </div>
+        )}
       </Suspense>
     </ErrorBoundary>
   );
