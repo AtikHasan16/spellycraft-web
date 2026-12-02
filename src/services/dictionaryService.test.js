@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   lookupFreeDictionaryWord,
+  lookupNativeTranslationFallback,
   normalizeFreeDictionaryResponse,
 } from "./dictionaryService.js";
 
@@ -53,4 +54,22 @@ test("handles invalid input and 404 responses cleanly", async () => {
   }));
   assert.equal(notFound.found, false);
   assert.match(notFound.error, /No dictionary entry found/i);
+});
+
+test("looks up native translation fallback via MyMemory cleanly", async () => {
+  let requestedUrl = "";
+  const translated = await lookupNativeTranslationFallback("implicit", "bn", async (url) => {
+    requestedUrl = url;
+    return {
+      ok: true,
+      async json() {
+        return {
+          responseStatus: 200,
+          responseData: { translatedText: "অন্তর্নিহিত" },
+        };
+      },
+    };
+  });
+  assert.match(requestedUrl, /langpair=en%7Cbn/);
+  assert.equal(translated, "অন্তর্নিহিত");
 });

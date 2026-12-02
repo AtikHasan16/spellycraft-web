@@ -1,6 +1,6 @@
 const TOPIC_PATTERNS = {
   vocabulary: [
-    /\b(vocab(?:ulary)?|word|mean(?:s|ing)?|define|definition|synonym|antonym|opposite|collocation|spell(?:ing)?|pronunciation|pronounce|lexical|dictation|listening)\b/i,
+    /\b(vocab(?:ulary)?|word|words|mean(?:s|ing)?|define|definition|synonym|antonym|opposite|collocation|idiom|phrase|spell(?:ing)?|pronunciation|pronounce|lexical|dictation|listening|translate|translation|bangla|bengali|hindi|urdu|arabic|chinese|mandarin|spanish|french|portuguese|indonesian)\b/i,
     /\b(meaming|defination|synonims|antonyms|pronounciation|collocations)\b/i, // common typos
   ],
   grammar: [
@@ -8,7 +8,7 @@ const TOPIC_PATTERNS = {
     /\b(grammer|gramers|tenses|verbs|nouns|prepositions|conjunctions|punctuations)\b/i, // common typos
   ],
   platform: [
-    /\b(spellycraft|platform|workspace|flashcards?|dashboard|progress|account|login|register|resources?|profile|settings|upload|community|practice|quiz|navigate|website|app)\b/i,
+    /\b(spellycraft|platform|workspace|flashcards?|dashboard|progress|account|login|register|resources?|profile|settings|upload|community|practice|quiz|navigate|website|app|skills?\s*lab|saved\s*words?|dictionary|ielts|det|reading|passage|wpm)\b/i,
     /\b(spellcraft|spelcraft|dashbord|progres|comunity|pratice|resourses)\b/i, // common typos
   ],
 };

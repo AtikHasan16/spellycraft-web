@@ -1,7 +1,11 @@
 import { cleanLookupWord } from "../utils/readingSpeed.js";
 
 const DICTIONARY_BASE_URL = "https://freedictionaryapi.com/api/v1/entries/en";
+const MYMEMORY_BASE_URL = "https://api.mymemory.translated.net/get";
 const LOOKUP_TIMEOUT_MS = 10_000;
+const MYMEMORY_LANG_MAP = Object.freeze({
+  zh: "zh-CN",
+});
 const MAX_RELATED_WORDS = 6;
 const MAX_DEFINITIONS = 3;
 const MAX_EXAMPLES = 2;
@@ -182,4 +186,37 @@ export async function lookupFreeDictionaryWord(
       error: "Could not reach Free Dictionary API. Check your connection and try again.",
     };
   }
+}
+
+export async function lookupNativeTranslationFallback(
+  rawWord,
+  languageCode,
+  fetchImpl = fetch,
+) {
+  const cleaned = cleanLookupWord(rawWord);
+  const code = (languageCode || "en").toLowerCase();
+  if (!cleaned || code === "en") return "";
+
+  const targetCode = MYMEMORY_LANG_MAP[code] || code;
+  const url = `${MYMEMORY_BASE_URL}?q=${encodeURIComponent(cleaned)}&langpair=${encodeURIComponent(`en|${targetCode}`)}`;
+
+  const response = await fetchImpl(url, {
+    signal: typeof AbortSignal?.timeout === "function"
+      ? AbortSignal.timeout(LOOKUP_TIMEOUT_MS)
+      : undefined,
+  });
+  if (!response.ok) {
+    throw new Error("Translation fallback service is temporarily unavailable.");
+  }
+
+  const data = await response.json();
+  if (data?.responseStatus !== 200 || data?.quotaFinished) {
+    throw new Error("Could not translate this word right now.");
+  }
+
+  const translated = String(data?.responseData?.translatedText || "").trim();
+  if (!translated || translated.toLowerCase() === cleaned.toLowerCase()) {
+    throw new Error("No native translation was returned for this word.");
+  }
+  return translated;
 }

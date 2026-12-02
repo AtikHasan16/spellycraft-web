@@ -131,7 +131,7 @@ export default function VocabUnlockPanel({
                       </p>
 
                       {preferredLanguage !== "en" && (
-                        <div className="rounded-lg border border-plum/15 bg-white/70 p-2.5 space-y-1">
+                        <div className="theme-card rounded-lg p-2.5 space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold uppercase tracking-wider text-[10px] text-plum">
                               {targetLanguageLabel}
