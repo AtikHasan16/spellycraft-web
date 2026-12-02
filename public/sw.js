@@ -50,8 +50,9 @@ self.addEventListener("fetch", (event) => {
   // Strictly disallow non-http/https schemes
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
-  // RULE 1: Never intercept or cache Supabase, ImgBB, or external API calls containing user data
+  // RULE 1: Never intercept or cache Supabase, ImgBB, or external API calls
   const isExternalApi =
+    url.origin !== self.location.origin ||
     url.hostname.includes("supabase.co") ||
     url.hostname.includes("api.imgbb.com") ||
     url.hostname.includes("emailjs.com");
