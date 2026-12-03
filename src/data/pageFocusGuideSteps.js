@@ -39,7 +39,7 @@ export function buildSkillsFocusGuideSteps(onRequestRightTab) {
       target: "right-sidebar",
       onEnter: () => onRequestRightTab?.("setup"),
       badge: "Duration & Sources",
-      title: "Set Your Time & IELTS Target Speed",
+      title: "Set Your Time & Target Reading Speed",
       description:
         "Start with 3 minutes (up to 10 min) at 200–220 WPM, or load fresh articles from Wikipedia, Science Research, Paste Text, or your browser cache.",
       icon: HiCog6Tooth,
@@ -62,7 +62,7 @@ export const FLASHCARD_GUIDE_STEPS = [
     id: "flashcard-parts",
     target: "flashcard-parts",
     badge: "1 · Corpus Categories",
-    title: "Filter by IELTS Skill or Mistakes",
+    title: "Filter by Skill Category or Mistakes",
     description:
       "Switch between All Active, Listening, Speaking, Reading, Writing, Uploaded sets, or your personal Mistakes queue to focus on weak words.",
     icon: HiFolder,
@@ -94,7 +94,7 @@ export const SPELLING_GUIDE_STEPS = [
     badge: "1 · Spelling Categories",
     title: "Browse Sets or Drill Mistakes",
     description:
-      "Choose an IELTS vocabulary category or open your Mistakes tab to immediately re-practice words you previously misspelled.",
+      "Choose a vocabulary category or open your Mistakes tab to immediately re-practice words you previously misspelled.",
     icon: HiFolder,
   },
   {
@@ -103,7 +103,7 @@ export const SPELLING_GUIDE_STEPS = [
     badge: "2 · Acoustic Dictation",
     title: "Listen First, Then Spell From Memory",
     description:
-      "Each set plays crisp pronunciation audio without showing the spelling first, training true orthographic recall for IELTS Listening & Writing.",
+      "Each set plays crisp pronunciation audio without showing the spelling first, training true orthographic recall for everyday and academic writing.",
     icon: HiSpeakerWave,
   },
   {
@@ -124,7 +124,7 @@ export const UPLOAD_GUIDE_STEPS = [
     badge: "1 · Upload Workspace",
     title: "Import Your Personal Word Lists",
     description:
-      "Use Vocabulary Upload to add custom IELTS or reading word lists straight into your personal workspace.",
+      "Use Vocabulary Upload to add custom academic or reading word lists straight into your personal workspace.",
     icon: HiCloudArrowUp,
   },
   {
@@ -163,7 +163,7 @@ export const GRAMMAR_GUIDE_STEPS = [
     badge: "1 · Grammar Categories",
     title: "Focus on Weak Structural Areas",
     description:
-      "Filter modules across Sentence Structure, Morphology & Nouns, and Voice & Style to target high-impact IELTS writing accuracy.",
+      "Filter modules across Sentence Structure, Morphology & Nouns, and Voice & Style to target high-impact writing clarity.",
     icon: HiFolder,
   },
   {

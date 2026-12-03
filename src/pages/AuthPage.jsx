@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link, useLocation } from "react-router";
-import { HiVolumeUp } from "react-icons/hi";
 import {
   HiArrowRight,
   HiShieldCheck,
@@ -12,7 +11,9 @@ import {
   HiArrowPath,
 } from "react-icons/hi2";
 import { speakWithMicrosoftTTS } from "../utils/speechTts";
+import AuthFeatureCarousel from "../components/auth/AuthFeatureCarousel";
 import MinimalFooter from "../components/MinimalFooter";
+import ThemeSwitcher from "../components/ThemeSwitcher";
 import { showErrorAlert } from "../utils/sweetalert";
 
 function getPostAuthPath(location) {
@@ -328,11 +329,11 @@ export default function AuthPage() {
             SpellyCraft<span className="text-plum">.</span>
           </Link>
           <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-plum/10 text-plum text-xs font-bold tracking-wide">
-            IELTS Orthography
+            Orthography &amp; Fluency
           </span>
         </div>
 
-        <div className="flex items-center space-x-3 sm:space-x-5 text-xs sm:text-sm font-semibold">
+        <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm font-semibold">
           <Link
             to="/about"
             className="text-muted-label hover:text-plum transition min-h-11 flex items-center px-1"
@@ -350,89 +351,24 @@ export default function AuthPage() {
             className="inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-plum/20 bg-plum/5 hover:bg-plum/10 text-plum font-bold transition min-h-11"
           >
             <HiHeart className="w-4 h-4 text-plum shrink-0" />
-            <span>Support Us</span>
+            <span className="hidden sm:inline">Support Us</span>
           </Link>
+          <ThemeSwitcher placement="navbar" />
         </div>
       </header>
 
-      {/* Main Grid */}
-      <main className="w-full max-w-6xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center py-4 sm:py-6">
-        {/* Left Column: Hero, Framework & Phoneme Sample */}
-        <div className="lg:col-span-7 flex order-1 flex-col space-y-5 sm:space-y-7">
-          <div>
-            <div className="flex items-center space-x-2 text-xs sm:text-base uppercase font-bold tracking-[0.2em] text-plum mb-2 sm:mb-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-plum inline-block"></span>
-              <span>Linguistic Mastery Platform</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-body-dark leading-tight mb-2 sm:mb-3 wrap-break-word">
-              SpellyCraft<span className="text-plum">.</span>
-            </h1>
-
-            <div className="text-base sm:text-xl lg:text-2xl font-mono text-muted-label tracking-wide flex flex-wrap items-center gap-2 sm:space-x-3 mb-4 sm:mb-6">
-              <span>/ˈspɛl.i.kræft/</span>
-              <span className="text-plum/40 hidden sm:inline">•</span>
-              <span className="text-body-dark font-sans font-medium text-sm sm:text-lg">
-                Noun —{" "}
-                <span className="italic">Lexical Resource, Vocabulary & Spelling Mastery</span>
-              </span>
-            </div>
-
-            <p className="text-base sm:text-lg lg:text-xl text-body-dark font-medium leading-relaxed max-w-2xl mb-2">
-              High-frequency academic lexicon, phonetic transcription, and acoustic
-              spelling dictation for IELTS candidates.
-            </p>
-          </div>
-
-          {/* Interactive Pronunciation Banner */}
-          <div className="imlaa-card p-4 sm:p-5 bg-plum/5 border border-plum/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
-            <div className="flex items-center space-x-3 sm:space-x-4">
-              <button
-                type="button"
-                onClick={playPhonemeSample}
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-plum hover:bg-plum-hover text-white flex items-center justify-center transition shadow-xs cursor-pointer active:scale-95 shrink-0"
-                title="Listen to pronunciation"
-              >
-                <HiVolumeUp
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${playingAudio ? "animate-pulse" : ""}`}
-                />
-              </button>
-              <div>
-                <div className="text-sm sm:text-base font-bold text-body-dark">
-                  Listen to Native Phonetics
-                </div>
-                <div className="text-xs sm:text-sm text-muted-label">
-                  Browser speech synthesis preview
-                </div>
-              </div>
-            </div>
-
-            {/* Audio Wave Graphic Simulation */}
-            <div className="flex items-center space-x-1.5 self-end sm:self-center pr-2">
-              <span
-                className={`w-1.5 rounded-full bg-plum transition-all ${playingAudio ? "h-8 animate-pulse" : "h-4"}`}
-              />
-              <span
-                className={`w-1.5 rounded-full bg-plum transition-all ${playingAudio ? "h-11" : "h-7"}`}
-              />
-              <span
-                className={`w-1.5 rounded-full bg-plum transition-all ${playingAudio ? "h-6" : "h-3"}`}
-              />
-              <span
-                className={`w-1.5 rounded-full bg-plum transition-all ${playingAudio ? "h-10" : "h-6"}`}
-              />
-              <span
-                className={`w-1.5 rounded-full bg-plum transition-all ${playingAudio ? "h-7" : "h-4"}`}
-              />
-              <span
-                className={`w-1.5 rounded-full bg-plum transition-all ${playingAudio ? "h-4" : "h-2"}`}
-              />
-            </div>
-          </div>
+      {/* Main Grid: Clean Auth Form LEFT + Auto-Sliding Visual Feature Carousel RIGHT */}
+      <main className="w-full max-w-6xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-4 sm:py-6">
+        {/* Right Column Desktop: Auto-Sliding Visual Carousel */}
+        <div className="lg:col-span-7 order-2 w-full">
+          <AuthFeatureCarousel
+            playingAudio={playingAudio}
+            onPlaySample={playPhonemeSample}
+          />
         </div>
 
-        {/* Right Column: Supabase Authentication Widget */}
-        <div className="lg:col-span-5 flex flex-col justify-center w-full">
+        {/* Left Column Desktop: Authentication Widget */}
+        <div className="lg:col-span-5 order-1 flex flex-col justify-center w-full">
           <div className="imlaa-card p-5 sm:p-8 border border-plum/20 shadow-md w-full">
             {/* Header: Sign In vs Create Account OR Forgot Password Header */}
             {authMode === "signin" || authMode === "signup" ? (

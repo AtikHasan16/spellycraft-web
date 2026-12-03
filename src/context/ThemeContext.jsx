@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   isThemePreference,
+  resolveColorScheme,
   resolveTheme,
   THEME_PREFERENCE_KEY,
 } from "../utils/themePreference";
@@ -23,7 +24,7 @@ export function applyTheme(preference) {
     window.matchMedia("(prefers-color-scheme: dark)").matches;
   const resolved = resolveTheme(preference, systemPrefersDark);
   document.documentElement.dataset.theme = resolved;
-  document.documentElement.style.colorScheme = resolved;
+  document.documentElement.style.colorScheme = resolveColorScheme(resolved);
 }
 
 export function initializeTheme() {

@@ -13,6 +13,7 @@ import {
 } from "react-icons/hi2";
 import { showConfirmModal } from "../utils/sweetalert";
 import { getAvatarColor, getInitials } from "../utils/avatarColors";
+import ThemeSwitcher from "./ThemeSwitcher";
 import logo from "../assets/logo.png";
 import { MdMonitorHeart } from "react-icons/md";
 import { MdAdminPanelSettings } from "react-icons/md";
@@ -198,6 +199,9 @@ export default function NavigationDock() {
                 );
               })}
           </nav>
+
+          {/* Quick Theme Switcher */}
+          <ThemeSwitcher placement="dock" />
 
           {/* User Profile Avatar Link */}
           <NavLink

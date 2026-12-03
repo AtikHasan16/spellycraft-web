@@ -9,16 +9,16 @@ export default function ResourcesPage() {
       <PublicNavbar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-10 sm:px-6 sm:py-14">
-        <section className="theme-hero rounded-3xl border border-plum/15 p-6 sm:p-10">
+        <section className="theme-hero rounded-3xl border border-plum/15 p-6 sm:p-10 mt-16">
           <p className="text-sm font-bold uppercase tracking-[0.16em] text-plum">
-            Free IELTS study library
+            Free English Study Library
           </p>
           <h1 className="mt-3 text-3xl font-black tracking-tight text-body-dark sm:text-5xl">
-            IELTS Lexical &amp; Orthographic Toolkit
+            Orthography, Reading &amp; Pronunciation Toolkit
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-label sm:text-lg">
-            Free, indexable study materials, audio-linked printables, and vocabulary
-            masterlists curated for high-band candidates.
+            Free, indexable study materials, audio-linked printables, and academic
+            vocabulary lists curated for deliberate language mastery.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="theme-badge rounded-full px-4 py-2 text-sm font-semibold shadow-sm">

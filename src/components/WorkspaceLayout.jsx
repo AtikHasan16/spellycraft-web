@@ -39,7 +39,7 @@ export default function WorkspaceLayout() {
             ? "max-w-7xl px-3 sm:px-6 pt-18 pb-4 sm:pb-6"
             : isSkillsLabRoute
               ? "max-w-none px-3 sm:px-5 pt-3 pb-24 md:py-4 md:pl-28 md:pr-5 lg:py-3 lg:pb-3 lg:min-h-0 lg:overflow-hidden"
-              : "max-w-7xl px-3 sm:px-6 pt-18 pb-4 sm:pb-6 md:px-8 md:py-8 md:pt-20 md:pl-28 md:pr-8 mb-24 md:mb-8"
+              : "max-w-[1480px] px-3 sm:px-6 pt-18 pb-4 sm:pb-6 md:px-8 md:py-8 md:pt-20 md:pl-28 md:pr-8 lg:pr-10 mb-24 md:mb-8"
         }`}
       >
         <div

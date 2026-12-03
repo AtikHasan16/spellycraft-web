@@ -4,6 +4,7 @@ import { HiBars3, HiOutlineUserCircle, HiXMark } from "react-icons/hi2";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
 import QuickDictionaryLookup from "./QuickDictionaryLookup";
+import ThemeSwitcher from "./ThemeSwitcher";
 
 const links = [
   { to: "/", label: "Home" },
@@ -120,10 +121,12 @@ export default function PublicNavbar() {
               ))}
             </nav>
             <div className="hidden shrink-0 items-center gap-2 lg:flex">
+              <ThemeSwitcher placement="navbar" />
               <QuickDictionaryLookup variant="navbar" />
               {accountActions}
             </div>
             <div className="flex items-center gap-2 lg:hidden">
+              <ThemeSwitcher placement="navbar" />
               <QuickDictionaryLookup variant="navbar" />
               <button
                 type="button"

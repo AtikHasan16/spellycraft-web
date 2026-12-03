@@ -8,7 +8,7 @@ const teamMembers = [
   {
     name: "Hasan MD Atik",
     designation: "Founder & Lead Developer",
-    bio: "Full-stack engineer crafting high-performance learning software and AI integrations. Also a IELTS candidates",
+    bio: "Full-stack engineer crafting responsive language software, speech synthesis pipelines, and active orthographic recall systems.",
     socials: {
       linkedin: "https://www.linkedin.com/in/hasan-md-atik/",
       github: "https://github.com/AtikHasan16",
@@ -17,8 +17,8 @@ const teamMembers = [
   },
   {
     name: "Academic Advisory Group",
-    designation: "IELTS Curriculum Specialists",
-    bio: "Senior IELTS instructors and phonetic linguists curating lexical items and orthographic rubrics.",
+    designation: "Orthography & Phonetics Curators",
+    bio: "Applied linguists and reading specialists curating phonemic rubrics, morphology sets, and academic prose passages.",
     socials: {
       linkedin: "https://linkedin.com",
       github: "https://github.com",
@@ -30,22 +30,22 @@ export default function AboutPage() {
   return (
     <>
       <Helmet>
-        <title>About SpellyCraft | IELTS Vocabulary & Spelling Mastery Platform</title>
+        <title>About SpellyCraft | English Orthography, Pronunciation &amp; Reading Studio</title>
         <meta
           name="description"
-          content="Learn about SpellyCraft, the lexical mastery workspace for IELTS candidates. Built by academic IELTS specialists and full-stack engineers to master vocabulary through phonemic speech synthesis and active spelling recall."
+          content="Learn about SpellyCraft — a studio for mastering English orthography, spoken pronunciation recall, active reading pace, and grammatical precision."
         />
         <meta
           name="keywords"
-          content="About SpellyCraft, IELTS vocabulary platform, academic IELTS candidates, lexical mastery workspace, phonemic speech synthesis, vocabulary learning methodology"
+          content="About SpellyCraft, English orthography platform, pronunciation recall, reading fluency trainer, active lexical mastery, phonetic dictation"
         />
         <meta
           property="og:title"
-          content="About SpellyCraft | IELTS Vocabulary & Spelling Mastery Platform"
+          content="About SpellyCraft | English Orthography, Pronunciation &amp; Reading Studio"
         />
         <meta
           property="og:description"
-          content="Learn about SpellyCraft, the lexical mastery workspace for IELTS candidates."
+          content="Learn about SpellyCraft — an active workspace for mastering English spelling, pronunciation, and reading speed."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.spellycraft.com/about" />
@@ -53,11 +53,11 @@ export default function AboutPage() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="About SpellyCraft | IELTS Vocabulary & Spelling Mastery Platform"
+          content="About SpellyCraft | English Orthography, Pronunciation &amp; Reading Studio"
         />
         <meta
           name="twitter:description"
-          content="Learn about SpellyCraft, the lexical mastery workspace for IELTS candidates."
+          content="Learn about SpellyCraft — an active workspace for mastering English spelling, pronunciation, and reading speed."
         />
         <meta name="twitter:image" content="https://www.spellycraft.com/logo192.png" />
       </Helmet>
@@ -65,15 +65,15 @@ export default function AboutPage() {
         <PublicNavbar />
 
         {/* Main Content */}
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full space-y-12">
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full space-y-12 pt-28">
           {/* Title */}
           <div className="text-center space-y-3">
             <h1 className="text-3xl sm:text-4xl font-black text-body-dark tracking-tight">
               About SpellyCraft
             </h1>
             <p className="text-lg text-muted-label max-w-2xl mx-auto">
-              SpellyCraft is a lexical resource, vocabulary, and spelling mastery platform
-              designed for IELTS candidates and English learners.
+              SpellyCraft is an active English studio for mastering orthography,
+              pronunciation recall, rapid academic reading, and lexical precision.
             </p>
           </div>
 
@@ -87,10 +87,10 @@ export default function AboutPage() {
             </div>
             <p className="text-base text-body-dark leading-relaxed">
               SpellyCraft eliminates visual crutches in vocabulary learning. By isolating
-              pure phonemic listening, active spelling recall, and structured 3-Pass
-              repeated reading speed drills with instant dictionary word cards, candidates
-              build both auditory-orthographic precision and comfortable 200–220 WPM
-              academic reading fluency.
+              pure phonemic listening, segmented word completion, real-word judgment, and
+              structured 3-Pass repeated reading speed drills with instant dictionary
+              cards, learners build both auditory-orthographic precision and comfortable
+              200–220 WPM reading fluency.
             </p>
           </div>
 
@@ -104,10 +104,10 @@ export default function AboutPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
               <div className="p-4 rounded-xl bg-plum/5 border border-plum/15 space-y-1.5">
-                <div className="font-bold text-body-dark text-base">IELTS Candidates</div>
+                <div className="font-bold text-body-dark text-base">Fluency Seekers</div>
                 <div className="text-sm text-muted-label leading-relaxed">
-                  Aiming for Band 7.5+ who lose marks on double consonants and subtle
-                  phonemic shifts.
+                  Learners eliminating silent-letter errors, double-consonant slips, and
+                  subtle phonemic confusions under time pressure.
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-plum/5 border border-plum/15 space-y-1.5">

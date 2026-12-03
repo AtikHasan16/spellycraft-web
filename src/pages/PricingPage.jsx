@@ -17,7 +17,11 @@ const features = [
   ["Grammar assistant", "Get guided help while learning grammar."],
   [
     "3-Pass Reading Speed Builder",
-    "Train IELTS reading speed (up to 210+ WPM) using Wikipedia, scientific articles, or pasted passages.",
+    "Train active reading speed (up to 220+ WPM) using Wikipedia, scientific articles, or pasted passages.",
+  ],
+  [
+    "Word Gap Fill & Is It English?",
+    "Practise segmented letter completion inside connected passages and fast real-word discrimination drills.",
   ],
   [
     "Quick Dictionary Lookup",
