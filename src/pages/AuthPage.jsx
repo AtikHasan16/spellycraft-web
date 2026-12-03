@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link, useLocation } from "react-router";
 import {
@@ -14,7 +14,10 @@ import { speakWithMicrosoftTTS } from "../utils/speechTts";
 import AuthFeatureCarousel from "../components/auth/AuthFeatureCarousel";
 import MinimalFooter from "../components/MinimalFooter";
 import ThemeSwitcher from "../components/ThemeSwitcher";
+import Turnstile from "../components/Turnstile";
 import { showErrorAlert } from "../utils/sweetalert";
+
+const TURNSTILE_SITEKEY = "0x4AAAAAAGeZ3kmXTNEOx2Ey";
 
 function getPostAuthPath(location) {
   const from = location.state?.from;
@@ -58,6 +61,9 @@ export default function AuthPage() {
   const [infoMessage, setInfoMessage] = useState("");
   const [isGoogleAlert, setIsGoogleAlert] = useState(false);
   const [playingAudio, setPlayingAudio] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaError, setCaptchaError] = useState("");
+  const turnstileRef = useRef(null);
 
   const {
     signInWithGoogle,
@@ -71,6 +77,17 @@ export default function AuthPage() {
   } = useAuth();
   const navigate = useNavigate();
   const postAuthPath = getPostAuthPath(location);
+  const requiresCaptcha =
+    authMode === "signin" || authMode === "signup" || authMode === "forgot";
+
+  const attemptCaptchaAuth = async (action) => {
+    try {
+      return await action(captchaToken);
+    } finally {
+      setCaptchaToken("");
+      turnstileRef.current?.reset();
+    }
+  };
 
   useEffect(() => {
     if (location.pathname === "/login" || location.pathname === "/register") {
@@ -164,6 +181,11 @@ export default function AuthPage() {
 
     const cleanEmail = email.trim().toLowerCase();
 
+    if (requiresCaptcha && !captchaToken) {
+      setCaptchaError("Please complete the security check before continuing.");
+      return;
+    }
+
     if (!cleanEmail || !cleanEmail.includes("@")) {
       setErrorMessage("Please enter a valid email address.");
       return;
@@ -186,7 +208,9 @@ export default function AuthPage() {
       }
       setSubmitting(true);
       try {
-        const res = await signInWithEmail(cleanEmail, password);
+        const res = await attemptCaptchaAuth((token) =>
+          signInWithEmail(cleanEmail, password, token),
+        );
         if (res.success) {
           navigate(postAuthPath, { replace: true });
         } else {
@@ -213,7 +237,9 @@ export default function AuthPage() {
       }
       setSubmitting(true);
       try {
-        const res = await signUpWithEmail(cleanEmail, password, fullName);
+        const res = await attemptCaptchaAuth((token) =>
+          signUpWithEmail(cleanEmail, password, fullName, token),
+        );
         if (res.success) {
           if (res.requiresOtp) {
             setAuthMode("otp");
@@ -260,7 +286,9 @@ export default function AuthPage() {
     if (authMode === "forgot") {
       setSubmitting(true);
       try {
-        const res = await sendPasswordResetEmail(cleanEmail);
+        const res = await attemptCaptchaAuth((token) =>
+          sendPasswordResetEmail(cleanEmail, token),
+        );
         if (res.success) {
           setAuthMode("reset_password");
           setInfoMessage(res.message);
@@ -775,10 +803,38 @@ export default function AuthPage() {
                 </div>
               )}
 
+              {requiresCaptcha && (
+                <div className="space-y-2">
+                  <Turnstile
+                    ref={turnstileRef}
+                    sitekey={TURNSTILE_SITEKEY}
+                    onVerify={(token) => {
+                      setCaptchaToken(token);
+                      setCaptchaError("");
+                    }}
+                    onExpire={() => {
+                      setCaptchaToken("");
+                      setCaptchaError("Security check expired. Please complete it again.");
+                    }}
+                    onError={() => {
+                      setCaptchaToken("");
+                      setCaptchaError(
+                        "Security check failed to load. Please refresh the page and try again.",
+                      );
+                    }}
+                  />
+                  {captchaError && (
+                    <p role="alert" className="text-sm font-medium text-rose-800">
+                      {captchaError}
+                    </p>
+                  )}
+                </div>
+              )}
+
               {/* Submit Action Button */}
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || (requiresCaptcha && !captchaToken)}
                 className="imlaa-btn-primary w-full py-3.5 text-base font-bold space-x-2 mt-2 shadow-xs cursor-pointer flex items-center justify-center"
               >
                 <span>
