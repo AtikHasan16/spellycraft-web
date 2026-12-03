@@ -189,20 +189,26 @@ export default function WordGapFillTrainer() {
     setGraded(gradeGapFillAnswers(exercise.gaps, userInputs));
   };
 
-  const getBlankChars = (gapId, expectedLen) => {
-    const raw = String(userInputs[gapId] || "");
+  const decodeGapChars = (rawValue, expectedLen) => {
+    const raw = String(rawValue || "");
     return Array.from({ length: expectedLen }, (_, idx) =>
       raw[idx] && raw[idx] !== " " ? raw[idx] : "",
     );
   };
 
+  const encodeGapChars = (chars) =>
+    chars.map((ch) => (ch ? ch : " ")).join("").replace(/\s+$/, "");
+
+  const getBlankChars = (gapId, expectedLen) =>
+    decodeGapChars(userInputs[gapId], expectedLen);
+
   const updateBlankChar = (gapId, expectedLen, charIndex, nextChar, flatIndex) => {
     const clean = String(nextChar || "").replace(/[^A-Za-z]/g, "").slice(-1);
-    const chars = getBlankChars(gapId, expectedLen);
-    chars[charIndex] = clean;
-    // Use space sentinel between unfilled positions so indices stay exact before trim() grading
-    const packed = chars.map((ch) => (ch ? ch : " ")).join("").replace(/\s+$/, "");
-    setUserInputs((prev) => ({ ...prev, [gapId]: packed }));
+    setUserInputs((prev) => {
+      const chars = decodeGapChars(prev[gapId], expectedLen);
+      chars[charIndex] = clean;
+      return { ...prev, [gapId]: encodeGapChars(chars) };
+    });
     if (clean) {
       focusCellByFlatIndex(flatIndex + 1);
     }
@@ -214,9 +220,11 @@ export default function WordGapFillTrainer() {
       event.preventDefault();
       const chars = getBlankChars(gapId, expectedLen);
       if (chars[charIndex]) {
-        chars[charIndex] = "";
-        const packed = chars.map((ch) => (ch ? ch : " ")).join("").replace(/\s+$/, "");
-        setUserInputs((prev) => ({ ...prev, [gapId]: packed }));
+        setUserInputs((prev) => {
+          const currentChars = decodeGapChars(prev[gapId], expectedLen);
+          currentChars[charIndex] = "";
+          return { ...prev, [gapId]: encodeGapChars(currentChars) };
+        });
         return;
       }
       if (flatIndex > 0) {
@@ -224,13 +232,14 @@ export default function WordGapFillTrainer() {
         if (prevTarget) {
           const prevGap = exercise.gaps.find((g) => g.id === prevTarget.gapId);
           if (prevGap) {
-            const prevChars = getBlankChars(prevGap.id, prevGap.expectedInput.length);
-            prevChars[prevTarget.charIndex] = "";
-            const packedPrev = prevChars
-              .map((ch) => (ch ? ch : " "))
-              .join("")
-              .replace(/\s+$/, "");
-            setUserInputs((prev) => ({ ...prev, [prevGap.id]: packedPrev }));
+            setUserInputs((prev) => {
+              const prevChars = decodeGapChars(
+                prev[prevGap.id],
+                prevGap.expectedInput.length,
+              );
+              prevChars[prevTarget.charIndex] = "";
+              return { ...prev, [prevGap.id]: encodeGapChars(prevChars) };
+            });
           }
           focusCellByFlatIndex(flatIndex - 1);
         }
@@ -250,14 +259,17 @@ export default function WordGapFillTrainer() {
       .replace(/[^A-Za-z]/g, "");
     if (!pasted) return;
     event.preventDefault();
-    const chars = getBlankChars(gapId, expectedLen);
     let offset = 0;
     while (startCharIndex + offset < expectedLen && offset < pasted.length) {
-      chars[startCharIndex + offset] = pasted[offset];
       offset += 1;
     }
-    const packed = chars.map((ch) => (ch ? ch : " ")).join("").replace(/\s+$/, "");
-    setUserInputs((prev) => ({ ...prev, [gapId]: packed }));
+    setUserInputs((prev) => {
+      const chars = decodeGapChars(prev[gapId], expectedLen);
+      for (let i = 0; i < offset; i += 1) {
+        chars[startCharIndex + i] = pasted[i];
+      }
+      return { ...prev, [gapId]: encodeGapChars(chars) };
+    });
     const nextFlat = Math.min(orderedCellKeys.length - 1, flatIndex + offset);
     focusCellByFlatIndex(nextFlat);
   };
@@ -479,90 +491,89 @@ export default function WordGapFillTrainer() {
                 : "border-plum/35 bg-plum-light/25 focus-within:border-plum focus-within:shadow-xs";
 
               return (
-                <span
-                  key={token.tokenIndex}
-                  className="inline-flex items-center align-middle flex-wrap"
-                >
-                  {token.leading && <span>{token.leading}</span>}
-                  <span
-                    className={`mx-1 inline-flex items-stretch rounded-lg border overflow-hidden transition-colors ${groupBorderClass}`}
-                  >
-                    {prefixChars.map((ch, idx) => (
-                      <span
-                        key={`${token.gapId}-p-${idx}`}
-                        aria-hidden="true"
-                        className="inline-flex min-h-11 w-7 sm:w-8 items-center justify-center border-r border-plum/20 bg-plum-light/40 font-mono text-sm sm:text-base font-bold text-body-dark select-none"
-                      >
-                        {ch}
-                      </span>
-                    ))}
-                    {missingChars.map((ch, charIndex) => {
-                      const flatIndex = orderedCellKeys.findIndex(
-                        (item) =>
-                          item.gapId === token.gapId &&
-                          item.charIndex === charIndex,
-                      );
-                      const cellTone = result
-                        ? result.isCorrect
-                          ? "text-emerald-800"
-                          : "text-rose-800"
-                        : "text-body-dark";
+                <span key={token.tokenIndex}>
+                  <span className="inline-flex items-center align-middle max-w-full">
+                    {token.leading && <span>{token.leading}</span>}
+                    <span
+                      className={`mx-1 inline-flex max-w-full overflow-x-auto items-stretch rounded-lg border transition-colors ${groupBorderClass}`}
+                    >
+                      {prefixChars.map((ch, idx) => (
+                        <span
+                          key={`${token.gapId}-p-${idx}`}
+                          aria-hidden="true"
+                          className="inline-flex min-h-11 w-6 sm:w-8 items-center justify-center border-r border-plum/20 bg-plum-light/40 font-mono text-sm sm:text-base font-bold text-body-dark select-none"
+                        >
+                          {ch}
+                        </span>
+                      ))}
+                      {missingChars.map((ch, charIndex) => {
+                        const flatIndex = orderedCellKeys.findIndex(
+                          (item) =>
+                            item.gapId === token.gapId &&
+                            item.charIndex === charIndex,
+                        );
+                        const cellTone = result
+                          ? result.isCorrect
+                            ? "text-emerald-800"
+                            : "text-rose-800"
+                          : "text-body-dark";
 
-                      return (
-                        <input
-                          key={`${token.gapId}-m-${charIndex}`}
-                          ref={(el) => {
-                            const key = `${token.gapId}:${charIndex}`;
-                            if (el) cellRefs.current.set(key, el);
-                            else cellRefs.current.delete(key);
-                          }}
-                          type="text"
-                          inputMode="text"
-                          autoComplete="off"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          maxLength={1}
-                          value={ch}
-                          disabled={Boolean(graded)}
-                          aria-label={`Letter ${prefixChars.length + charIndex + 1} of word starting with ${token.prefix}`}
-                          onChange={(e) =>
-                            updateBlankChar(
-                              token.gapId,
-                              token.expectedInput.length,
-                              charIndex,
-                              e.target.value,
-                              flatIndex,
-                            )
-                          }
-                          onKeyDown={(e) =>
-                            handleCellKeyDown(
-                              e,
-                              token.gapId,
-                              token.expectedInput.length,
-                              charIndex,
-                              flatIndex,
-                            )
-                          }
-                          onPaste={(e) =>
-                            handleCellPaste(
-                              e,
-                              token.gapId,
-                              token.expectedInput.length,
-                              charIndex,
-                              flatIndex,
-                            )
-                          }
-                          className={`min-h-11 w-7 sm:w-8 border-r last:border-r-0 border-plum/20 bg-transparent text-center font-mono text-sm sm:text-base font-bold outline-none focus:bg-plum/10 transition-colors ${cellTone}`}
-                        />
-                      );
-                    })}
-                  </span>
-                  {result && !result.isCorrect && (
-                    <span className="mx-1 rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                      {token.fullWord}
+                        return (
+                          <input
+                            key={`${token.gapId}-m-${charIndex}`}
+                            ref={(el) => {
+                              const key = `${token.gapId}:${charIndex}`;
+                              if (el) cellRefs.current.set(key, el);
+                              else cellRefs.current.delete(key);
+                            }}
+                            type="text"
+                            inputMode="text"
+                            autoComplete="off"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            maxLength={1}
+                            value={ch}
+                            disabled={Boolean(graded)}
+                            aria-label={`Letter ${prefixChars.length + charIndex + 1} of word starting with ${token.prefix}`}
+                            onChange={(e) =>
+                              updateBlankChar(
+                                token.gapId,
+                                token.expectedInput.length,
+                                charIndex,
+                                e.target.value,
+                                flatIndex,
+                              )
+                            }
+                            onKeyDown={(e) =>
+                              handleCellKeyDown(
+                                e,
+                                token.gapId,
+                                token.expectedInput.length,
+                                charIndex,
+                                flatIndex,
+                              )
+                            }
+                            onPaste={(e) =>
+                              handleCellPaste(
+                                e,
+                                token.gapId,
+                                token.expectedInput.length,
+                                charIndex,
+                                flatIndex,
+                              )
+                            }
+                            className={`min-h-11 w-6 sm:w-8 border-r last:border-r-0 border-plum/20 bg-transparent text-center font-mono text-sm sm:text-base font-bold outline-none focus:bg-plum/10 transition-colors ${cellTone}`}
+                          />
+                        );
+                      })}
                     </span>
-                  )}
-                  <span>{token.trailing} </span>
+                    {token.trailing && <span>{token.trailing}</span>}
+                    {result && !result.isCorrect && (
+                      <span className="ml-1 rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                        {token.fullWord}
+                      </span>
+                    )}
+                  </span>{" "}
                 </span>
               );
             }
@@ -575,31 +586,30 @@ export default function WordGapFillTrainer() {
               : "border-plum/35 bg-plum-light/30 text-body-dark focus:border-plum";
 
             return (
-              <span
-                key={token.tokenIndex}
-                className="inline-flex items-baseline flex-wrap"
-              >
-                <span>{token.leading}</span>
-                <input
-                  type="text"
-                  value={userInputs[token.gapId] || ""}
-                  disabled={Boolean(graded)}
-                  onChange={(e) =>
-                    setUserInputs((prev) => ({
-                      ...prev,
-                      [token.gapId]: e.target.value,
-                    }))
-                  }
-                  aria-label="Fill blank word"
-                  style={{ width: `${widthCh}ch` }}
-                  className={`mx-1 inline-block min-h-11 rounded-lg border px-2.5 text-center font-mono text-sm sm:text-base font-bold outline-none transition ${wholeInputClass}`}
-                />
-                {result && !result.isCorrect && (
-                  <span className="mr-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">
-                    {token.fullWord}
-                  </span>
-                )}
-                <span>{token.trailing} </span>
+              <span key={token.tokenIndex}>
+                <span className="inline-flex items-baseline flex-wrap">
+                  <span>{token.leading}</span>
+                  <input
+                    type="text"
+                    value={userInputs[token.gapId] || ""}
+                    disabled={Boolean(graded)}
+                    onChange={(e) =>
+                      setUserInputs((prev) => ({
+                        ...prev,
+                        [token.gapId]: e.target.value,
+                      }))
+                    }
+                    aria-label="Fill blank word"
+                    style={{ width: `${widthCh}ch` }}
+                    className={`mx-1 inline-block min-h-11 rounded-lg border px-2.5 text-center font-mono text-sm sm:text-base font-bold outline-none transition ${wholeInputClass}`}
+                  />
+                  {token.trailing && <span>{token.trailing}</span>}
+                  {result && !result.isCorrect && (
+                    <span className="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">
+                      {token.fullWord}
+                    </span>
+                  )}
+                </span>{" "}
               </span>
             );
           })}
