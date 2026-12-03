@@ -348,8 +348,8 @@ export default function ProfilePage() {
             </button>
           </div>
 
-          {/* Bottom mini stat strip inside Identity Bento */}
-          <div className="grid grid-cols-3 gap-3 border-t border-plum/15 pt-4">
+          {/* Bottom mini stat strip inside Identity Bento (2-grid mobile) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-t border-plum/15 pt-4">
             <div className="theme-card rounded-2xl p-3 text-center sm:text-left">
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
                 Words Mastered
@@ -366,7 +366,7 @@ export default function ProfilePage() {
                 {studyMetrics.totalPracticeSessions}
               </p>
             </div>
-            <div className="theme-card rounded-2xl p-3 text-center sm:text-left">
+            <div className="theme-card col-span-2 sm:col-span-1 rounded-2xl p-3 text-center sm:text-left">
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
                 Grammar Best
               </p>
@@ -437,7 +437,7 @@ export default function ProfilePage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
             <div className="theme-card-soft p-4 rounded-2xl">
               <div className="text-[11px] uppercase font-bold text-muted-label">
                 Operating System

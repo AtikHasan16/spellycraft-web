@@ -6,6 +6,7 @@ import {
   HiTrash,
   HiXMark,
 } from "react-icons/hi2";
+import { SkeletonTileGrid } from "../../components/Skeletons";
 
 function formatDate(value) {
   if (!value) return "Never";
@@ -31,8 +32,26 @@ export default function UserInspector({
   onDeleteUploadedWord,
   canDelete = false,
   canManageRoles = false,
+  embedded = false,
 }) {
-  if (!user || typeof document === "undefined") return null;
+  if (!embedded && (!user || typeof document === "undefined")) return null;
+
+  if (embedded && !user) {
+    return (
+      <aside
+        aria-label="Candidate inspector preview"
+        className="theme-card flex h-full min-h-0 flex-col items-center justify-center rounded-2xl border border-plum/15 p-8 text-center"
+      >
+        <HiShieldCheck className="h-9 w-9 text-plum/60" aria-hidden="true" />
+        <p className="mt-2 text-sm font-bold text-body-dark">
+          Select any user to inspect details
+        </p>
+        <p className="mt-1 max-w-xs text-xs text-muted-label">
+          Click a row on the left to inspect permissions, telemetry, activity trail, and uploaded vocabulary.
+        </p>
+      </aside>
+    );
+  }
 
   const combinedLogs = [...logs];
   const existingIds = new Set(combinedLogs.map((log) => log.id));
@@ -46,17 +65,16 @@ export default function UserInspector({
     });
   combinedLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-  return createPortal(
+  const cardBody = (
     <div
-      className="fixed inset-0 z-9999 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-backdrop-fade"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      key={user.id}
+      className={
+        embedded
+          ? "theme-card animate-tab-enter flex h-full min-h-0 flex-col overflow-y-auto rounded-2xl border border-plum/15 p-5 space-y-5"
+          : "imlaa-card animate-modal-pop w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 bg-white border border-plum/20 shadow-2xl space-y-6 my-auto"
+      }
+      onClick={(event) => event.stopPropagation()}
     >
-      <div
-        className="imlaa-card animate-modal-pop w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 bg-white border border-plum/20 shadow-2xl space-y-6 my-auto"
-        onClick={(event) => event.stopPropagation()}
-      >
         <div className="flex items-start justify-between pb-4 border-b border-plum/15">
           <div className="flex items-center space-x-4">
             {user.avatarUrl ? (
@@ -89,7 +107,7 @@ export default function UserInspector({
                 </span>
               </div>
               <div className="text-sm text-muted-label mt-0.5">
-                {user.email || "No email linked"} â€¢ Auth via{" "}
+                {user.email || "No email linked"} &middot; Auth via{" "}
                 {user.authProvider || "email"}
               </div>
               <div className="flex items-center space-x-3 mt-1 text-xs">
@@ -160,7 +178,7 @@ export default function UserInspector({
                   : "bg-white hover:bg-plum/10 text-body-dark border border-plum/20 cursor-pointer"
               }`}
             >
-              â†© Set as General
+              Set as General
             </button>
             <button
               type="button"
@@ -172,7 +190,7 @@ export default function UserInspector({
                   : "bg-plum/5 hover:bg-plum/15 text-plum font-bold border border-plum/25 cursor-pointer"
               }`}
             >
-              ðŸ›¡ï¸ Promote to Admin
+              Promote to Admin
             </button>
           </div>}
         </div>
@@ -186,7 +204,7 @@ export default function UserInspector({
               ["Browser", user.deviceInfo?.browser || "Web Browser"],
               ["Operating System", user.deviceInfo?.os || "Desktop OS"],
               ["Platform Form", user.deviceInfo?.platform || "Desktop Workstation"],
-              ["Display Specs", user.deviceInfo?.screenResolution || "1920 Ã— 1080"],
+              ["Display Specs", user.deviceInfo?.screenResolution || "1920 × 1080"],
             ].map(([label, value]) => (
               <div
                 key={label}
@@ -206,9 +224,7 @@ export default function UserInspector({
             Usage & Academic Engagement
           </h4>
           {loadingMetrics ? (
-            <div className="p-6 text-center text-sm text-plum animate-pulse">
-              Loading study telemetry...
-            </div>
+            <SkeletonTileGrid count={4} />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-xl bg-white border border-plum/20">
@@ -307,7 +323,7 @@ export default function UserInspector({
                             hour: "2-digit",
                             minute: "2-digit",
                           })
-                        : "â€”"}
+                        : "—"}
                     </span>
                   </div>
                 );
@@ -346,7 +362,7 @@ export default function UserInspector({
                       {word.word}
                     </span>
                     <span className="italic text-muted-label text-[11px] mr-2">
-                      ({word.pos || "â€”"})
+                      ({word.pos || "—"})
                     </span>
                     <span className="text-body-dark">
                       {word.banglaMeaning}
@@ -382,15 +398,29 @@ export default function UserInspector({
           <div className="text-xs text-muted-label">
             Permissions are updated immediately in the database.
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="imlaa-btn-secondary py-2 px-5 text-sm font-semibold w-full sm:w-auto"
-          >
-            Close Inspector
-          </button>
+          {!embedded && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="imlaa-btn-secondary py-2 px-5 text-sm font-semibold w-full sm:w-auto"
+            >
+              Close Inspector
+            </button>
+          )}
         </div>
       </div>
+  );
+
+  if (embedded) return cardBody;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-9999 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-backdrop-fade"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      {cardBody}
     </div>,
     document.body,
   );

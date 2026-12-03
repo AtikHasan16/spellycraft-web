@@ -13,6 +13,7 @@ import {
   HiSpeakerWave,
 } from "react-icons/hi2";
 import AudioEqualizer from "../AudioEqualizer";
+import { SkeletonDrillCard } from "../Skeletons";
 import { getVocabularyMeaning } from "../../utils/meaningLanguages";
 import {
   getSpellingPromptKey,
@@ -80,9 +81,7 @@ export default function SpellingDrillView({
       </div>
 
       {loading ? (
-        <div className="imlaa-card w-full p-16 text-center animate-pulse">
-          <div className="text-xl text-plum font-semibold">Loading spelling list...</div>
-        </div>
+        <SkeletonDrillCard />
       ) : !currentWord ? (
         <div className="imlaa-card w-full p-12 text-center space-y-4">
           <div className="text-2xl font-bold text-body-dark">No words in this drill</div>

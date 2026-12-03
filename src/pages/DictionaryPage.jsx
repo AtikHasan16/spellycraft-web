@@ -10,6 +10,7 @@ import {
 import AdShowcaseSlot from "../components/ads/AdShowcaseSlot";
 import MinimalFooter from "../components/MinimalFooter";
 import PublicNavbar from "../components/PublicNavbar";
+import { SkeletonDictionaryEntry } from "../components/Skeletons";
 import { lookupFreeDictionaryWord } from "../services/dictionaryService";
 import { speakWithMicrosoftTTS } from "../utils/speechTts";
 
@@ -138,7 +139,9 @@ export default function DictionaryPage() {
               </div>
             )}
 
-            {entry ? (
+            {loading ? (
+              <SkeletonDictionaryEntry />
+            ) : entry ? (
               <article className="theme-card rounded-3xl p-6 sm:p-8 space-y-5 animate-tab-enter">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-plum/15 pb-4">
                   <div>

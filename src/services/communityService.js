@@ -180,215 +180,6 @@ export async function deleteAttribution(id) {
   throwOnError(error);
 }
 
-export async function submitDeveloperApplication(draft) {
-  const name = String(draft.displayName || "").trim();
-  const skills = String(draft.skills || "").trim();
-  const motivation = String(draft.motivation || "").trim();
-  const experience = String(draft.experience || "").trim();
-  if (name.length < 1 || name.length > 100) throw new Error("Name must be 1–100 characters.");
-  if (skills.length < 1 || skills.length > 1500) throw new Error("Skills must be 1–1,500 characters.");
-  if (motivation.length < 10 || motivation.length > 3000) throw new Error("Motivation must be 10–3,000 characters.");
-  if (experience.length > 1500) throw new Error("Experience must be no more than 1,500 characters.");
-  if (draft.githubUrl && !isValidHttpsUrl(draft.githubUrl, "github.com")) {
-    throw new Error("Enter a valid https://github.com profile link.");
-  }
-  if (draft.portfolioUrl && !isValidHttpsUrl(draft.portfolioUrl)) {
-    throw new Error("Portfolio links must use HTTPS.");
-  }
-  const { data, error } = await supabase
-    .from("developer_applications")
-    .insert({
-      display_name: name,
-      skills,
-      experience: experience || null,
-      github_url: draft.githubUrl?.trim() || null,
-      portfolio_url: draft.portfolioUrl?.trim() || null,
-      motivation,
-    })
-    .select("id, status, created_at")
-    .single();
-  if (error?.code === "23505") {
-    throw new Error("You already have an application under review. Open your developer workspace to check its status.");
-  }
-  throwOnError(error);
-  return data;
-}
-
-export async function withdrawDeveloperApplication(applicationId) {
-  const { data, error } = await supabase.rpc("withdraw_developer_application", {
-    p_application_id: applicationId,
-  });
-  throwOnError(error);
-  return data;
-}
-
-export async function getDeveloperWorkspace(userId) {
-  if (!userId) throw new Error("Sign in to open the developer workspace.");
-  const [applicationsResult, profileResult, receivedResult, sentResult] = await Promise.all([
-    supabase.from("developer_applications").select("id, user_id, display_name, skills, experience, github_url, portfolio_url, motivation, status, reviewer_notes, created_at, updated_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(5),
-    supabase.from("developer_profiles").select("user_id, display_name, bio, skills, github_url, portfolio_url, is_public, is_approved, created_at, updated_at").eq("user_id", userId).maybeSingle(),
-    supabase.from("hire_proposals").select("*").eq("developer_id", userId).order("created_at", { ascending: false }).limit(50),
-    supabase.from("hire_proposals").select("*").eq("sender_id", userId).order("created_at", { ascending: false }).limit(50),
-  ]);
-  for (const result of [applicationsResult, profileResult, receivedResult, sentResult]) {
-    throwOnError(result.error);
-  }
-  return {
-    applications: applicationsResult.data || [],
-    profile: profileResult.data,
-    receivedProposals: receivedResult.data || [],
-    sentProposals: sentResult.data || [],
-  };
-}
-
-export async function saveDeveloperProfile(userId, draft) {
-  if (!userId) throw new Error("Sign in to manage your developer profile.");
-  const displayName = String(draft.displayName || "").trim();
-  if (!displayName || displayName.length > 100) throw new Error("Profile name must be 1–100 characters.");
-  const bio = String(draft.bio || "").trim();
-  const skills = String(draft.skills || "").trim();
-  if (bio.length > 1600) throw new Error("Profile bio must be no more than 1,600 characters.");
-  if (skills.length > 1200) throw new Error("Profile skills must be no more than 1,200 characters.");
-  if (draft.githubUrl && !isValidHttpsUrl(draft.githubUrl, "github.com")) {
-    throw new Error("Enter a valid https://github.com profile link.");
-  }
-  if (draft.portfolioUrl && !isValidHttpsUrl(draft.portfolioUrl)) {
-    throw new Error("Portfolio links must use HTTPS.");
-  }
-
-  const payload = {
-    user_id: userId,
-    display_name: displayName,
-    bio,
-    skills,
-    github_url: draft.githubUrl?.trim() || null,
-    portfolio_url: draft.portfolioUrl?.trim() || null,
-    is_public: Boolean(draft.isPublic),
-  };
-  const { data: existingProfile, error: lookupError } = await supabase
-    .from("developer_profiles")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-  throwOnError(lookupError);
-
-  const query = existingProfile
-    ? supabase.from("developer_profiles").update({
-        display_name: payload.display_name,
-        bio: payload.bio,
-        skills: payload.skills,
-        github_url: payload.github_url,
-        portfolio_url: payload.portfolio_url,
-        is_public: payload.is_public,
-      }).eq("user_id", userId)
-    : supabase.from("developer_profiles").insert(payload);
-  const { data, error } = await query.select("*").single();
-  throwOnError(error);
-  return data;
-}
-
-export async function submitHireProposal(developerId, draft) {
-  const projectDescription = String(draft.projectDescription || "").trim();
-  const deliverables = String(draft.deliverables || "").trim();
-  const desiredSkills = String(draft.desiredSkills || "").trim();
-  const timeline = String(draft.timeline || "").trim();
-  const budgetRange = String(draft.budgetRange || "").trim();
-  const contactEmail = String(draft.contactEmail || "").trim();
-  if (projectDescription.length < 20 || projectDescription.length > 4000) {
-    throw new Error("Project description must be 20–4,000 characters.");
-  }
-  if (deliverables.length < 5 || deliverables.length > 2000) {
-    throw new Error("Deliverables must be 5–2,000 characters.");
-  }
-  if (desiredSkills.length > 1200) throw new Error("Desired skills must be no more than 1,200 characters.");
-  if (timeline.length > 300) throw new Error("Timeline must be no more than 300 characters.");
-  if (budgetRange.length > 300) throw new Error("Budget range must be no more than 300 characters.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) || contactEmail.length > 254) {
-    throw new Error("Enter a valid contact email. It is shared only with the recipient developer.");
-  }
-  const { data, error } = await supabase
-    .from("hire_proposals")
-    .insert({
-      developer_id: developerId,
-      project_description: projectDescription,
-      deliverables,
-      desired_skills: desiredSkills || null,
-      timeline: timeline || null,
-      budget_range: budgetRange || null,
-      contact_email: contactEmail,
-    })
-    .select("id, status, created_at")
-    .single();
-  throwOnError(error);
-  return data;
-}
-
-export async function respondToHireProposal(id, status) {
-  if (!["accepted", "declined", "withdrawn"].includes(status)) {
-    throw new Error("Invalid proposal response.");
-  }
-  const { data, error } = await supabase
-    .from("hire_proposals")
-    .update({ status })
-    .eq("id", id)
-    .eq("status", "sent")
-    .select("id, status")
-    .single();
-  throwOnError(error);
-  return data;
-}
-
-export async function listAdminDeveloperApplications() {
-  const { data, error } = await supabase
-    .from("developer_applications")
-    .select("id, user_id, display_name, skills, experience, github_url, portfolio_url, motivation, status, reviewer_notes, created_at, updated_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
-  throwOnError(error);
-  return data || [];
-}
-
-export async function reviewDeveloperApplication(id, status, notes) {
-  const { data, error } = await supabase.rpc("review_developer_application", {
-    p_application_id: id,
-    p_status: status,
-    p_reviewer_notes: notes?.trim() || null,
-  });
-  throwOnError(error);
-  return data;
-}
-
-export async function listAdminDeveloperProfiles() {
-  const { data, error } = await supabase
-    .from("developer_profiles")
-    .select("user_id, display_name, bio, skills, github_url, portfolio_url, is_public, is_approved, created_at, updated_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
-  throwOnError(error);
-  return data || [];
-}
-
-export async function reviewDeveloperProfile(userId, isApproved) {
-  const { data, error } = await supabase.rpc("review_developer_profile", {
-    p_user_id: userId,
-    p_is_approved: Boolean(isApproved),
-  });
-  throwOnError(error);
-  return data;
-}
-
-export async function listPublicDeveloperProfiles() {
-  const { data, error } = await supabase
-    .from("developer_profiles")
-    .select("user_id, display_name, bio, skills, github_url, portfolio_url")
-    .eq("is_public", true)
-    .eq("is_approved", true)
-    .order("display_name", { ascending: true })
-    .limit(50);
-  throwOnError(error);
-  return data || [];
-}
-
 const LOCAL_THREAD_KEY_PREFIX = "spellycraft_ticket_msgs_fallback_v1";
 
 function isMissingMessageRpcError(error) {
@@ -398,8 +189,60 @@ function isMissingMessageRpcError(error) {
     code === "PGRST202" ||
     code === "42883" ||
     message.includes("list_community_ticket_messages") ||
+    message.includes("list_community_ticket_message_summaries") ||
     message.includes("send_community_ticket_message")
   );
+}
+
+function buildLocalSummaryMap(ticketIds) {
+  const summaryMap = {};
+  for (const id of ticketIds) {
+    const items = readLocalThread(id);
+    if (items.length > 0) {
+      const latest = items[items.length - 1];
+      summaryMap[id] = {
+        ticket_id: id,
+        last_body: String(latest.body || "").slice(0, 240),
+        last_sender_role: latest.sender_role || "reporter",
+        last_created_at: latest.created_at,
+        last_is_mine: Boolean(latest.is_mine),
+        message_count: items.length,
+      };
+    }
+  }
+  return summaryMap;
+}
+
+export async function listTicketMessageSummaries(ticketIds = []) {
+  const cleanIds = [...new Set(
+    (Array.isArray(ticketIds) ? ticketIds : []).filter(
+      (id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id),
+    ),
+  )];
+  if (cleanIds.length === 0) return {};
+
+  const { data, error } = await supabase.rpc(
+    "list_community_ticket_message_summaries",
+    { p_ticket_ids: cleanIds },
+  );
+
+  if (error) {
+    if (isMissingMessageRpcError(error)) {
+      return buildLocalSummaryMap(cleanIds);
+    }
+    throw error;
+  }
+
+  const map = {};
+  for (const row of data || []) {
+    if (row?.ticket_id) {
+      map[row.ticket_id] = {
+        ...row,
+        message_count: Number(row.message_count) || 1,
+      };
+    }
+  }
+  return map;
 }
 
 function readLocalThread(ticketId) {

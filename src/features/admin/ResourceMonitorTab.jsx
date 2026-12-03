@@ -14,6 +14,7 @@ import {
   showErrorAlert,
   showSuccessToast,
 } from "../../utils/sweetalert";
+import { SkeletonTableRows } from "../../components/Skeletons";
 import { useAuth } from "../../context/AuthContext";
 
 const PAGE_SIZE = 20;
@@ -181,11 +182,7 @@ export default function ResourceMonitorTab() {
               </tr>
             )}
             {loading && (
-              <tr>
-                <td colSpan="4" className="px-3 py-10 text-center text-muted-label" role="status">
-                  Loading resources…
-                </td>
-              </tr>
+              <SkeletonTableRows rows={5} columns={4} />
             )}
           </tbody>
         </table>

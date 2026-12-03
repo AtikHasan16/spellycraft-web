@@ -8,6 +8,7 @@ import {
   HiTrash,
 } from "react-icons/hi2";
 import { useAuth } from "../context/AuthContext";
+import { SkeletonWordCards } from "../components/Skeletons";
 import { generateNativeWordMeaning } from "../services/aiService";
 import {
   deleteSavedReadingWord,
@@ -188,11 +189,7 @@ export default function SavedWordsPage() {
       )}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="theme-card rounded-2xl p-5 h-44 animate-pulse" />
-          ))}
-        </div>
+        <SkeletonWordCards count={3} />
       ) : filteredCards.length === 0 ? (
         <div className="theme-card rounded-2xl p-10 text-center space-y-3">
           <HiBookmark className="mx-auto h-8 w-8 text-plum" aria-hidden="true" />

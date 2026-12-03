@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import {
   HiBugAnt,
@@ -7,26 +7,137 @@ import {
   HiRocketLaunch,
   HiShieldCheck,
 } from "react-icons/hi2";
+import { useAuth } from "../context/AuthContext";
+import {
+  listMyTickets,
+  listTicketMessageSummaries,
+} from "../services/communityService";
+import {
+  buildUserTicketNotifications,
+  readTicketSeenMap,
+  writeTicketSeenMap,
+} from "../features/community/ticketNotifications";
 import CommunityRequests from "../features/community/CommunityRequests";
 import CommunityShowcase from "../features/community/CommunityShowcase";
+import UserTicketNotificationBell from "../features/community/UserTicketNotificationBell";
 
 const COMMUNITY_TABS = [
   { id: "overview", label: "Releases & Roadmap", icon: HiRocketLaunch },
   { id: "board", label: "Support & Feature Board", icon: HiChatBubbleLeftRight },
-  { id: "mine", label: "My Tickets & Encrypted Chat", icon: HiShieldCheck },
+  { id: "mine", label: "My Tickets & Messages", icon: HiShieldCheck },
 ];
 const COMMUNITY_TAB_IDS = new Set(COMMUNITY_TABS.map(({ id }) => id));
 
 export default function ContributePage() {
+  const { user, isAuthenticated } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [requestOpenSignal, setRequestOpenSignal] = useState(0);
   const [requestOpenType, setRequestOpenType] = useState("feature");
+
+  const [myTickets, setMyTickets] = useState([]);
+  const [loadingMyTickets, setLoadingMyTickets] = useState(false);
+  const [myTicketsError, setMyTicketsError] = useState("");
+  const [summariesByTicketId, setSummariesByTicketId] = useState({});
+  const [seenMap, setSeenMap] = useState(() => readTicketSeenMap(user?.id));
+  const [selectedMyTicketId, setSelectedMyTicketId] = useState(null);
+
   const requestedTab = searchParams.get("tab");
   const activeTab = COMMUNITY_TAB_IDS.has(requestedTab)
     ? requestedTab
     : searchParams.has("compose")
       ? "board"
       : "overview";
+
+  useEffect(() => {
+    setSeenMap(readTicketSeenMap(user?.id));
+  }, [user?.id]);
+
+  const refreshMyTicketsAndMessages = useCallback(async () => {
+    if (!user?.id) {
+      setMyTickets([]);
+      setSummariesByTicketId({});
+      setLoadingMyTickets(false);
+      return;
+    }
+    setLoadingMyTickets(true);
+    setMyTicketsError("");
+    try {
+      const tickets = await listMyTickets();
+      setMyTickets(tickets);
+      setSelectedMyTicketId((prev) =>
+        prev && tickets.some((t) => t.id === prev)
+          ? prev
+          : tickets[0]?.id || null,
+      );
+      if (tickets.length > 0) {
+        const summaries = await listTicketMessageSummaries(
+          tickets.map((t) => t.id),
+        );
+        setSummariesByTicketId(summaries);
+      } else {
+        setSummariesByTicketId({});
+      }
+    } catch (err) {
+      console.error("Could not load user tickets/messages:", err);
+      setMyTickets([]);
+      setMyTicketsError("Your ticket history is temporarily unavailable.");
+    } finally {
+      setLoadingMyTickets(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    refreshMyTicketsAndMessages();
+    const handleFocus = () => refreshMyTicketsAndMessages();
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [refreshMyTicketsAndMessages]);
+
+  const notifications = useMemo(
+    () => buildUserTicketNotifications(myTickets, summariesByTicketId, seenMap),
+    [myTickets, summariesByTicketId, seenMap],
+  );
+
+  const unreadByTicketId = useMemo(() => {
+    const unread = {};
+    for (const item of notifications) {
+      if (item.unread) unread[item.ticketId] = true;
+    }
+    return unread;
+  }, [notifications]);
+
+  const unreadCount = useMemo(
+    () => notifications.filter((item) => item.unread).length,
+    [notifications],
+  );
+
+  const userId = user?.id;
+
+  const markTicketSeenNow = useCallback(
+    (ticketId) => {
+      if (!userId || !ticketId) return;
+      const nowIso = new Date().toISOString();
+      setSeenMap((prev) => {
+        const next = { ...prev, [ticketId]: nowIso };
+        writeTicketSeenMap(userId, next);
+        return next;
+      });
+    },
+    [userId],
+  );
+
+  const markAllNotificationsRead = useCallback(() => {
+    if (!userId) return;
+    const nowIso = new Date().toISOString();
+    setSeenMap((prev) => {
+      const next = { ...prev };
+      for (const item of notifications) {
+        next[item.ticketId] = nowIso;
+      }
+      writeTicketSeenMap(userId, next);
+      return next;
+    });
+  }, [notifications, userId]);
 
   const selectTab = (tab) => {
     const next = new URLSearchParams(searchParams);
@@ -46,6 +157,34 @@ export default function ContributePage() {
     setRequestOpenSignal((signal) => signal + 1);
   };
 
+  const handleSelectNotification = (notification) => {
+    setRequestOpenSignal(0);
+    setSelectedMyTicketId(notification.ticketId);
+    markTicketSeenNow(notification.ticketId);
+    selectTab("mine");
+  };
+
+  const handleSelectMyTicket = (ticketId) => {
+    setSelectedMyTicketId(ticketId);
+    markTicketSeenNow(ticketId);
+  };
+
+  const handleMessageSent = (ticketId, sentItem) => {
+    markTicketSeenNow(ticketId);
+    if (!sentItem) return;
+    setSummariesByTicketId((prev) => ({
+      ...prev,
+      [ticketId]: {
+        ticket_id: ticketId,
+        last_body: String(sentItem.body || "").slice(0, 240),
+        last_sender_role: sentItem.sender_role || "reporter",
+        last_created_at: sentItem.created_at || new Date().toISOString(),
+        last_is_mine: true,
+        message_count: (prev[ticketId]?.message_count || 0) + 1,
+      },
+    }));
+  };
+
   const handleTabKeyDown = (event, currentIndex) => {
     let nextIndex;
     if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % COMMUNITY_TABS.length;
@@ -61,26 +200,30 @@ export default function ContributePage() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 pb-12">
-      <header className="theme-card rounded-3xl p-5 sm:p-7 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-plum">
-            SpellyCraft Product Hub &amp; Support
-          </p>
-          <h1 className="text-2xl font-black tracking-tight text-body-dark sm:text-3xl">
-            Releases, Roadmap &amp; Encrypted Ticket Support
+    <div className="w-full max-w-7xl mx-auto space-y-4 pb-8">
+      {/* Compact Single Command Header */}
+      <header className="theme-card rounded-2xl border border-plum/15 px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span className="inline-flex items-center rounded-full bg-plum/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-plum">
+            Support &amp; Releases
+          </span>
+          <h1 className="text-lg sm:text-xl font-black tracking-tight text-body-dark truncate">
+            SpellyCraft Product Desk
           </h1>
-          <p className="text-sm text-muted-label max-w-2xl">
-            Track shipped git improvements, preview upcoming builds, or open a support
-            ticket with private AES-256 Vault encrypted messaging to Admin.
-          </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {isAuthenticated && (
+            <UserTicketNotificationBell
+              notifications={notifications}
+              onSelectNotification={handleSelectNotification}
+              onMarkAllRead={markAllNotificationsRead}
+            />
+          )}
           <button
             type="button"
             onClick={() => openRequestForm("feature")}
-            className="imlaa-btn-primary inline-flex min-h-11 items-center justify-center gap-2 px-4 text-xs sm:text-sm font-bold"
+            className="imlaa-btn-primary inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 text-xs sm:text-sm font-bold"
           >
             <HiLightBulb className="h-4 w-4" aria-hidden="true" />
             <span>Suggest Feature</span>
@@ -88,15 +231,15 @@ export default function ContributePage() {
           <button
             type="button"
             onClick={() => openRequestForm("bug")}
-            className="imlaa-btn-secondary inline-flex min-h-11 items-center justify-center gap-2 px-4 text-xs sm:text-sm font-bold"
+            className="imlaa-btn-secondary inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 text-xs sm:text-sm font-bold"
           >
             <HiBugAnt className="h-4 w-4" aria-hidden="true" />
-            <span>Open Support Ticket</span>
+            <span>Support Ticket</span>
           </button>
         </div>
       </header>
 
-      <section aria-label="Community sections" className="space-y-5">
+      <section aria-label="Community sections" className="space-y-4">
         <div
           role="tablist"
           aria-label="Product hub sections"
@@ -115,7 +258,7 @@ export default function ContributePage() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => handleTabClick(id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-4 text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3.5 text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 ${
                   selected
                     ? "border-plum bg-plum text-white shadow-sm"
                     : "theme-card-soft text-muted-label hover:border-plum/40 hover:text-body-dark"
@@ -123,6 +266,17 @@ export default function ContributePage() {
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{label}</span>
+                {id === "mine" && unreadCount > 0 && (
+                  <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black ${
+                      selected
+                        ? "bg-[#f8f5f6] text-[#171316]"
+                        : "bg-rose-600 text-white"
+                    }`}
+                  >
+                    {unreadCount}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -147,9 +301,25 @@ export default function ContributePage() {
               view="board"
               openRequestSignal={requestOpenSignal}
               openRequestType={requestOpenType}
+              onTicketCreated={refreshMyTicketsAndMessages}
             />
           )}
-          {activeTab === "mine" && <CommunityRequests view="mine" />}
+          {activeTab === "mine" && (
+            <CommunityRequests
+              view="mine"
+              openRequestSignal={requestOpenSignal}
+              openRequestType={requestOpenType}
+              myTicketsProp={myTickets}
+              myLoadingProp={loadingMyTickets}
+              myErrorProp={myTicketsError}
+              summariesByTicketId={summariesByTicketId}
+              unreadByTicketId={unreadByTicketId}
+              selectedMyTicketId={selectedMyTicketId}
+              onSelectMyTicket={handleSelectMyTicket}
+              onTicketCreated={refreshMyTicketsAndMessages}
+              onMessageSent={handleMessageSent}
+            />
+          )}
         </div>
       </section>
     </div>

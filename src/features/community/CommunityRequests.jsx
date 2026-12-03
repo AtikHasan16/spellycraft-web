@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router";
 import {
@@ -6,6 +6,7 @@ import {
   HiChatBubbleLeftRight,
   HiChevronLeft,
   HiChevronRight,
+  HiInbox,
   HiLightBulb,
   HiLockClosed,
   HiMagnifyingGlass,
@@ -15,12 +16,15 @@ import { useAuth } from "../../context/AuthContext";
 import {
   listMyTickets,
   listPublicTickets,
+  listTicketMessageSummaries,
   submitCommunityTicket,
 } from "../../services/communityService";
 import { COMMUNITY_CATEGORIES } from "./communityValidation";
 import { showSuccessToast } from "../../utils/sweetalert";
 import { useModalEffects } from "../../hooks/useModalEffects";
 import TicketChatDrawer from "./TicketChatDrawer";
+import TicketConversationPanel from "./TicketConversationPanel";
+import { SkeletonBoardGrid, SkeletonListRows } from "../../components/Skeletons";
 
 const PAGE_SIZE = 6;
 const INITIAL_DRAFT = {
@@ -38,96 +42,113 @@ const INITIAL_DRAFT = {
 };
 
 const STATUS_META = {
-  pending: { label: "Under review", pill: "bg-amber-50 text-amber-900 border-amber-200" },
-  active: { label: "In Progress", pill: "bg-sky-50 text-sky-900 border-sky-200" },
-  resolved: { label: "Resolved", pill: "bg-emerald-50 text-emerald-900 border-emerald-200" },
-  closed: { label: "Closed", pill: "bg-slate-100 text-slate-700 border-slate-200" },
+  pending: { label: "Under review", shortLabel: "Pending", pill: "bg-amber-50 text-amber-900 border-amber-200" },
+  active: { label: "In Progress", shortLabel: "Active", pill: "bg-sky-50 text-sky-900 border-sky-200" },
+  resolved: { label: "Resolved", shortLabel: "Resolved", pill: "bg-emerald-50 text-emerald-900 border-emerald-200" },
+  closed: { label: "Closed", shortLabel: "Closed", pill: "bg-slate-100 text-slate-700 border-slate-200" },
 };
 
-function TicketStatusPill({ status }) {
+function TicketStatusPill({ status, compact = false }) {
   const meta = STATUS_META[status] || {
     label: status,
+    shortLabel: status,
     pill: "bg-plum/10 text-plum border-plum/20",
   };
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.pill}`}
+      className={`whitespace-nowrap shrink-0 inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold ${meta.pill}`}
     >
-      {meta.label}
+      {compact ? meta.shortLabel || meta.label : meta.label}
     </span>
   );
 }
 
-function RequestCard({ ticket, onOpenChat, canMessage }) {
-  const isBug = ticket.request_type === "bug";
-  const isOpenTicket = ticket.status === "pending" || ticket.status === "active";
+function RecentMessageStrip({ summary, viewerRole = "reporter" }) {
+  if (!summary?.last_body) return null;
+  const senderPrefix =
+    summary.last_is_mine
+      ? "You"
+      : summary.last_sender_role === "admin"
+        ? "Admin"
+        : viewerRole === "admin"
+          ? "Reporter"
+          : "You";
 
   return (
-    <article className="theme-card group rounded-2xl border border-plum/15 p-4 transition hover:border-plum/35 hover:shadow-md sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3.5">
-          <span
-            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
-              isBug
-                ? "border-rose-200 bg-rose-50 text-rose-700"
-                : "border-emerald-200 bg-emerald-50 text-emerald-700"
-            }`}
-          >
-            {isBug ? (
-              <HiBugAnt className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <HiLightBulb className="h-5 w-5" aria-hidden="true" />
-            )}
-          </span>
+    <div className="theme-card-soft mt-2 flex items-center justify-between gap-2 rounded-xl border border-plum/10 px-2.5 py-1.5 text-xs">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <HiChatBubbleLeftRight className="h-3.5 w-3.5 shrink-0 text-plum" aria-hidden="true" />
+        <p className="truncate text-muted-label">
+          <strong className="text-body-dark">{senderPrefix}:</strong>{" "}
+          {summary.last_body}
+        </p>
+      </div>
+      {summary.message_count > 0 && (
+        <span className="shrink-0 rounded-full bg-plum/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-plum">
+          {summary.message_count}
+        </span>
+      )}
+    </div>
+  );
+}
 
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="font-mono font-bold text-muted-label">
-                REQ-{String(ticket.id).slice(0, 8).toUpperCase()}
-              </span>
-              <span className="rounded-full bg-plum/10 px-2 py-0.5 font-bold text-plum">
-                {isBug ? "Support / Bug" : "Feature Idea"}
-              </span>
-              <TicketStatusPill status={ticket.status} />
-              <span className="rounded-full border border-plum/15 px-2 py-0.5 font-semibold text-muted-label">
-                {ticket.category}
-              </span>
-              <time
-                dateTime={ticket.created_at}
-                className="text-muted-label sm:ml-auto"
-              >
-                {new Date(ticket.created_at).toLocaleDateString()}
-              </time>
-            </div>
-
-            <h2 className="truncate text-base font-extrabold text-body-dark">
-              {ticket.title}
-            </h2>
-
-            <p className="line-clamp-2 text-xs leading-relaxed text-muted-label sm:text-sm">
-              {ticket.description}
-            </p>
-
-            {ticket.resolution_note && (
-              <p className="mt-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-1.5 text-xs text-emerald-900">
-                <strong>Note:</strong> {ticket.resolution_note}
-              </p>
-            )}
+function BoardTicketCard({ ticket, selected, onSelect }) {
+  const isBug = ticket.request_type === "bug";
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(ticket)}
+      aria-current={selected ? "true" : undefined}
+      className={`theme-card flex h-full w-full flex-col justify-between rounded-2xl border p-4 text-left transition cursor-pointer ${
+        selected
+          ? "border-plum bg-plum/6 ring-1 ring-plum/25 shadow-sm"
+          : "border-plum/15 hover:border-plum/35 hover:shadow-md"
+      }`}
+    >
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
+                isBug
+                  ? "bg-rose-50 text-rose-700"
+                  : "bg-emerald-50 text-emerald-700"
+              }`}
+            >
+              {isBug ? (
+                <HiBugAnt className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <HiLightBulb className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </span>
+            <TicketStatusPill status={ticket.status} compact />
+            <span className="font-mono text-[10px] font-bold text-muted-label truncate">
+              REQ-{String(ticket.id).slice(0, 8).toUpperCase()}
+            </span>
           </div>
+          <time dateTime={ticket.created_at} className="text-[10px] text-muted-label shrink-0">
+            {new Date(ticket.created_at).toLocaleDateString()}
+          </time>
         </div>
 
-        {canMessage && isOpenTicket && (
-          <button
-            type="button"
-            onClick={() => onOpenChat(ticket)}
-            className="imlaa-btn-secondary min-h-11 shrink-0 gap-2 px-3.5 text-xs font-bold"
-          >
-            <HiLockClosed className="h-3.5 w-3.5 text-plum" aria-hidden="true" />
-            <span>Message Admin / Dev</span>
-          </button>
+        <h2 className="text-sm sm:text-base font-extrabold text-body-dark line-clamp-1">
+          {ticket.title}
+        </h2>
+
+        <p className="text-xs leading-relaxed text-muted-label line-clamp-2">
+          {ticket.description}
+        </p>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-plum/10 pt-2.5 text-[11px] text-muted-label">
+        <span className="font-semibold text-plum">{ticket.category}</span>
+        {ticket.public_display_name ? (
+          <span className="truncate">By {ticket.public_display_name}</span>
+        ) : (
+          <span>Community board</span>
         )}
       </div>
-    </article>
+    </button>
   );
 }
 
@@ -138,7 +159,6 @@ function TicketForm({ onClose, onCreated, initialRequestType }) {
   }));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-
   const isBug = draft.requestType === "bug";
 
   const change = (event) => {
@@ -166,7 +186,7 @@ function TicketForm({ onClose, onCreated, initialRequestType }) {
         "Request submitted",
         "An admin will review it before public posting.",
       );
-      onCreated();
+      onCreated?.();
       onClose();
     } catch (submitError) {
       console.error("Could not submit community request:", submitError);
@@ -181,7 +201,6 @@ function TicketForm({ onClose, onCreated, initialRequestType }) {
       onSubmit={submit}
       className="flex max-h-[90dvh] flex-col overflow-hidden"
     >
-      {/* Compact Sticky Header */}
       <header className="flex items-start justify-between gap-3 border-b border-plum/15 px-5 py-4 sm:px-6">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-plum/10 px-2.5 py-0.5 text-[11px] font-bold text-plum">
@@ -213,7 +232,6 @@ function TicketForm({ onClose, onCreated, initialRequestType }) {
         </button>
       </header>
 
-      {/* Balanced Non-Stacky Body */}
       <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 space-y-3.5">
         <div className="grid gap-3 sm:grid-cols-12 items-end">
           <div className="sm:col-span-7">
@@ -408,7 +426,6 @@ function TicketForm({ onClose, onCreated, initialRequestType }) {
         )}
       </div>
 
-      {/* Sticky Action Footer */}
       <footer className="flex items-center justify-between gap-3 border-t border-plum/15 px-5 py-3.5 sm:px-6">
         <span className="hidden text-[11px] font-medium text-muted-label sm:inline">
           Encrypted chat opens automatically after submit
@@ -438,6 +455,15 @@ export default function CommunityRequests({
   view = "board",
   openRequestSignal = 0,
   openRequestType = "feature",
+  myTicketsProp,
+  myLoadingProp,
+  myErrorProp = "",
+  summariesByTicketId: summariesProp,
+  unreadByTicketId = {},
+  selectedMyTicketId: selectedIdProp,
+  onSelectMyTicket,
+  onTicketCreated,
+  onMessageSent,
 }) {
   const { user, isAuthenticated, isAdmin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -445,58 +471,87 @@ export default function CommunityRequests({
   const [status, setStatus] = useState("all");
   const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
+
   const [requests, setRequests] = useState([]);
-  const [myRequests, setMyRequests] = useState([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [myRequestsError, setMyRequestsError] = useState("");
+  const [loadingBoard, setLoadingBoard] = useState(true);
+  const [errorBoard, setErrorBoard] = useState("");
+  const [selectedBoardTicket, setSelectedBoardTicket] = useState(null);
+
+  const [localMyRequests, setLocalMyRequests] = useState([]);
+  const [localLoadingMine, setLocalLoadingMine] = useState(true);
+  const [localErrorMine, setLocalErrorMine] = useState("");
+  const [localSummaries, setLocalSummaries] = useState({});
+  const [localSelectedMineId, setLocalSelectedMineId] = useState(null);
+
   const [showForm, setShowForm] = useState(false);
-  const [chatTicket, setChatTicket] = useState(null);
+  const [mobileChatTicket, setMobileChatTicket] = useState(null);
   useModalEffects(showForm, setShowForm, false);
 
-  const loadRequests = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    setMyRequestsError("");
-    try {
-      if (view === "board") {
-        try {
-          const { data, count } = await listPublicTickets({
-            requestType,
-            status,
-            page,
-            pageSize: PAGE_SIZE,
-          });
-          setRequests(data);
-          setTotal(count);
-        } catch (loadError) {
-          console.error("Could not load community requests:", loadError);
-          setError("Community requests could not be loaded. Please try again.");
-          setRequests([]);
-          setTotal(0);
-        }
-      }
+  const usingExternalMine = Array.isArray(myTicketsProp);
+  const myTickets = usingExternalMine ? myTicketsProp : localMyRequests;
+  const mineLoading = usingExternalMine ? Boolean(myLoadingProp) : localLoadingMine;
+  const mineError = usingExternalMine ? myErrorProp : localErrorMine;
+  const summaries = summariesProp || localSummaries;
+  const activeMineId = selectedIdProp ?? localSelectedMineId;
 
-      if (view === "mine" && user?.id) {
-        try {
-          setMyRequests(await listMyTickets());
-        } catch (loadError) {
-          console.error("Could not load your community requests:", loadError);
-          setMyRequests([]);
-          setMyRequestsError("Your request history is temporarily unavailable.");
-        }
-      } else if (view !== "mine" || !user?.id) {
-        setMyRequests([]);
-      }
+  const loadBoard = useCallback(async () => {
+    setLoadingBoard(true);
+    setErrorBoard("");
+    try {
+      const { data, count } = await listPublicTickets({
+        requestType,
+        status,
+        page,
+        pageSize: PAGE_SIZE,
+      });
+      setRequests(data);
+      setTotal(count);
+      setSelectedBoardTicket((prev) =>
+        prev && data.some((d) => d.id === prev.id) ? prev : data[0] || null,
+      );
+    } catch (loadError) {
+      console.error("Could not load community requests:", loadError);
+      setErrorBoard("Community requests could not be loaded. Please try again.");
+      setRequests([]);
+      setTotal(0);
     } finally {
-      setLoading(false);
+      setLoadingBoard(false);
     }
-  }, [requestType, status, page, user?.id, view]);
+  }, [requestType, status, page]);
+
+  const loadLocalMine = useCallback(async () => {
+    if (usingExternalMine) return;
+    if (!user?.id) {
+      setLocalMyRequests([]);
+      setLocalSummaries({});
+      setLocalLoadingMine(false);
+      return;
+    }
+    setLocalLoadingMine(true);
+    setLocalErrorMine("");
+    try {
+      const tickets = await listMyTickets();
+      setLocalMyRequests(tickets);
+      setLocalSelectedMineId((prev) =>
+        prev && tickets.some((t) => t.id === prev) ? prev : tickets[0]?.id || null,
+      );
+      if (tickets.length > 0) {
+        setLocalSummaries(await listTicketMessageSummaries(tickets.map((t) => t.id)));
+      }
+    } catch (err) {
+      console.error("Could not load user tickets:", err);
+      setLocalMyRequests([]);
+      setLocalErrorMine("Your request history is temporarily unavailable.");
+    } finally {
+      setLocalLoadingMine(false);
+    }
+  }, [usingExternalMine, user?.id]);
 
   useEffect(() => {
-    loadRequests();
-  }, [loadRequests]);
+    if (view === "board") loadBoard();
+    else loadLocalMine();
+  }, [view, loadBoard, loadLocalMine]);
 
   useEffect(() => {
     if (searchParams.get("compose") === "1") {
@@ -512,15 +567,33 @@ export default function CommunityRequests({
   }, [openRequestSignal]);
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const visibleRequests = requests.filter((ticket) => {
+  const visibleRequests = useMemo(() => {
     const query = searchText.trim().toLowerCase();
-    return (
-      !query ||
-      `${ticket.title} ${ticket.description} ${ticket.category} ${ticket.request_type} ${ticket.status}`
-        .toLowerCase()
-        .includes(query)
-    );
-  });
+    return requests.filter((ticket) => {
+      return (
+        !query ||
+        `${ticket.title} ${ticket.description} ${ticket.category} ${ticket.request_type} ${ticket.status}`
+          .toLowerCase()
+          .includes(query)
+      );
+    });
+  }, [requests, searchText]);
+
+  const selectedMineTicket = useMemo(
+    () => myTickets.find((t) => t.id === activeMineId) || myTickets[0] || null,
+    [myTickets, activeMineId],
+  );
+
+  const handleSelectMine = (ticket) => {
+    if (onSelectMyTicket) onSelectMyTicket(ticket.id);
+    else setLocalSelectedMineId(ticket.id);
+  };
+
+  const handleCreated = () => {
+    loadBoard();
+    loadLocalMine();
+    onTicketCreated?.();
+  };
 
   const requestModal =
     showForm && isAuthenticated ? (
@@ -540,7 +613,7 @@ export default function CommunityRequests({
           <TicketForm
             key={`${openRequestSignal}-${openRequestType}`}
             onClose={() => setShowForm(false)}
-            onCreated={loadRequests}
+            onCreated={handleCreated}
             initialRequestType={openRequestType}
           />
         </div>
@@ -548,114 +621,173 @@ export default function CommunityRequests({
     ) : null;
 
   return (
-    <section id="community-requests" className="space-y-5">
+    <section id="community-requests" className="space-y-4">
       {view === "mine" && isAuthenticated && (
-        <section
-          className="theme-card rounded-2xl p-4 sm:p-5"
-          aria-labelledby="my-request-status-heading"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-plum/10">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-plum">
-                Private to your account
-              </p>
-              <h2
-                id="my-request-status-heading"
-                className="text-lg font-black text-body-dark"
-              >
-                Your tickets &amp; encrypted replies
-              </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* Left Column: Compact Ticket Profile Cards with Recent Message Preview */}
+          <section
+            aria-label="Your submitted tickets"
+            className="lg:col-span-5 theme-card rounded-2xl border border-plum/15 overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-plum/10 px-4 py-3">
+              <div>
+                <h2 className="text-sm sm:text-base font-black text-body-dark">
+                  Your Tickets
+                </h2>
+                <p className="text-[11px] text-muted-label">
+                  Select a ticket to view progress &amp; encrypted replies
+                </p>
+              </div>
+              <span className="rounded-full bg-plum/10 px-2.5 py-0.5 text-xs font-bold text-plum">
+                {myTickets.length}
+              </span>
             </div>
-            <span className="rounded-full bg-plum/10 px-3 py-1 text-xs font-bold text-plum">
-              {myRequests.length} {myRequests.length === 1 ? "ticket" : "tickets"}
-            </span>
-          </div>
 
-          {myRequestsError ? (
-            <p
-              role="status"
-              className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
-            >
-              {myRequestsError}
-            </p>
-          ) : loading ? (
-            <p role="status" className="mt-4 py-4 text-sm text-muted-label">
-              Loading your request history…
-            </p>
-          ) : myRequests.length ? (
-            <ul className="mt-4 space-y-2.5">
-              {myRequests.map((ticket) => {
-                const isOpenTicket =
-                  ticket.status === "pending" || ticket.status === "active";
-                const isBug = ticket.request_type === "bug";
-                return (
-                  <li
-                    key={ticket.id}
-                    className="theme-card-soft rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border border-plum/15"
-                  >
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span
-                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                          isBug
-                            ? "border-rose-200 bg-rose-50 text-rose-700"
-                            : "border-emerald-200 bg-emerald-50 text-emerald-700"
-                        }`}
-                      >
-                        {isBug ? (
-                          <HiBugAnt className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <HiLightBulb className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </span>
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[11px] font-bold text-muted-label">
-                            REQ-{String(ticket.id).slice(0, 8).toUpperCase()}
-                          </span>
-                          <TicketStatusPill status={ticket.status} />
-                          <span className="text-[11px] text-muted-label">
-                            {ticket.category} &middot;{" "}
-                            {new Date(ticket.created_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <p className="truncate font-bold text-body-dark text-sm sm:text-base">
-                          {ticket.title}
-                        </p>
-                        {ticket.resolution_note && (
-                          <p className="rounded-xl bg-plum/5 px-3 py-1.5 text-xs text-body-dark">
-                            <strong>Admin Note:</strong> {ticket.resolution_note}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+            <div className="p-2.5 space-y-2 max-h-[580px] overflow-y-auto">
+              {mineError ? (
+                <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  {mineError}
+                </p>
+              ) : mineLoading ? (
+                <div className="py-2">
+                  <SkeletonListRows count={4} label="Loading your tickets and messages" />
+                </div>
+              ) : myTickets.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-10 px-4 text-center">
+                  <HiInbox className="h-8 w-8 text-plum/60" aria-hidden="true" />
+                  <p className="text-sm font-bold text-body-dark">No tickets yet</p>
+                  <p className="text-xs text-muted-label">
+                    Use Suggest Feature or Support Ticket above to start a private conversation with Admins.
+                  </p>
+                </div>
+              ) : (
+                myTickets.map((ticket) => {
+                  const isSelected = selectedMineTicket?.id === ticket.id;
+                  const isBug = ticket.request_type === "bug";
+                  const hasUnread = Boolean(unreadByTicketId[ticket.id]);
+                  const summary = summaries[ticket.id];
 
-                    {isOpenTicket && (
+                  return (
+                    <div
+                      key={ticket.id}
+                      className={`rounded-2xl border p-3 transition ${
+                        isSelected
+                          ? "border-plum bg-plum/7 ring-1 ring-plum/20"
+                          : "theme-card-soft border-transparent hover:border-plum/30"
+                      }`}
+                    >
                       <button
                         type="button"
-                        onClick={() => setChatTicket(ticket)}
-                        className="imlaa-btn-primary min-h-11 shrink-0 gap-2 px-4 text-xs font-bold"
+                        onClick={() => handleSelectMine(ticket)}
+                        aria-current={isSelected ? "true" : undefined}
+                        className="w-full text-left cursor-pointer"
                       >
-                        <HiChatBubbleLeftRight className="h-4 w-4" aria-hidden="true" />
-                        <span>Message Admin / Dev</span>
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
+                                isBug
+                                  ? "bg-rose-100 text-rose-700"
+                                  : "bg-emerald-100 text-emerald-700"
+                              }`}
+                            >
+                              {isBug ? (
+                                <HiBugAnt className="h-3.5 w-3.5" aria-hidden="true" />
+                              ) : (
+                                <HiLightBulb className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                            </span>
+                            <TicketStatusPill status={ticket.status} compact />
+                            <span className="truncate font-mono text-[10px] font-bold text-muted-label">
+                              REQ-{String(ticket.id).slice(0, 8).toUpperCase()}
+                            </span>
+                            {hasUnread && (
+                              <span
+                                className="h-2 w-2 rounded-full bg-rose-500 shrink-0"
+                                aria-label="Unread update"
+                                title="New reply or progress update"
+                              />
+                            )}
+                          </div>
+                          <time
+                            dateTime={ticket.created_at}
+                            className="shrink-0 text-[10px] text-muted-label"
+                          >
+                            {new Date(ticket.created_at).toLocaleDateString()}
+                          </time>
+                        </div>
+
+                        <p className="mt-1.5 truncate text-sm font-extrabold text-body-dark">
+                          {ticket.title}
+                        </p>
+
+                        {summary ? (
+                          <RecentMessageStrip summary={summary} viewerRole="reporter" />
+                        ) : (
+                          <p className="mt-1 truncate text-xs text-muted-label">
+                            {ticket.description}
+                          </p>
+                        )}
                       </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="theme-card-soft mt-3 rounded-xl p-4 text-sm text-muted-label">
-              You haven’t submitted a ticket yet. Use Suggest Feature or Open Support Ticket above.
-            </p>
-          )}
-        </section>
+
+                      {/* Mobile quick trigger to open encrypted chat drawer */}
+                      <div className="mt-2.5 flex items-center justify-between gap-2 lg:hidden">
+                        <span className="text-[11px] font-semibold text-muted-label">
+                          {ticket.category}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleSelectMine(ticket);
+                            setMobileChatTicket(ticket);
+                          }}
+                          className="imlaa-btn-primary min-h-11 gap-1.5 px-3 text-xs font-bold"
+                        >
+                          <HiLockClosed className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Open Messages</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+
+          {/* Right Column: Ticket Profile + Embedded Encrypted Message Box (Desktop) */}
+          <section
+            aria-label="Selected ticket profile and encrypted message box"
+            className="hidden lg:flex lg:col-span-7 theme-card rounded-2xl border border-plum/15 h-[620px] flex-col overflow-hidden"
+          >
+            {selectedMineTicket ? (
+              <TicketConversationPanel
+                ticket={selectedMineTicket}
+                viewerRole="reporter"
+                showProfileDetails={true}
+                onMessageSent={onMessageSent}
+                className="h-full"
+              />
+            ) : (
+              <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+                <HiChatBubbleLeftRight className="h-9 w-9 text-plum/60" aria-hidden="true" />
+                <p className="text-sm font-bold text-body-dark">
+                  Select any ticket to open its profile &amp; message box
+                </p>
+                <p className="max-w-xs text-xs text-muted-label">
+                  All replies between you and SpellyCraft administrators are end-to-end encrypted inside Supabase Vault.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
       )}
 
       {view === "board" && (
-        <>
-          <div className="theme-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
-              <label className="relative min-w-52 flex-1">
+        <div className="space-y-4">
+          {/* Compact Search & Filter Bar */}
+          <div className="theme-card flex flex-col gap-2.5 rounded-2xl border border-plum/15 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+              <label className="relative min-w-48 flex-1">
                 <span className="sr-only">Search requests on this page</span>
                 <HiMagnifyingGlass
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-label"
@@ -666,11 +798,10 @@ export default function CommunityRequests({
                   value={searchText}
                   onChange={(event) => setSearchText(event.target.value)}
                   className="imlaa-input min-h-11 pl-9 text-sm"
-                  placeholder="Search requests..."
+                  placeholder="Search ideas and resolved issues..."
                 />
               </label>
-              <label>
-                <span className="sr-only">Filter by request type</span>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
                 <select
                   aria-label="Filter by request type"
                   value={requestType}
@@ -681,12 +812,9 @@ export default function CommunityRequests({
                   className="imlaa-input min-h-11 text-sm"
                 >
                   <option value="all">All types</option>
-                  <option value="feature">Feature requests</option>
-                  <option value="bug">Bug reports</option>
+                  <option value="feature">Features</option>
+                  <option value="bug">Bug fixes</option>
                 </select>
-              </label>
-              <label>
-                <span className="sr-only">Filter by request status</span>
                 <select
                   aria-label="Filter by request status"
                   value={status}
@@ -701,55 +829,116 @@ export default function CommunityRequests({
                   <option value="resolved">Resolved</option>
                   <option value="closed">Closed</option>
                 </select>
-              </label>
+              </div>
             </div>
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-label shrink-0" aria-live="polite">
-              {total} published {total === 1 ? "request" : "requests"}
+            <p
+              className="text-xs font-bold uppercase tracking-wider text-muted-label shrink-0"
+              aria-live="polite"
+            >
+              {total} published
             </p>
           </div>
 
-          {error && (
+          {errorBoard && (
             <p
               role="alert"
               className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800"
             >
-              {error}
+              {errorBoard}
             </p>
           )}
-          {loading ? (
-            <div
-              className="imlaa-card p-10 text-center text-muted-label"
-              role="status"
-            >
-              Loading community requests…
+
+          {loadingBoard ? (
+            <SkeletonBoardGrid count={4} />
+          ) : !errorBoard && visibleRequests.length ? (
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+              {/* Responsive 2-column Dribbble/Figma Board Cards */}
+              <div className="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {visibleRequests.map((ticket) => (
+                  <BoardTicketCard
+                    key={ticket.id}
+                    ticket={ticket}
+                    selected={selectedBoardTicket?.id === ticket.id}
+                    onSelect={setSelectedBoardTicket}
+                  />
+                ))}
+              </div>
+
+              {/* Right Ticket Profile Preview */}
+              {selectedBoardTicket && (
+                <aside
+                  aria-label="Board ticket profile details"
+                  className="xl:col-span-5 theme-card rounded-2xl border border-plum/15 p-4 sm:p-5 space-y-3 animate-tab-enter"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <TicketStatusPill status={selectedBoardTicket.status} />
+                      <span className="rounded-full bg-plum/10 px-2.5 py-0.5 text-[11px] font-bold text-plum">
+                        {selectedBoardTicket.category}
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs text-muted-label">
+                      REQ-{String(selectedBoardTicket.id).slice(0, 8).toUpperCase()}
+                    </span>
+                  </div>
+
+                  <h2 className="text-lg font-black text-body-dark">
+                    {selectedBoardTicket.title}
+                  </h2>
+
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-label">
+                    {selectedBoardTicket.description}
+                  </p>
+
+                  {selectedBoardTicket.resolution_note && (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs sm:text-sm text-emerald-900">
+                      <strong>Admin Resolution:</strong>{" "}
+                      {selectedBoardTicket.resolution_note}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-plum/10 pt-3 text-xs text-muted-label">
+                    <span>
+                      {selectedBoardTicket.public_display_name
+                        ? `Credited to ${selectedBoardTicket.public_display_name}`
+                        : "Community submission"}
+                    </span>
+                    <time dateTime={selectedBoardTicket.created_at}>
+                      {new Date(selectedBoardTicket.created_at).toLocaleDateString()}
+                    </time>
+                  </div>
+
+                  {isAdmin &&
+                    (selectedBoardTicket.status === "pending" ||
+                      selectedBoardTicket.status === "active") && (
+                      <button
+                        type="button"
+                        onClick={() => setMobileChatTicket(selectedBoardTicket)}
+                        className="imlaa-btn-secondary w-full min-h-11 gap-2 text-xs font-bold"
+                      >
+                        <HiLockClosed className="h-3.5 w-3.5 text-plum" aria-hidden="true" />
+                        <span>Message Reporter</span>
+                      </button>
+                    )}
+                </aside>
+              )}
             </div>
-          ) : !error && visibleRequests.length ? (
-            <div className="space-y-2.5">
-              {visibleRequests.map((ticket) => (
-                <RequestCard
-                  key={ticket.id}
-                  ticket={ticket}
-                  canMessage={isAdmin}
-                  onOpenChat={setChatTicket}
-                />
-              ))}
-            </div>
-          ) : !error ? (
+          ) : !errorBoard ? (
             <div className="theme-card rounded-2xl border border-dashed border-plum/30 p-10 text-center">
-              <h2 className="text-xl font-bold text-body-dark">
+              <h2 className="text-lg font-bold text-body-dark">
                 {searchText
                   ? "No requests match your search"
-                  : "No published requests here yet"}
+                  : "No published requests yet"}
               </h2>
-              <p className="mt-2 text-sm text-muted-label">
+              <p className="mt-1.5 text-sm text-muted-label">
                 {searchText
-                  ? "Try another search term or clear the search field."
-                  : "New submissions are reviewed before appearing on this board."}
+                  ? "Try another keyword or clear filters."
+                  : "Reviewed public tickets appear here."}
               </p>
             </div>
           ) : null}
 
-          {!loading && !error && total > PAGE_SIZE && (
+          {!loadingBoard && !errorBoard && total > PAGE_SIZE && (
             <nav
               className="flex items-center justify-center gap-3"
               aria-label="Community request pages"
@@ -777,7 +966,7 @@ export default function CommunityRequests({
               </button>
             </nav>
           )}
-        </>
+        </div>
       )}
 
       {requestModal && typeof document !== "undefined"
@@ -785,10 +974,11 @@ export default function CommunityRequests({
         : requestModal}
 
       <TicketChatDrawer
-        isOpen={Boolean(chatTicket)}
-        ticket={chatTicket}
+        isOpen={Boolean(mobileChatTicket)}
+        ticket={mobileChatTicket}
         viewerRole={isAdmin ? "admin" : "reporter"}
-        onClose={() => setChatTicket(null)}
+        onMessageSent={onMessageSent}
+        onClose={() => setMobileChatTicket(null)}
       />
     </section>
   );

@@ -13,6 +13,7 @@ import {
   HiChevronRight,
 } from "react-icons/hi2";
 import { showConfirmModal, showSuccessToast, showErrorAlert } from "../utils/sweetalert";
+import { SkeletonTableRows } from "../components/Skeletons";
 import GrammarMonitorTab from "../components/admin/GrammarMonitorTab";
 import ResourceMonitorTab from "../features/admin/ResourceMonitorTab";
 import TopicAudioControls from "../components/admin/TopicAudioControls";
@@ -594,8 +595,21 @@ export default function VocabMonitorPage() {
           </div>
 
           {loading ? (
-            <div className="p-12 text-center text-plum font-semibold animate-pulse">
-              Loading vocabulary list...
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-base">
+                <thead>
+                  <tr className="border-b border-plum/20 text-sm font-bold uppercase text-muted-label">
+                    <th className="px-3 py-3">Word</th>
+                    <th className="px-3 py-3">POS</th>
+                    <th className="px-3 py-3">Bengali Meaning</th>
+                    <th className="px-3 py-3">Topic</th>
+                    {isSuperAdmin && <th className="px-3 py-3 text-right">Delete</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-plum/10">
+                  <SkeletonTableRows rows={8} columns={isSuperAdmin ? 5 : 4} />
+                </tbody>
+              </table>
             </div>
           ) : filteredWords.length === 0 ? (
             <div className="p-8 text-center text-muted-label text-base">

@@ -9,6 +9,7 @@ import {
 } from "react-icons/hi2";
 import { getCommunityStats } from "../../services/communityService";
 import { loadRecentCommunityActivity } from "./GitHubActivity";
+import { SkeletonListRows, SkeletonMetricGrid } from "../../components/Skeletons";
 
 const EMPTY_METRICS = {
   developers: "—",
@@ -91,56 +92,60 @@ export default function CommunityOverview() {
   return (
     <div className="space-y-5" aria-label="Community overview dashboard">
       {metricsError && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{metricsError}</p>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Approved developers"
-          value={metricsLoading ? "…" : metrics.developers}
-          detail={`${metricsLoading ? "…" : metrics.publicDevelopers} public profiles`}
-          icon={HiUserGroup}
-        />
-        <MetricCard
-          label="Requests received"
-          value={metricsLoading ? "…" : metrics.requests}
-          detail="Feature ideas and problem reports"
-          icon={HiLightBulb}
-        />
-        <MetricCard
-          label="Feature requests"
-          value={metricsLoading ? "…" : metrics.featureRequests}
-          detail="Ideas submitted by the community"
-          icon={HiLightBulb}
-        />
-        <MetricCard
-          label="Problem reports"
-          value={metricsLoading ? "…" : metrics.problemReports}
-          detail="Issues submitted for review"
-          icon={HiClipboardDocumentList}
-        />
-        <MetricCard
-          label="In progress / under review"
-          value={metricsLoading ? "…" : metrics.underReview}
-          detail="Requests awaiting action or being worked on"
-          icon={HiClipboardDocumentList}
-        />
-        <MetricCard
-          label="Problems resolved"
-          value={metricsLoading ? "…" : metrics.resolvedProblems}
-          detail="Problem reports marked resolved"
-          icon={HiCheckCircle}
-        />
-        <MetricCard
-          label="Verified contributors"
-          value={metricsLoading ? "…" : metrics.contributors}
-          detail="Public recognition with confirmed consent"
-          icon={HiUserGroup}
-        />
-        <MetricCard
-          label="Recent commits shown"
-          value={commitCount}
-          detail="Latest updates in the list below"
-          icon={HiCommandLine}
-        />
-      </div>
+      {metricsLoading ? (
+        <SkeletonMetricGrid count={8} />
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard
+            label="Approved developers"
+            value={metrics.developers}
+            detail={`${metrics.publicDevelopers} public profiles`}
+            icon={HiUserGroup}
+          />
+          <MetricCard
+            label="Requests received"
+            value={metrics.requests}
+            detail="Feature ideas and problem reports"
+            icon={HiLightBulb}
+          />
+          <MetricCard
+            label="Feature requests"
+            value={metrics.featureRequests}
+            detail="Ideas submitted by the community"
+            icon={HiLightBulb}
+          />
+          <MetricCard
+            label="Problem reports"
+            value={metrics.problemReports}
+            detail="Issues submitted for review"
+            icon={HiClipboardDocumentList}
+          />
+          <MetricCard
+            label="In progress / under review"
+            value={metrics.underReview}
+            detail="Requests awaiting action or being worked on"
+            icon={HiClipboardDocumentList}
+          />
+          <MetricCard
+            label="Problems resolved"
+            value={metrics.resolvedProblems}
+            detail="Problem reports marked resolved"
+            icon={HiCheckCircle}
+          />
+          <MetricCard
+            label="Verified contributors"
+            value={metrics.contributors}
+            detail="Public recognition with confirmed consent"
+            icon={HiUserGroup}
+          />
+          <MetricCard
+            label="Recent commits shown"
+            value={commitCount}
+            detail="Latest updates in the list below"
+            icon={HiCommandLine}
+          />
+        </div>
+      )}
 
       <section className="rounded-xl border border-plum-border/40 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="recent-commits-heading">
         <div className="flex items-center gap-3 border-b border-plum-border/30 pb-3">
@@ -152,7 +157,9 @@ export default function CommunityOverview() {
         </div>
         {activityError && <p role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{activityError}</p>}
         {activityLoading ? (
-          <p role="status" className="py-6 text-center text-sm text-muted-label">Loading recent commits…</p>
+          <div className="mt-2">
+            <SkeletonListRows count={3} label="Loading recent commits" />
+          </div>
         ) : recentCommits.length ? (
           <ul className="mt-2 divide-y divide-plum-border/25">
             {recentCommits.map((commit) => (

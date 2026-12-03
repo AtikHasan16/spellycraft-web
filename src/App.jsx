@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import CapacityGuardModal from "./components/CapacityGuardModal";
 import SeoManager from "./components/SeoManager";
+import { SkeletonPage } from "./components/Skeletons";
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
@@ -69,10 +70,8 @@ function PageRoute({ component: Page }) {
     <ErrorBoundary>
       <Suspense
         fallback={
-          <div className="min-h-screen flex items-center justify-center bg-white">
-            <div className="text-lg font-semibold text-plum animate-pulse">
-              Loading page...
-            </div>
+          <div className="min-h-screen bg-white">
+            <SkeletonPage />
           </div>
         }
       >
@@ -95,10 +94,8 @@ function ProtectedRoute({ children, requiredRole }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-xl text-plum font-semibold animate-pulse">
-          Authenticating...
-        </div>
+      <div className="min-h-screen bg-white">
+        <SkeletonPage />
       </div>
     );
   }
