@@ -388,3 +388,85 @@ export async function listPublicDeveloperProfiles() {
   throwOnError(error);
   return data || [];
 }
+
+const LOCAL_THREAD_KEY_PREFIX = "spellycraft_ticket_msgs_fallback_v1";
+
+function isMissingMessageRpcError(error) {
+  const code = String(error?.code || "");
+  const message = `${error?.message || ""} ${error?.details || ""}`.toLowerCase();
+  return (
+    code === "PGRST202" ||
+    code === "42883" ||
+    message.includes("list_community_ticket_messages") ||
+    message.includes("send_community_ticket_message")
+  );
+}
+
+function readLocalThread(ticketId) {
+  try {
+    const raw = window.localStorage.getItem(`${LOCAL_THREAD_KEY_PREFIX}:${ticketId}`);
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalThread(ticketId, items) {
+  try {
+    window.localStorage.setItem(
+      `${LOCAL_THREAD_KEY_PREFIX}:${ticketId}`,
+      JSON.stringify(items),
+    );
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+export async function listTicketMessages(ticketId) {
+  if (!ticketId) return { items: [], storageMode: "vault" };
+  const { data, error } = await supabase.rpc("list_community_ticket_messages", {
+    p_ticket_id: ticketId,
+  });
+
+  if (error) {
+    if (isMissingMessageRpcError(error)) {
+      return { items: readLocalThread(ticketId), storageMode: "local" };
+    }
+    throw error;
+  }
+
+  return { items: data || [], storageMode: "vault" };
+}
+
+export async function sendTicketMessage({ ticketId, body, senderRole = "reporter" }) {
+  const clean = String(body || "").trim();
+  if (!clean || clean.length > 2000) {
+    throw new Error("Message must be between 1 and 2,000 characters.");
+  }
+
+  const { data, error } = await supabase.rpc("send_community_ticket_message", {
+    p_ticket_id: ticketId,
+    p_body: clean,
+  });
+
+  if (error) {
+    if (isMissingMessageRpcError(error)) {
+      const localItem = {
+        id: `local-msg-${Date.now()}`,
+        ticket_id: ticketId,
+        sender_role: senderRole === "admin" ? "admin" : "reporter",
+        body: clean,
+        created_at: new Date().toISOString(),
+        is_mine: true,
+      };
+      const existing = readLocalThread(ticketId);
+      writeLocalThread(ticketId, [...existing, localItem]);
+      return { item: localItem, storageMode: "local" };
+    }
+    throw error;
+  }
+
+  const item = Array.isArray(data) ? data[0] : data;
+  return { item, storageMode: "vault" };
+}

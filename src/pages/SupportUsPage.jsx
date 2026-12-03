@@ -81,16 +81,16 @@ export default function SupportUsPage() {
         <title>Support SpellyCraft | Donate or Volunteer</title>
         <meta
           name="description"
-          content="Support SpellyCraft's mission to provide free, high-quality IELTS vocabulary and spelling mastery tools. Donate, or volunteer in software development or English linguistics."
+          content="Support SpellyCraft's mission to provide free English orthography, pronunciation, reading speed, and vocabulary mastery tools worldwide."
         />
         <meta
           name="keywords"
-          content="Support SpellyCraft, donate IELTS learning platform, volunteer developer, English linguistics volunteer, academic IELTS candidates, lexical mastery workspace, phonemic speech synthesis, vocabulary building tools"
+          content="Support SpellyCraft, donate English learning platform, volunteer developer, English linguistics volunteer, orthographic mastery, phonemic speech synthesis, vocabulary building tools"
         />
         <meta property="og:title" content="Support SpellyCraft | Donate or Volunteer" />
         <meta
           property="og:description"
-          content="Support SpellyCraft's mission to provide free, high-quality IELTS vocabulary and spelling mastery tools."
+          content="Support SpellyCraft's mission to provide free English orthography, pronunciation, and reading fluency tools."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.spellycraft.com/support-us" />
@@ -102,7 +102,7 @@ export default function SupportUsPage() {
         />
         <meta
           name="twitter:description"
-          content="Support SpellyCraft's mission to provide free, high-quality IELTS vocabulary and spelling mastery tools."
+          content="Support SpellyCraft's mission to provide free English orthography, pronunciation, and reading fluency tools."
         />
         <meta name="twitter:image" content="https://www.spellycraft.com/logo192.png" />
       </Helmet>
@@ -111,7 +111,7 @@ export default function SupportUsPage() {
         {/* Top Header */}
         <PublicNavbar />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 animate-slide-up space-y-6 px-4 py-8 sm:space-y-8 sm:px-6 sm:py-12">
+        <main className="mx-auto w-full max-w-7xl flex-1 animate-slide-up space-y-6 px-4 py-8 sm:space-y-8 sm:px-6 sm:py-12">
           {/* Hero */}
           <div className="mx-auto max-w-2xl space-y-3 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-plum/10 px-3 py-1 text-xs font-bold tracking-wide text-plum">

@@ -7,16 +7,18 @@ import { toCamel } from "../services/dataMappers";
 import { loadSpellingMastery } from "../utils/spellingMastery";
 import { loadFlashcardMastery } from "../utils/flashcardMastery";
 import { reconcileDashboardProgress } from "../utils/dashboardProgress";
-import { exportStudyCertificatePDF } from "../utils/exportCertificatePdf";
 import { fetchUserBadges, evaluateAndUnlockBadges } from "../services/badgeService";
 import { getDailyGrammarRule } from "../data/grammarLessonsData";
+import { listSavedReadingWords } from "../services/savedWordsService";
 import BadgesModal from "../components/BadgesModal";
 import OnboardingModal from "../components/OnboardingModal";
+import SpeedometerGauge from "../components/dashboard/SpeedometerGauge";
 import { SkeletonStat, SkeletonCorpusGrid } from "../components/Skeletons";
 import {
   HiBookOpen,
   HiPencilSquare,
   HiAcademicCap,
+  HiBolt,
   HiCheckCircle,
   HiExclamationCircle,
   HiClock,
@@ -26,7 +28,6 @@ import {
   HiArrowRight,
   HiHeart,
   HiUser,
-  HiArrowDownTray,
   HiQuestionMarkCircle,
   HiLightBulb,
 } from "react-icons/hi2";
@@ -54,9 +55,14 @@ export default function DashboardPage() {
   // Aggregated Analytics State
   const [metrics, setMetrics] = useState({
     masteredWordsCount: 0,
+    flashcardMasteredCount: 0,
+    spellingMasteredCount: 0,
+    savedWordsCount: 0,
     inProgressWordsCount: 0,
     totalVocabAvailable: 0,
     overallMasteryPct: 0,
+    precisionPct: 100,
+    coveragePct: 0,
     totalPracticeSessions: 0,
     totalStudySeconds: 0,
     completedCorpusCount: 0,
@@ -135,12 +141,13 @@ export default function DashboardPage() {
       });
       const vocabStats = statsRes.data || {};
 
-      // 2. Fetch user progress across spelling, flashcard, grammar
+      // 2. Fetch user progress across spelling, flashcard, grammar, and saved reading words
       const [
         spellingResult,
         flashcardResult,
         grammarResult,
         initialBadges,
+        savedWordsRes,
       ] = await Promise.all([
         supabase.from("spelling_progress").select("*").eq("user_id", user.id),
         supabase.from("flashcard_progress").select("*").eq("user_id", user.id),
@@ -150,6 +157,7 @@ export default function DashboardPage() {
           .eq("user_id", user.id)
           .maybeSingle(),
         fetchUserBadges(user.id),
+        listSavedReadingWords(user.id).catch(() => ({ items: [] })),
       ]);
       if (spellingResult.error) throw spellingResult.error;
       if (flashcardResult.error) throw flashcardResult.error;
@@ -318,14 +326,30 @@ export default function DashboardPage() {
         totalVocab > 0
           ? Math.min(100, Math.round((allMastered.size / totalVocab) * 100))
           : 0;
+      const precisionDenom = allMastered.size + allMistakes.size;
+      const precisionPct =
+        precisionDenom > 0
+          ? Math.min(100, Math.round((allMastered.size / precisionDenom) * 100))
+          : 100;
+      const coveragePct =
+        combinedCorpus.length > 0
+          ? Math.min(100, Math.round((completedCorpus / combinedCorpus.length) * 100))
+          : 0;
 
       if (!isMountedRef.current) return;
 
       const calculatedMetrics = {
         masteredWordsCount: allMastered.size,
+        flashcardMasteredCount: uniqueFlashcardKnown.size,
+        spellingMasteredCount: uniqueSpellingMastered.size,
+        savedWordsCount: Array.isArray(savedWordsRes?.items)
+          ? savedWordsRes.items.length
+          : 0,
         inProgressWordsCount: allMistakes.size,
         totalVocabAvailable: totalVocab,
         overallMasteryPct: overallMastery,
+        precisionPct,
+        coveragePct,
         totalPracticeSessions: totalPractices || (allMastered.size > 0 ? 1 : 0),
         totalStudySeconds,
         completedCorpusCount: completedCorpus,
@@ -384,10 +408,6 @@ export default function DashboardPage() {
     fetchDashboardData();
   };
 
-  const handleExportCertificate = () => {
-    exportStudyCertificatePDF({ user, metrics, role });
-  };
-
   const formatStudyTime = (seconds) => {
     if (!seconds || seconds <= 0) return "0 min";
     const mins = Math.round(seconds / 60);
@@ -405,7 +425,7 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 animate-slide-up pb-16">
+    <div className="w-full max-w-7xl mx-auto space-y-6 animate-slide-up pb-16">
       {/* ==================================================== */}
       {/* 1. Header Banner & Actions                           */}
       {/* ==================================================== */}
@@ -433,17 +453,6 @@ export default function DashboardPage() {
             <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-plum text-white font-bold">
               {userBadges.length}
             </span>
-          </button>
-
-          {/* Export Certificate Button */}
-          <button
-            type="button"
-            onClick={handleExportCertificate}
-            title="Export Verified Study Certificate"
-            className="imlaa-btn-primary py-2 px-3.5 text-xs sm:text-sm font-semibold space-x-1.5 min-h-11 shadow-sm"
-          >
-            <HiArrowDownTray className="w-4 h-4" />
-            <span>Export Certificate</span>
           </button>
 
           {/* Refresh / Sync */}
@@ -486,166 +495,162 @@ export default function DashboardPage() {
       </div>
 
       {/* ==================================================== */}
-      {/* 2. Primary KPI Metrics Grid                          */}
+      {/* 2. Speedometer Visual Telemetry Showcase             */}
       {/* ==================================================== */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <SkeletonStat />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <SkeletonStat />
           <SkeletonStat />
           <SkeletonStat />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {/* Metric 1: Vocabulary Progress */}
-          <div className="imlaa-card p-5 sm:p-6 border border-plum/20 bg-white flex flex-col justify-between space-y-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between text-muted-label">
-              <span className="text-xs font-bold uppercase tracking-wider text-plum">
-                Vocabulary Mastery
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Dial 1: Lexical Mastery Speedometer */}
+          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-plum">
+                <span className="h-9 w-9 rounded-xl bg-plum-light flex items-center justify-center">
+                  <HiBookOpen className="w-5 h-5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  Vocabulary Velocity
+                </span>
+              </div>
+              <span className="font-mono text-xs font-bold text-muted-label">
+                {metrics.masteredWordsCount} / {metrics.totalVocabAvailable}
               </span>
-              <div className="w-9 h-9 rounded-xl bg-plum/10 text-plum flex items-center justify-center">
-                <HiBookOpen className="w-5 h-5" />
-              </div>
             </div>
 
-            <div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl sm:text-4xl font-black text-body-dark font-mono">
-                  {metrics.masteredWordsCount}
+            <SpeedometerGauge
+              value={metrics.overallMasteryPct}
+              label="Lexical Mastery"
+              badge={`${metrics.masteredWordsCount} Mastered`}
+              sublabel="Combined flashcard recall & dictated spelling accuracy"
+            />
+
+            <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
+              <div className="theme-card-soft rounded-xl px-3 py-2">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                  Flashcard Known
                 </span>
-                <span className="text-xs sm:text-sm text-muted-label font-medium">
-                  / {metrics.totalVocabAvailable} Words
+                <strong className="font-mono text-base font-black text-body-dark">
+                  {metrics.flashcardMasteredCount}
+                </strong>
+              </div>
+              <div className="theme-card-soft rounded-xl px-3 py-2">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                  Spelled Cleanly
                 </span>
-              </div>
-              <div className="w-full bg-plum/10 rounded-full h-2 mt-2.5 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-plum transition-all duration-500"
-                  style={{ width: `${metrics.overallMasteryPct}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="text-xs text-muted-label flex items-center justify-between pt-2 border-t border-plum/10">
-              <span>Overall Curriculum Mastery</span>
-              <strong className="text-plum font-bold">
-                {metrics.overallMasteryPct}%
-              </strong>
-            </div>
-          </div>
-
-          {/* Metric 2: Corpus Sets Completed */}
-          <div className="imlaa-card p-5 sm:p-6 border border-plum/20 bg-white flex flex-col justify-between space-y-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between text-muted-label">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Corpus Sets Completed
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <HiCheckCircle className="w-5 h-5" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl sm:text-4xl font-black text-body-dark font-mono">
-                  {metrics.completedCorpusCount}
-                </span>
-                <span className="text-xs sm:text-sm text-muted-label font-medium">
-                  / {metrics.totalCorpusSets} Sets Done
-                </span>
-              </div>
-              <div className="text-xs text-muted-label mt-2">
-                {metrics.inProgressCorpusCount} topics currently in progress
-              </div>
-            </div>
-
-            <div className="text-xs text-muted-label flex items-center justify-between pt-2 border-t border-plum/10">
-              <span>Coverage</span>
-              <strong className="text-emerald-700 font-bold">
-                {metrics.totalCorpusSets > 0
-                  ? Math.round(
-                      (metrics.completedCorpusCount / metrics.totalCorpusSets) * 100,
-                    )
-                  : 0}
-                % Mastered
-              </strong>
-            </div>
-          </div>
-
-          {/* Metric 3: Practice Drills Launched & Time */}
-          <div className="imlaa-card p-5 sm:p-6 border border-plum/20 bg-white flex flex-col justify-between space-y-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between text-muted-label">
-              <span className="text-xs font-bold uppercase tracking-wider text-plum">
-                Practice Drills
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-plum/10 text-plum flex items-center justify-center">
-                <HiClock className="w-5 h-5" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl sm:text-4xl font-black text-body-dark font-mono">
-                  {metrics.totalPracticeSessions}
-                </span>
-                <span className="text-xs sm:text-sm text-muted-label font-medium">
-                  Drills Launched
-                </span>
-              </div>
-              <div className="text-xs text-muted-label mt-2">
-                Total practice time:{" "}
-                <strong className="text-body-dark">
-                  {formatStudyTime(metrics.totalStudySeconds)}
+                <strong className="font-mono text-base font-black text-plum">
+                  {metrics.spellingMasteredCount}
                 </strong>
               </div>
             </div>
+          </div>
 
-            <div className="text-xs text-muted-label flex items-center justify-between pt-2 border-t border-plum/10">
-              <span>Active Study Time</span>
-              <strong className="text-plum font-bold font-mono">
-                {formatStudyTime(metrics.totalStudySeconds)}
-              </strong>
+          {/* Dial 2: Corpus Coverage & Reading Telemetry */}
+          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-emerald-700">
+                <span className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center">
+                  <HiCheckCircle className="w-5 h-5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  Curriculum &amp; Reading
+                </span>
+              </div>
+              <span className="font-mono text-xs font-bold text-muted-label">
+                {metrics.completedCorpusCount} / {metrics.totalCorpusSets} Sets
+              </span>
+            </div>
+
+            <SpeedometerGauge
+              value={metrics.coveragePct}
+              label="Corpus Coverage"
+              color="var(--status-success, #059669)"
+              badge={`${metrics.inProgressCorpusCount} In Progress`}
+              sublabel={`${formatStudyTime(metrics.totalStudySeconds)} invested across drills`}
+            />
+
+            <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
+              <div className="theme-card-soft rounded-xl px-3 py-2">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                  Active Study Time
+                </span>
+                <strong className="font-mono text-base font-black text-body-dark">
+                  {formatStudyTime(metrics.totalStudySeconds)}
+                </strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate("/workspace/saved-words")}
+                className="theme-card-soft rounded-xl px-3 py-2 text-left hover:border-plum transition cursor-pointer"
+              >
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                  Saved Word Cards
+                </span>
+                <strong className="font-mono text-base font-black text-plum">
+                  {metrics.savedWordsCount} Cards &rarr;
+                </strong>
+              </button>
             </div>
           </div>
 
-          {/* Metric 4: Active Mistakes Needing Review */}
-          <div className="imlaa-card theme-review-surface p-5 sm:p-6 flex flex-col justify-between space-y-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between text-muted-label">
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                Needs Review
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
-                <HiExclamationCircle className="w-5 h-5" />
+          {/* Dial 3: Precision & Mistake Radar */}
+          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-plum">
+                <span className="h-9 w-9 rounded-xl bg-plum-light flex items-center justify-center">
+                  <HiClock className="w-5 h-5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  Recall Precision
+                </span>
               </div>
+              <span className="font-mono text-xs font-bold text-muted-label">
+                {metrics.totalPracticeSessions} Drills
+              </span>
             </div>
 
-            <div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl sm:text-4xl font-black text-rose-700 font-mono">
-                  {metrics.totalMistakesCount}
+            <SpeedometerGauge
+              value={metrics.precisionPct}
+              label="Retention Index"
+              color={
+                metrics.totalMistakesCount > 0
+                  ? "var(--brand-accent, #6d4e56)"
+                  : "var(--status-success, #059669)"
+              }
+              badge={
+                metrics.totalMistakesCount > 0
+                  ? `${metrics.totalMistakesCount} To Review`
+                  : "Zero Backlog"
+              }
+              sublabel="Ratio of mastered lexemes to active mistake queue"
+            />
+
+            <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
+              <div className="theme-card-soft rounded-xl px-3 py-2">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                  Grammar High Score
                 </span>
-                <span className="text-xs sm:text-sm text-rose-800 font-medium">
+                <strong className="font-mono text-base font-black text-body-dark">
+                  {metrics.grammarScore
+                    ? `${metrics.grammarScore.score}/${metrics.grammarScore.total}`
+                    : "—"}
+                </strong>
+              </div>
+              <div className="theme-card-soft rounded-xl px-3 py-2">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
                   Active Mistakes
                 </span>
-              </div>
-              <div className="text-xs text-rose-700/80 mt-2">
-                {metrics.spellingMistakesCount} spelling errors,{" "}
-                {metrics.flashcardMistakesCount} flashcards
-              </div>
-            </div>
-
-            <div className="text-xs text-rose-800 flex items-center justify-between pt-2 border-t border-rose-200">
-              <span>Reinforce Weak Words</span>
-              {metrics.totalMistakesCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => navigate("/workspace/flashcard")}
-                  className="font-bold underline hover:text-rose-900 cursor-pointer"
+                <strong
+                  className={`font-mono text-base font-black ${
+                    metrics.totalMistakesCount > 0 ? "text-rose-700" : "text-emerald-700"
+                  }`}
                 >
-                  Review Now &rarr;
-                </button>
-              ) : (
-                <span className="font-semibold text-emerald-700">All Clear!</span>
-              )}
+                  {metrics.totalMistakesCount}
+                </strong>
+              </div>
             </div>
           </div>
         </div>
@@ -655,18 +660,16 @@ export default function DashboardPage() {
       {/* 3. Mistakes Action Callout Banner                    */}
       {/* ==================================================== */}
       {metrics.totalMistakesCount > 0 && (
-        <div className="theme-review-surface p-5 sm:p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2 text-rose-800 font-bold text-base sm:text-lg">
+        <div className="theme-review-surface p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <div className="flex items-center space-x-2 text-rose-800 font-bold text-base">
               <HiExclamationCircle className="w-5 h-5 shrink-0" />
               <span>
-                You have {metrics.totalMistakesCount} vocabulary terms that need review
+                {metrics.totalMistakesCount} words ready for quick mistake review
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-rose-700 max-w-2xl leading-relaxed">
-              Drilling words you previously got wrong reinforces long-term retention and
-              is the most effective way to improve your IELTS Academic spelling and
-              lexicon accuracy.
+            <p className="text-xs sm:text-sm text-rose-700 max-w-2xl">
+              Targeted repetition locks tricky orthography and meanings into long-term recall.
             </p>
           </div>
 
@@ -678,7 +681,7 @@ export default function DashboardPage() {
                 className="theme-review-button px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer min-h-11 flex items-center space-x-1.5 active:scale-95 hover:brightness-105"
               >
                 <HiBookOpen className="w-4 h-4" />
-                <span>Review Flashcards ({metrics.flashcardMistakesCount})</span>
+                <span>Flashcards ({metrics.flashcardMistakesCount})</span>
               </button>
             )}
 
@@ -689,7 +692,7 @@ export default function DashboardPage() {
                 className="theme-review-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-11 flex items-center space-x-1.5 active:scale-95 hover:brightness-110"
               >
                 <HiPencilSquare className="w-4 h-4" />
-                <span>Fix Spelling Errors ({metrics.spellingMistakesCount})</span>
+                <span>Spelling Fixes ({metrics.spellingMistakesCount})</span>
               </button>
             )}
           </div>
@@ -697,91 +700,79 @@ export default function DashboardPage() {
       )}
 
       {/* ==================================================== */}
-      {/* Grammar Rule of the Day Spotlight                    */}
+      {/* Minimal Single-Line Daily Grammar Focus Strip        */}
       {/* ==================================================== */}
       {dailyGrammar?.lesson && (
-        <div className="imlaa-card theme-spotlight p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xs rounded-2xl">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-plum text-white flex items-center space-x-1 shadow-xs">
-                <HiLightBulb className="w-3.5 h-3.5 text-amber-300" />
-                <span>Rule of the Day</span>
-              </span>
-              <span className="text-xs font-semibold text-muted-label uppercase tracking-wider">
-                {dailyGrammar.lesson.category}
-              </span>
-            </div>
-
-            <h3 className="text-lg font-bold text-body-dark leading-snug">
+        <div className="theme-card-soft rounded-2xl px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-plum text-white inline-flex items-center gap-1 shrink-0">
+              <HiLightBulb className="w-3.5 h-3.5" />
+              <span>Daily Grammar Focus</span>
+            </span>
+            <h3 className="text-sm sm:text-base font-bold text-body-dark truncate">
               {dailyGrammar.lesson.title}
             </h3>
-
-            <div className="theme-code p-2.5 rounded-xl text-xs font-mono tracking-wide overflow-x-auto whitespace-pre-wrap">
-              {dailyGrammar.formula}
-            </div>
-
-            <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
-              {dailyGrammar.lesson.corePrinciple}
-            </p>
+            <span className="hidden md:inline text-xs text-muted-label truncate max-w-md">
+              &mdash; {dailyGrammar.lesson.corePrinciple}
+            </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-2.5 shrink-0 w-full md:w-auto">
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
             <button
               type="button"
               onClick={() => navigate(`/workspace/grammar/lesson/${dailyGrammar.lesson.id}`)}
-              className="imlaa-btn-secondary py-2.5 px-4 text-xs font-bold space-x-1.5 w-full sm:w-auto cursor-pointer"
+              className="imlaa-btn-secondary min-h-11 px-3.5 text-xs font-bold gap-1"
             >
-              <span>Study Lesson</span>
-              <HiArrowRight className="w-4 h-4" />
+              <span>Lesson</span>
+              <HiArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => navigate(`/workspace/grammar?topic=${dailyGrammar.lesson.id}&start=true`)}
-              className="imlaa-btn-primary py-2.5 px-4 text-xs font-bold space-x-1.5 w-full sm:w-auto shadow-xs active:scale-95 cursor-pointer"
+              className="imlaa-btn-primary min-h-11 px-3.5 text-xs font-bold gap-1"
             >
-              <span>Practice Drill</span>
-              <HiArrowRight className="w-4 h-4" />
+              <span>Quick Drill</span>
+              <HiArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       )}
 
       {/* ==================================================== */}
-      {/* 4. Interactive Learning Modules Overview             */}
+      {/* 4. Interactive Learning Modules Overview (4 Modules) */}
       {/* ==================================================== */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl sm:text-2xl font-bold text-body-dark">
-            Learning Modules & Practice Drills
+            Learning Workspace Modules
           </h2>
-          <span className="text-xs text-muted-label">3 Active Drill Types</span>
+          <span className="text-xs font-semibold text-muted-label">4 Practice Engines</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
           {/* Module 1: Flashcards */}
-          <div className="imlaa-card p-6 border border-plum/20 bg-white flex flex-col justify-between space-y-5 hover:shadow-md transition">
-            <div className="space-y-3">
+          <div className="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-0.5 hover:shadow-md transition">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-plum/10 text-plum flex items-center justify-center">
-                  <HiBookOpen className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
+                  <HiBookOpen className="w-5 h-5" />
                 </div>
-                <span className="imlaa-badge text-xs">Flashcards</span>
+                <span className="imlaa-badge text-[11px]">Flashcards</span>
               </div>
-              <h3 className="text-lg font-bold text-body-dark">Flashcards Drill</h3>
+              <h3 className="text-base sm:text-lg font-bold text-body-dark">Vocabulary Recall</h3>
               <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
-                Flip card exercises with Bengali meanings, example usage, audio
-                pronunciation, and confidence tracking (Knew, Forgot, Didn&apos;t Know).
+                Swipe-ready flip decks with audio pronunciation, localized meanings, and confidence sorting.
               </p>
             </div>
 
             <div className="pt-3 border-t border-plum/10 flex items-center justify-between">
-              <span className="text-xs text-muted-label">
-                {metrics.masteredWordsCount} Known terms
+              <span className="text-xs text-muted-label font-mono">
+                {metrics.flashcardMasteredCount} known
               </span>
               <button
                 type="button"
                 onClick={() => navigate("/workspace/flashcard")}
-                className="imlaa-btn-primary py-2 px-4 text-xs font-semibold space-x-1.5 min-h-11 active:scale-95"
+                className="imlaa-btn-primary py-2 px-3.5 text-xs font-bold gap-1 min-h-11"
               >
                 <span>Launch</span>
                 <HiArrowRight className="w-4 h-4" />
@@ -790,31 +781,30 @@ export default function DashboardPage() {
           </div>
 
           {/* Module 2: Spelling */}
-          <div className="imlaa-card p-6 border border-plum/20 bg-white flex flex-col justify-between space-y-5 hover:shadow-md transition">
-            <div className="space-y-3">
+          <div className="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-0.5 hover:shadow-md transition">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-plum/10 text-plum flex items-center justify-center">
-                  <HiPencilSquare className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
+                  <HiPencilSquare className="w-5 h-5" />
                 </div>
-                <span className="imlaa-badge text-xs">Spelling</span>
+                <span className="imlaa-badge text-[11px]">Spelling</span>
               </div>
-              <h3 className="text-lg font-bold text-body-dark">Phonetic Spelling</h3>
+              <h3 className="text-base sm:text-lg font-bold text-body-dark">Audio Dictation</h3>
               <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
-                Blind audio listening and keyboard input. Eliminates visual crutches so
-                you master orthographic spelling under exam pressure.
+                Blind speech playback and typed recall to sharpen orthographic precision cleanly.
               </p>
             </div>
 
             <div className="pt-3 border-t border-plum/10 flex items-center justify-between">
-              <span className="text-xs text-muted-label">
+              <span className="text-xs text-muted-label font-mono">
                 {metrics.spellingMistakesCount > 0
-                  ? `${metrics.spellingMistakesCount} errors to fix`
-                  : "All current words passed"}
+                  ? `${metrics.spellingMistakesCount} to fix`
+                  : `${metrics.spellingMasteredCount} spelled`}
               </span>
               <button
                 type="button"
                 onClick={() => navigate("/workspace/spelling")}
-                className="imlaa-btn-primary py-2 px-4 text-xs font-semibold space-x-1.5 min-h-11 active:scale-95"
+                className="imlaa-btn-primary py-2 px-3.5 text-xs font-bold gap-1 min-h-11"
               >
                 <span>Drill</span>
                 <HiArrowRight className="w-4 h-4" />
@@ -823,36 +813,62 @@ export default function DashboardPage() {
           </div>
 
           {/* Module 3: Grammar */}
-          <div className="imlaa-card p-6 border border-plum/20 bg-white flex flex-col justify-between space-y-5 hover:shadow-md transition">
-            <div className="space-y-3">
+          <div className="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-0.5 hover:shadow-md transition">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-plum/10 text-plum flex items-center justify-center">
-                  <HiAcademicCap className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
+                  <HiAcademicCap className="w-5 h-5" />
                 </div>
-                <span className="imlaa-badge text-xs">Grammar</span>
+                <span className="imlaa-badge text-[11px]">Grammar</span>
               </div>
-              <h3 className="text-lg font-bold text-body-dark">Grammar Drills</h3>
+              <h3 className="text-base sm:text-lg font-bold text-body-dark">Grammar Mastery</h3>
               <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
-                Tackle modifiers, comma splices, sentence structure, and complex
-                punctuation with instant answer explanations.
+                Sentence mechanics, syntax drills, and mixed timed quizzes with concise feedback.
               </p>
             </div>
 
             <div className="pt-3 border-t border-plum/10 flex items-center justify-between">
-              <div className="text-xs text-muted-label flex items-center space-x-1">
-                <HiTrophy className="w-4 h-4 text-amber-600" />
-                <span>
-                  {metrics.grammarScore
-                    ? `${metrics.grammarScore.score}/${metrics.grammarScore.total}`
-                    : "Not started"}
-                </span>
-              </div>
+              <span className="text-xs text-muted-label font-mono">
+                {metrics.grammarScore
+                  ? `Best ${metrics.grammarScore.score}/${metrics.grammarScore.total}`
+                  : "Ready"}
+              </span>
               <button
                 type="button"
                 onClick={() => navigate("/workspace/grammar")}
-                className="imlaa-btn-primary py-2 px-4 text-xs font-semibold space-x-1.5 min-h-11 active:scale-95"
+                className="imlaa-btn-primary py-2 px-3.5 text-xs font-bold gap-1 min-h-11"
               >
                 <span>Drill</span>
+                <HiArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Module 4: Skills Lab */}
+          <div className="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-0.5 hover:shadow-md transition">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
+                  <HiBolt className="w-5 h-5" />
+                </div>
+                <span className="imlaa-badge text-[11px]">Skills Lab</span>
+              </div>
+              <h3 className="text-base sm:text-lg font-bold text-body-dark">Fluency &amp; Gap Fill</h3>
+              <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
+                3-Pass Reading Speed, Is It English? recognition, and Segmented Word Gap Fill.
+              </p>
+            </div>
+
+            <div className="pt-3 border-t border-plum/10 flex items-center justify-between">
+              <span className="text-xs text-muted-label font-mono">
+                {metrics.savedWordsCount} saved
+              </span>
+              <button
+                type="button"
+                onClick={() => navigate("/workspace/skills")}
+                className="imlaa-btn-primary py-2 px-3.5 text-xs font-bold gap-1 min-h-11"
+              >
+                <span>Open Lab</span>
                 <HiArrowRight className="w-4 h-4" />
               </button>
             </div>

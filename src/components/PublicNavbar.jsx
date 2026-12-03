@@ -3,10 +3,11 @@ import { Link } from "react-router";
 import { HiBars3, HiOutlineUserCircle, HiXMark } from "react-icons/hi2";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
-import QuickDictionaryLookup from "./QuickDictionaryLookup";
+import ThemeSwitcher from "./ThemeSwitcher";
 
 const links = [
   { to: "/", label: "Home" },
+  { to: "/dictionary", label: "Dictionary" },
   { to: "/about", label: "About" },
   { to: "/resources", label: "Resources" },
   { to: "/contact", label: "Contact" },
@@ -100,7 +101,7 @@ export default function PublicNavbar() {
   return (
     <>
       <header
-        className={`fixed left-1/2 top-3 z-40 w-full max-w-6xl -translate-x-1/2 px-4 transition-transform duration-300 sm:px-6 ${visible ? "translate-y-0" : "translate-y-[-150%]"}`}
+        className={`fixed left-1/2 top-3 z-40 w-full max-w-7xl -translate-x-1/2 px-4 transition-transform duration-300 sm:px-6 ${visible ? "translate-y-0" : "translate-y-[-150%]"}`}
       >
         <div className="rounded-2xl border theme-navbar shadow-md backdrop-blur-xs">
           <div className="flex min-h-18 items-center justify-between gap-4 px-4 sm:px-6">
@@ -120,11 +121,11 @@ export default function PublicNavbar() {
               ))}
             </nav>
             <div className="hidden shrink-0 items-center gap-2 lg:flex">
-              <QuickDictionaryLookup variant="navbar" />
+              <ThemeSwitcher placement="navbar" />
               {accountActions}
             </div>
             <div className="flex items-center gap-2 lg:hidden">
-              <QuickDictionaryLookup variant="navbar" />
+              <ThemeSwitcher placement="navbar" />
               <button
                 type="button"
                 aria-label={
@@ -163,7 +164,7 @@ export default function PublicNavbar() {
           )}
         </div>
       </header>
-      <div aria-hidden="true" className="h-24 shrink-0" />
+      <div aria-hidden="true" className="h-21 shrink-0" />
     </>
   );
 }

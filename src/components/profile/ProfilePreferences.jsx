@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   HiCheckCircle,
-  HiComputerDesktop,
   HiLanguage,
-  HiMoon,
-  HiSun,
+  HiSwatch,
 } from "react-icons/hi2";
 import { supabase } from "../../services/supabaseClient";
 import { MEANING_LANGUAGES } from "../../utils/meaningLanguages";
+import { THEME_OPTIONS } from "../../utils/themePreference";
 import { useTheme } from "../../context/ThemeContext";
 
 export default function ProfilePreferences({ userId }) {
@@ -87,69 +86,120 @@ export default function ProfilePreferences({ userId }) {
   return (
     <section
       aria-labelledby="profile-preferences-title"
-      className="space-y-4"
+      className="grid grid-cols-1 gap-5 lg:grid-cols-12"
     >
-      <div>
-        <h2 id="profile-preferences-title" className="text-lg font-bold text-body-dark">
-          Preferences
-        </h2>
-        <p className="mt-1 text-sm text-muted-label">
-          Personalize how SpellyCraft looks and displays vocabulary meanings.
-        </p>
+      {/* Swatch Preview Appearance Card (8 cols) */}
+      <div
+        className="theme-card rounded-3xl p-5 sm:p-6 space-y-4 lg:col-span-8"
+        aria-labelledby="appearance-title"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-plum-light text-plum">
+              <HiSwatch className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 id="profile-preferences-title" className="text-base sm:text-lg font-bold text-body-dark">
+                Appearance &amp; Dark Palettes
+              </h2>
+              <p className="text-xs text-muted-label">
+                Instant site-wide color preference stored in this browser.
+              </p>
+            </div>
+          </div>
+          <span className="imlaa-badge text-[11px] font-bold uppercase tracking-wider">
+            {THEME_OPTIONS.find((item) => item.value === theme)?.label || "System"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          {THEME_OPTIONS.map((option) => {
+            const selected = theme === option.value;
+            return (
+              <label
+                key={option.value}
+                className={`group relative flex cursor-pointer flex-col rounded-2xl border-2 p-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] ${
+                  selected
+                    ? "border-plum bg-plum-light/60 ring-2 ring-plum/20"
+                    : "theme-card-soft border-transparent hover:border-plum/35"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="appearance"
+                  value={option.value}
+                  checked={selected}
+                  onChange={() => setTheme(option.value)}
+                  className="sr-only"
+                />
+
+                {/* Miniature UI Swatch Canvas */}
+                <div
+                  aria-hidden="true"
+                  className="mb-2.5 flex h-16 flex-col justify-between rounded-xl border border-black/15 p-2 shadow-inner"
+                  style={{ background: option.previewBg }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="h-2 w-8 rounded-full opacity-90"
+                      style={{ background: option.previewAccent }}
+                    />
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ background: option.previewAccent }}
+                    />
+                  </div>
+                  <div
+                    className="h-6 w-full rounded-lg border border-black/10 px-1.5 flex items-center gap-1"
+                    style={{ background: option.previewCard }}
+                  >
+                    <span
+                      className="h-1.5 w-10 rounded-full opacity-80"
+                      style={{ background: option.previewAccent }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-1 px-0.5">
+                  <span className="truncate text-xs font-bold text-body-dark">
+                    {option.label}
+                  </span>
+                  {selected && (
+                    <HiCheckCircle className="h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
+                  )}
+                </div>
+                <span className="px-0.5 text-[10px] text-muted-label leading-snug line-clamp-1">
+                  {option.detail}
+                </span>
+              </label>
+            );
+          })}
+        </div>
       </div>
 
-      <section className="theme-card space-y-4 rounded-2xl p-5 sm:p-6" aria-labelledby="appearance-title">
-        <div>
-          <h3 id="appearance-title" className="font-bold text-body-dark">Appearance</h3>
-          <p className="mt-1 text-sm text-muted-label">Choose a look for SpellyCraft.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            { value: "system", label: "System", detail: "Follow your device", Icon: HiComputerDesktop },
-            { value: "light", label: "Light", detail: "Bright and clear", Icon: HiSun },
-            { value: "dark", label: "Plum Night", detail: "Easy on the eyes", Icon: HiMoon },
-          ].map(({ value, label, detail, Icon }) => (
-            <label
-              key={value}
-              className={`theme-card flex cursor-pointer items-start gap-3 rounded-xl p-4 transition hover:border-plum/50 hover:shadow-sm ${
-                theme === value ? "border-plum bg-plum-light ring-2 ring-plum/20" : ""
-              }`}
-            >
-              <input
-                type="radio"
-                name="appearance"
-                value={value}
-                checked={theme === value}
-                onChange={() => setTheme(value)}
-                className="mt-1 accent-plum"
-              />
-              <span className="min-w-0">
-                <span className="flex items-center gap-2 font-semibold text-body-dark">
-                  <Icon className="h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
-                  {label}
-                </span>
-                <span className="mt-1 block text-xs text-muted-label">{detail}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-        <p className="text-xs text-muted-label">Your appearance choice is saved in this browser.</p>
-      </section>
-
-      <section className="theme-card space-y-4 rounded-2xl p-5 sm:p-6" aria-labelledby="meaning-language-title">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-plum-light text-plum">
-            <HiLanguage className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h3 id="meaning-language-title" className="font-bold text-body-dark">Meaning language</h3>
-            <p className="mt-1 text-sm text-muted-label">
-              Choose the language used for vocabulary meanings. English definitions remain in English.
-            </p>
+      {/* Meaning Language Bento Card (4 cols) */}
+      <div
+        className="theme-card flex flex-col justify-between rounded-3xl p-5 sm:p-6 space-y-4 lg:col-span-4"
+        aria-labelledby="meaning-language-title"
+      >
+        <div className="space-y-2">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-plum-light text-plum">
+              <HiLanguage className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 id="meaning-language-title" className="text-base font-bold text-body-dark">
+                Meaning Language
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-label leading-relaxed">
+                Choose the translation language shown alongside English definitions.
+              </p>
+            </div>
           </div>
         </div>
-        <form onSubmit={handleSave} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <label className="flex-1 space-y-1.5">
+
+        <form onSubmit={handleSave} className="space-y-3">
+          <label className="block space-y-1">
             <span className="sr-only">Meaning language</span>
             <select
               value={language}
@@ -167,27 +217,28 @@ export default function ProfilePreferences({ userId }) {
               ))}
             </select>
           </label>
+
           <button
             type="submit"
             disabled={loading || saving}
-            className="imlaa-btn-primary min-h-11 shrink-0 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            className="imlaa-btn-primary min-h-11 w-full text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save Preference"}
           </button>
-        </form>
-      </section>
 
-      {message && (
-        <p role="status" className="flex items-center gap-2 text-sm font-medium text-emerald-700">
-          <HiCheckCircle className="h-4 w-4" />
-          {message}
-        </p>
-      )}
-      {errorMessage && (
-        <p role="alert" className="text-sm font-medium text-rose-700">
-          {errorMessage}
-        </p>
-      )}
+          {message && (
+            <p role="status" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+              <HiCheckCircle className="h-4 w-4 shrink-0" />
+              {message}
+            </p>
+          )}
+          {errorMessage && (
+            <p role="alert" className="text-xs font-medium text-rose-700">
+              {errorMessage}
+            </p>
+          )}
+        </form>
+      </div>
     </section>
   );
 }

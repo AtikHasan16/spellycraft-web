@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   isThemePreference,
+  resolveColorScheme,
   resolveTheme,
   THEME_PREFERENCE_KEY,
 } from "../utils/themePreference";
@@ -23,7 +25,7 @@ export function applyTheme(preference) {
     window.matchMedia("(prefers-color-scheme: dark)").matches;
   const resolved = resolveTheme(preference, systemPrefersDark);
   document.documentElement.dataset.theme = resolved;
-  document.documentElement.style.colorScheme = resolved;
+  document.documentElement.style.colorScheme = resolveColorScheme(resolved);
 }
 
 export function initializeTheme() {
@@ -45,13 +47,32 @@ export function ThemeProvider({ children }) {
 
   const setTheme = (nextTheme) => {
     if (!isThemePreference(nextTheme)) return;
-    setThemeState(nextTheme);
-    applyTheme(nextTheme);
     try {
       window.localStorage.setItem(THEME_PREFERENCE_KEY, nextTheme);
     } catch {
       // The current tab still applies the choice when browser storage is unavailable.
     }
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+    if (
+      typeof document !== "undefined" &&
+      typeof document.startViewTransition === "function" &&
+      !prefersReducedMotion
+    ) {
+      document.startViewTransition(() => {
+        flushSync(() => {
+          setThemeState(nextTheme);
+        });
+        applyTheme(nextTheme);
+      });
+      return;
+    }
+
+    setThemeState(nextTheme);
+    applyTheme(nextTheme);
   };
 
   const value = useMemo(() => ({ theme, setTheme }), [theme]);

@@ -300,7 +300,7 @@ export default function UploadStudyPage() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto flex flex-col space-y-8 animate-slide-up">
+    <div className="w-full max-w-7xl mx-auto flex flex-col space-y-8 animate-slide-up">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-plum/15">
         <div>

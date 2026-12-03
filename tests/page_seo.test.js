@@ -5,8 +5,9 @@ import { getPageSeo } from "../src/utils/pageSeo.js";
 test("provides branded titles and descriptions for public pages", () => {
   const seo = getPageSeo("/");
 
-  assert.match(seo.title, /Secure Band 8\.0\+ in IELTS Writing & Listening.*SpellyCraft/);
-  assert.match(seo.description, /orthography.*spelling recall.*vocabulary/i);
+  assert.match(seo.title, /Master English Orthography, Pronunciation & Reading Fluency.*SpellyCraft/);
+  assert.match(seo.description, /orthography.*pronunciation.*reading/i);
+  assert.doesNotMatch(seo.title, /IELTS/i);
   assert.equal(seo.robots, "index, follow");
   assert.equal(seo.canonical, "https://www.spellycraft.com/");
 });
@@ -30,7 +31,8 @@ test("indexes the public resource directory but keeps member resources private",
     publicResources.canonical,
     "https://www.spellycraft.com/resources",
   );
-  assert.match(publicResources.description, /IELTS.*spelling.*listening/i);
+  assert.match(publicResources.description, /phonetic.*spelling.*reading/i);
+  assert.doesNotMatch(publicResources.title, /IELTS/i);
   assert.equal(
     getPageSeo("/workspace/resources").robots,
     "noindex, nofollow",

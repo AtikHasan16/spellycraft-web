@@ -175,7 +175,7 @@ export default function LegalPage() {
         />
       </Helmet>
       <PublicNavbar />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-10 sm:px-6 sm:py-14">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
         {isPrivacy ? <PrivacyPolicy /> : <TermsOfService />}
       </main>
       <MinimalFooter />

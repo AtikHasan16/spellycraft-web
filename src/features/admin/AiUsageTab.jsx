@@ -109,7 +109,7 @@ export default function AiUsageTab() {
     <section className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h3 className="text-xl font-bold text-body-dark">AI Usage & Errors</h3>
+          <h2 className="text-xl font-bold text-body-dark">AI Usage & Errors</h2>
           <p className="mt-1 text-sm text-muted-label">
             Provider-reported token counts and sanitized generation failure codes.
           </p>
@@ -145,7 +145,7 @@ export default function AiUsageTab() {
       </div>
 
       <div className="imlaa-card space-y-4 border border-plum/20 p-5 sm:p-6">
-        <h4 className="text-lg font-bold text-body-dark">Provider breakdown — last 30 days</h4>
+        <h3 className="text-lg font-bold text-body-dark">Provider breakdown — last 30 days</h3>
         {loading && !analytics ? (
           <p className="text-sm text-muted-label">Loading provider usage...</p>
         ) : providers.length === 0 ? (
@@ -181,7 +181,7 @@ export default function AiUsageTab() {
       <div className="imlaa-card space-y-4 border border-plum/20 p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
-            <h4 className="text-lg font-bold text-body-dark">Recent provider errors</h4>
+            <h3 className="text-lg font-bold text-body-dark">Recent provider errors</h3>
             <p className="mt-1 text-sm text-muted-label">
               Error codes only; prompts, generated text, words, and raw console output are not stored.
               {" "}HTTP 400 usually indicates an unsupported request, 401/403 a key or access issue,

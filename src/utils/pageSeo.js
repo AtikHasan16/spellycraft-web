@@ -5,43 +5,48 @@ const BRAND = "SpellyCraft";
 
 const PAGE_METADATA = {
   "/": {
-    title: "Secure Band 8.0+ in IELTS Writing & Listening",
+    title: "Master English Orthography, Pronunciation & Reading Fluency",
     description:
-      "Master academic English orthography, spelling recall, and vocabulary with SpellyCraft's phonemic speech practice and lexical mastery workspace.",
+      "Sharpen English orthography, phonetic pronunciation recall, reading pace, and grammar accuracy with SpellyCraft's active mastery studio.",
+  },
+  "/dictionary": {
+    title: "English Dictionary, IPA Phonetics & Pronunciation",
+    description:
+      "Search English definitions, IPA phonetic transcriptions, spoken audio pronunciation, synonyms, and antonyms on SpellyCraft.",
   },
   "/login": {
     title: "Sign In",
-    description: "Sign in securely to continue your SpellyCraft IELTS vocabulary and spelling practice.",
+    description: "Sign in securely to continue your SpellyCraft spelling, reading speed, and English mastery practice.",
     robots: "noindex, nofollow",
   },
   "/register": {
     title: "Create Your Account",
-    description: "Create a SpellyCraft account to save your vocabulary, spelling, and IELTS practice progress.",
+    description: "Create a free SpellyCraft account to track orthographic precision, vocabulary recall, and reading fluency.",
     robots: "noindex, nofollow",
   },
   "/about": {
     title: "About SpellyCraft",
     description:
-      "Learn about SpellyCraft, an English learning platform for IELTS vocabulary, spelling practice, and grammar mastery.",
+      "Learn how SpellyCraft pairs phonetic listening, orthographic recall, and rapid reading drills into one focused English workspace.",
   },
   "/resources": {
-    title: "Free IELTS Study Resources",
+    title: "Free English Orthography & Reading Resources",
     description:
-      "Browse free IELTS spelling, listening, reading, writing, and academic vocabulary resources in the SpellyCraft lexical mastery workspace.",
+      "Explore free phonetic spelling lists, reading guides, and academic vocabulary packs inside the SpellyCraft study library.",
   },
   "/pricing": {
     title: "Free Pricing",
-    description: "SpellyCraft learning tools are free. See what is included and support our mission if you can.",
+    description: "Every core English spelling, reading speed, grammar, and vocabulary tool on SpellyCraft is free to practice.",
   },
   "/contact": {
     title: "Contact SpellyCraft",
     description:
-      "Contact the SpellyCraft team for account support, technical help, and feedback about English learning resources.",
+      "Reach the SpellyCraft team for learner support, technical questions, or curriculum collaboration.",
   },
   "/support-us": {
     title: "Support SpellyCraft",
     description:
-      "Support SpellyCraft and help make free English vocabulary, spelling, and grammar practice available to learners.",
+      "Support SpellyCraft and help keep free English orthography, pronunciation, reading speed, and grammar tools accessible worldwide.",
   },
   "/terms": {
     title: "Terms of Service",
@@ -70,7 +75,7 @@ const WORKSPACE_METADATA = {
   "/workspace/flashcard": ["Vocabulary Flashcards", "Practise English vocabulary with SpellyCraft flashcards."],
   "/workspace/spelling": ["Spelling Practice", "Improve English spelling with interactive SpellyCraft dictation practice."],
   "/workspace/grammar": ["Grammar Practice", "Practise English grammar with interactive SpellyCraft quizzes."],
-  "/workspace/skills": ["Skills Lab", "Build IELTS reading speed with the 3-Pass Repeated Reading trainer and dictionary lookup."],
+  "/workspace/skills": ["Skills Lab", "Train reading speed with 3-Pass Reading, test word intuition with Is It English?, and complete segmented Word Gap Fill."],
   "/workspace/saved-words": ["Saved Word List", "Review word cards saved from reading passages and Quick Dictionary searches."],
   "/workspace/upload": ["Study Upload", "Upload study materials to your SpellyCraft learning workspace."],
   "/workspace/upload-monitor": ["Upload Monitor", "Manage SpellyCraft vocabulary and grammar learning content."],

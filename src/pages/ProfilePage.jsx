@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "../context/AuthContext";
 import {
-  HiShieldCheck,
   HiArrowRightOnRectangle,
   HiAcademicCap,
   HiComputerDesktop,
@@ -15,7 +14,6 @@ import {
   HiEnvelope,
   HiTrash,
   HiTrophy,
-  HiArrowDownTray,
   HiSparkles,
 } from "react-icons/hi2";
 import { useNavigate, Link } from "react-router";
@@ -25,7 +23,6 @@ import { supabase } from "../services/supabaseClient";
 import { useModalEffects } from "../hooks/useModalEffects";
 import { getAvatarColor, getInitials } from "../utils/avatarColors";
 import { fetchUserBadges } from "../services/badgeService";
-import { exportStudyCertificatePDF } from "../utils/exportCertificatePdf";
 import BadgesModal from "../components/BadgesModal";
 import ProfilePreferences from "../components/profile/ProfilePreferences";
 import { toCamel } from "../services/dataMappers";
@@ -230,10 +227,6 @@ export default function ProfilePage() {
     }
   };
 
-  const handleExportCertificate = () => {
-    exportStudyCertificatePDF({ user, metrics: studyMetrics, role });
-  };
-
   const handleLogout = async () => {
     const res = await showConfirmModal({
       title: "Sign Out?",
@@ -254,204 +247,199 @@ export default function ProfilePage() {
   const initials = getInitials(user?.name);
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 animate-slide-up pb-12">
-      {/* Page Title & Status Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-plum/15">
+    <div className="w-full max-w-7xl mx-auto space-y-6 animate-slide-up pb-12">
+      {/* Page Title & Quick Actions Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-plum/15">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-body-dark tracking-tight">
-            User Profile & Learning Analytics
-          </h1>
-          <p className="text-xs sm:text-base text-muted-label mt-1">
-            Personal academic record, session performance, and account credentials.
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-plum">
+            Account Bento Portal
           </p>
+          <h1 className="text-2xl sm:text-3xl font-black text-body-dark tracking-tight mt-0.5">
+            Profile &amp; Workspace Preferences
+          </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:space-x-3 self-start sm:self-auto">
-          {/* Export Certificate Button */}
-          <button
-            type="button"
-            onClick={handleExportCertificate}
-            title="Export Verified Study Certificate"
-            className="imlaa-btn-primary py-2 sm:py-2.5 px-3 sm:px-4 text-xs sm:text-base space-x-1 min-h-11 shadow-sm"
-          >
-            <HiArrowDownTray className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-            <span>Export Certificate</span>
-          </button>
-
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <Link
             to="/support-us"
-            className="imlaa-btn-secondary py-2 sm:py-2.5 px-3 sm:px-4 text-xs sm:text-base space-x-1.5 text-plum hover:bg-plum/10 min-h-11"
+            className="imlaa-btn-secondary py-2 sm:py-2.5 px-4 text-xs sm:text-sm space-x-1.5 text-plum hover:bg-plum/10 min-h-11"
           >
-            <HiHeart className="w-4 h-4 sm:w-5 sm:h-5 text-plum shrink-0" />
+            <HiHeart className="w-4 h-4 text-plum shrink-0" />
             <span>Support Us</span>
           </Link>
         </div>
       </div>
 
-      <div className="imlaa-card p-6 sm:p-8 space-y-8">
-        {/* ==================================================== */}
-        {/* User Identity Card (Platform Color Family Theme)     */}
-        {/* ==================================================== */}
-        <div className="p-6 rounded-2xl border border-plum/20 bg-plum/5 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-5 text-center sm:text-left">
-            {/* Avatar Display */}
-            <div className="relative group">
-              {user?.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt={user?.name || "Avatar"}
-                  className="w-22 h-22 rounded-2xl border-2 border-plum object-cover shadow-sm"
-                />
-              ) : (
-                <div
-                  className="w-22 h-22 rounded-2xl text-white flex items-center justify-center font-black text-3xl shadow-sm"
-                  style={{ backgroundColor: avatarColor.bg }}
-                >
-                  {initials}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={handleOpenEdit}
-                title="Change Photo"
-                className="absolute -bottom-1 -right-1 p-1.5 rounded-xl bg-plum text-white hover:bg-plum-hover shadow-md transition cursor-pointer min-h-8 min-w-8 flex items-center justify-center"
-              >
-                <HiCamera className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <h2 className="text-2xl sm:text-3xl font-bold text-body-dark">
-                  {user?.name || "Candidate"}
-                </h2>
-                <span className="imlaa-badge text-xs py-0.5 px-2.5 uppercase font-bold tracking-wider">
-                  {role || "General"}
-                </span>
-
+      {/* BENTO ROW 1: Identity Hero (8 cols) + Milestones & Telemetry (4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 theme-card-accent rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5">
+            <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+              {/* Avatar Display */}
+              <div className="relative group shrink-0">
+                {user?.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user?.name || "Avatar"}
+                    className="w-24 h-24 rounded-3xl border-2 border-plum object-cover shadow-md"
+                  />
+                ) : (
+                  <div
+                    className="w-24 h-24 rounded-3xl text-white flex items-center justify-center font-black text-3xl shadow-md"
+                    style={{ backgroundColor: avatarColor.bg }}
+                  >
+                    {initials}
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={handleOpenEdit}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg border border-plum/25 bg-white hover:bg-plum/10 text-plum text-xs font-bold transition shadow-2xs cursor-pointer ml-1 min-h-9"
+                  title="Change Photo"
+                  aria-label="Change profile photo"
+                  className="absolute -bottom-1.5 -right-1.5 p-2 rounded-xl bg-plum text-white hover:bg-plum-hover shadow-md transition-transform hover:scale-105 active:scale-95 cursor-pointer min-h-9 min-w-9 flex items-center justify-center"
                 >
-                  <HiPencilSquare className="w-3.5 h-3.5" />
-                  <span>Edit Profile</span>
+                  <HiCamera className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="text-base text-muted-label font-medium flex items-center justify-center sm:justify-start space-x-2">
-                <HiEnvelope className="w-4 h-4 text-plum/70 shrink-0" />
-                <span>{user?.email}</span>
-              </div>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <h2 className="text-2xl sm:text-3xl font-black text-body-dark tracking-tight">
+                    {user?.name || "Learner"}
+                  </h2>
+                  <span className="imlaa-badge text-xs py-0.5 px-2.5 uppercase font-bold tracking-wider">
+                    {role === "admin" ? "Platform Admin" : role || "Member"}
+                  </span>
+                </div>
 
-              {/* Created At & Account Details */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1 text-xs text-muted-label">
-                <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white border border-plum/15 font-medium">
-                  <HiCalendar className="w-3.5 h-3.5 text-plum" />
-                  <span>
-                    Member Since:{" "}
+                <div className="text-sm sm:text-base text-muted-label font-medium flex items-center justify-center sm:justify-start space-x-2">
+                  <HiEnvelope className="w-4 h-4 text-plum shrink-0" />
+                  <span>{user?.email}</span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1 text-xs text-muted-label">
+                  <span className="theme-card-soft inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium">
+                    <HiCalendar className="w-3.5 h-3.5 text-plum" />
+                    Joined{" "}
                     <strong className="text-body-dark">
                       {formatFormattedDate(profileMeta.createdAt || user?.createdAt)}
                     </strong>
                   </span>
-                </div>
-
-                <div className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-plum/15 font-mono">
-                  <span>Auth:</span>
-                  <strong className="text-body-dark capitalize">
-                    {user?.authProvider || "email"}
-                  </strong>
-                </div>
-
-                <div className="text-xs text-plum font-semibold">
-                  ID: {user?.id?.slice(0, 8)}...
+                  <span className="theme-card-soft inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono">
+                    Auth:
+                    <strong className="text-body-dark capitalize ml-1">
+                      {user?.authProvider || "email"}
+                    </strong>
+                  </span>
+                  <span className="text-xs text-plum font-mono font-semibold px-1.5">
+                    #{user?.id?.slice(0, 8)}
+                  </span>
                 </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={handleOpenEdit}
+              className="imlaa-btn-secondary min-h-11 px-4 text-xs font-bold gap-1.5 shrink-0"
+            >
+              <HiPencilSquare className="w-4 h-4 text-plum" />
+              <span>Edit Profile</span>
+            </button>
           </div>
 
-          <div className="flex flex-col items-center sm:items-end space-y-2 shrink-0">
-            <span className="text-xs uppercase font-bold text-muted-label tracking-wider">
-              Subscription Status
-            </span>
-            <div className="inline-flex items-center space-x-1.5 px-3.5 py-1 rounded-full bg-plum/10 text-plum text-sm font-bold border border-plum/20">
-              <HiShieldCheck className="w-4 h-4 text-plum" />
-              <span>{role === "admin" ? "Platform Admin" : "General Member"}</span>
+          {/* Bottom mini stat strip inside Identity Bento */}
+          <div className="grid grid-cols-3 gap-3 border-t border-plum/15 pt-4">
+            <div className="theme-card rounded-2xl p-3 text-center sm:text-left">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
+                Words Mastered
+              </p>
+              <p className="mt-1 text-xl sm:text-2xl font-black text-body-dark font-mono">
+                {studyMetrics.masteredWordsCount}
+              </p>
+            </div>
+            <div className="theme-card rounded-2xl p-3 text-center sm:text-left">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
+                Active Drills
+              </p>
+              <p className="mt-1 text-xl sm:text-2xl font-black text-body-dark font-mono">
+                {studyMetrics.totalPracticeSessions}
+              </p>
+            </div>
+            <div className="theme-card rounded-2xl p-3 text-center sm:text-left">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
+                Grammar Best
+              </p>
+              <p className="mt-1 text-xl sm:text-2xl font-black text-plum font-mono">
+                {studyMetrics.grammarScore
+                  ? `${studyMetrics.grammarScore.score}/${studyMetrics.grammarScore.total}`
+                  : "—"}
+              </p>
             </div>
           </div>
         </div>
 
-        <ProfilePreferences userId={user?.id} />
-
-        {/* Badges & Milestones Showcase Banner */}
-        <div className="p-6 rounded-2xl border border-plum/20 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
-          <div className="space-y-1.5 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start space-x-2 text-plum font-bold">
-              <HiTrophy className="w-5 h-5 text-amber-600" />
-              <h3 className="text-lg font-bold text-body-dark">
-                Milestones & Achievement Badges
-              </h3>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+        {/* Milestones & Badges Bento (4 cols) */}
+        <div className="lg:col-span-4 theme-card rounded-3xl p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="h-9 w-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <HiTrophy className="w-5 h-5" />
+                </span>
+                <h3 className="text-base font-bold text-body-dark">Milestones</h3>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-plum-light text-plum">
                 {userBadges.length} Unlocked
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-muted-label max-w-xl leading-relaxed">
-              Earn badges for vocabulary mastery thresholds, drill practice milestones,
-              and grammar accuracy.
+            <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
+              Earn recognition for spelling accuracy, lexicon mastery thresholds, and fluency runs.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="space-y-2.5">
             <button
               type="button"
               onClick={() => setIsBadgesOpen(true)}
-              className="imlaa-btn-secondary py-2.5 px-5 text-xs sm:text-sm font-bold text-plum space-x-1.5 min-h-11"
+              className="imlaa-btn-secondary w-full min-h-11 text-xs sm:text-sm font-bold gap-1.5"
             >
-              <HiSparkles className="w-4 h-4 text-amber-600" />
+              <HiSparkles className="w-4 h-4 text-plum" />
               <span>View Badges Catalog</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/workspace/dashboard")}
+              className="imlaa-btn-primary w-full min-h-11 text-xs sm:text-sm font-bold gap-1.5"
+            >
+              <HiAcademicCap className="w-4 h-4" />
+              <span>Open Analytics Dashboard</span>
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Learning Analytics Portal Card */}
-        <div className="p-5 sm:p-6 rounded-2xl border border-plum/20 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-          <div className="space-y-1">
-            <h3 className="text-base sm:text-lg font-bold text-body-dark flex items-center space-x-2">
-              <HiAcademicCap className="w-5 h-5 text-plum" />
-              <span>Study Analytics & Learning Performance</span>
-            </h3>
-            <p className="text-xs sm:text-sm text-muted-label max-w-xl">
-              Track your real-time vocabulary progress, practice drill counts, completed
-              corpus sets, and active spelling mistakes on your learning dashboard.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/workspace/dashboard")}
-            className="imlaa-btn-primary py-2.5 px-5 text-xs sm:text-sm font-semibold shrink-0 space-x-2 self-start sm:self-auto min-h-11"
-          >
-            <span>Open Learning Dashboard</span>
-            <span>&rarr;</span>
-          </button>
-        </div>
+      {/* BENTO ROW 2: Swatch Theme Selector + Meaning Language */}
+      <ProfilePreferences userId={user?.id} />
 
-        {/* Section 2: Environment Details */}
-        <div className="p-6 rounded-2xl border border-plum/20 bg-plum/5 space-y-5">
-          <div className="flex items-center justify-between border-b border-plum/15 pb-3">
-            <div className="flex items-center space-x-2 text-plum">
-              <HiComputerDesktop className="w-6 h-6" />
-              <span className="text-lg font-bold text-body-dark">
-                Client Device & Environment Details
-              </span>
+      {/* BENTO ROW 3: Client Device (8 cols) + Quick Jump & Sign Out (4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 theme-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-plum/15 pb-3">
+            <div className="flex items-center gap-2 text-plum">
+              <HiComputerDesktop className="w-5 h-5" />
+              <h3 className="text-base font-bold text-body-dark">
+                Registered Device &amp; Session
+              </h3>
             </div>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
               Active Session
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white p-4 rounded-xl border border-plum/15">
-              <div className="text-xs uppercase font-bold text-muted-label">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="theme-card-soft p-4 rounded-2xl">
+              <div className="text-[11px] uppercase font-bold text-muted-label">
                 Operating System
               </div>
               <div className="text-base font-bold text-body-dark mt-1">
@@ -460,21 +448,21 @@ export default function ProfilePage() {
               <div className="text-xs text-muted-label mt-0.5">{deviceInfo.platform}</div>
             </div>
 
-            <div className="bg-white p-4 rounded-xl border border-plum/15">
-              <div className="text-xs uppercase font-bold text-muted-label">
-                Current Browser
+            <div className="theme-card-soft p-4 rounded-2xl">
+              <div className="text-[11px] uppercase font-bold text-muted-label">
+                Browser Engine
               </div>
               <div className="text-base font-bold text-body-dark mt-1">
                 {deviceInfo.browser}
               </div>
               <div className="text-xs text-muted-label mt-0.5">
-                Language: {deviceInfo.language}
+                Locale: {deviceInfo.language}
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-xl border border-plum/15">
-              <div className="text-xs uppercase font-bold text-muted-label">
-                Display & Viewport
+            <div className="theme-card-soft p-4 rounded-2xl">
+              <div className="text-[11px] uppercase font-bold text-muted-label">
+                Viewport Resolution
               </div>
               <div className="text-base font-bold text-body-dark mt-1 font-mono">
                 {deviceInfo.screenResolution}
@@ -484,45 +472,36 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Action Controls */}
-        <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => navigate("/workspace/dashboard")}
-              className="imlaa-btn-secondary w-full sm:w-auto py-2.5 sm:py-3 px-4 sm:px-6 text-sm sm:text-base font-semibold min-h-11 text-plum border-plum/30 bg-plum/5 hover:bg-plum/10"
-            >
-              Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/workspace/flashcard")}
-              className="imlaa-btn-secondary w-full sm:w-auto py-2.5 sm:py-3 px-4 sm:px-6 text-sm sm:text-base font-semibold min-h-11"
-            >
-              Flashcards Drill
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/workspace/spelling")}
-              className="imlaa-btn-secondary w-full sm:w-auto py-2.5 sm:py-3 px-4 sm:px-6 text-sm sm:text-base font-semibold min-h-11"
-            >
-              Spelling Practice
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/workspace/grammar")}
-              className="imlaa-btn-secondary w-full sm:w-auto py-2.5 sm:py-3 px-4 sm:px-6 text-sm sm:text-base font-semibold min-h-11"
-            >
-              Grammar Drills
-            </button>
+        <div className="lg:col-span-4 theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-label">
+              Quick Study Launch
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { label: "Flashcards", to: "/workspace/flashcard" },
+                { label: "Spelling", to: "/workspace/spelling" },
+                { label: "Grammar", to: "/workspace/grammar" },
+                { label: "Skills Lab", to: "/workspace/skills" },
+              ].map((item) => (
+                <button
+                  key={item.to}
+                  type="button"
+                  onClick={() => navigate(item.to)}
+                  className="imlaa-btn-secondary min-h-11 px-3 text-xs font-bold"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="imlaa-btn-primary w-full sm:w-auto py-2.5 sm:py-3 px-4 sm:px-6 text-sm sm:text-base space-x-2 bg-rose-700 hover:bg-rose-800 cursor-pointer min-h-11"
+            className="w-full min-h-11 rounded-xl px-4 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 bg-rose-700 hover:bg-rose-800 text-white transition active:scale-95 cursor-pointer"
           >
-            <HiArrowRightOnRectangle className="w-5 h-5 shrink-0" />
+            <HiArrowRightOnRectangle className="w-4 h-4 shrink-0" />
             <span>Sign Out</span>
           </button>
         </div>

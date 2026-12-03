@@ -100,9 +100,9 @@ export default function UserDirectory({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-plum/15">
         <div>
           <div className="flex items-center space-x-3">
-            <h3 className="text-xl font-bold text-body-dark">
+            <h2 className="text-xl font-bold text-body-dark">
               Candidate Access Directory
-            </h3>
+            </h2>
             <button
               type="button"
               onClick={() => setShowPermissionGuide((visible) => !visible)}
@@ -175,12 +175,12 @@ export default function UserDirectory({
       )}
 
       {/* Filter and Search Controls */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center space-x-2 bg-plum/5 p-1 rounded-xl border border-plum/15 self-start">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 bg-plum/5 p-1 rounded-xl border border-plum/15 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setRoleFilter("all")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-2.5 min-h-10 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               roleFilter === "all"
                 ? "bg-plum text-white shadow-xs"
                 : "text-muted-label hover:text-body-dark"
@@ -191,7 +191,7 @@ export default function UserDirectory({
           <button
             type="button"
             onClick={() => setRoleFilter("general")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-2.5 min-h-10 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               roleFilter === "general"
                 ? "bg-plum text-white shadow-xs"
                 : "text-muted-label hover:text-body-dark"
@@ -202,7 +202,7 @@ export default function UserDirectory({
           <button
             type="button"
             onClick={() => setRoleFilter("admin")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-2.5 min-h-10 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               roleFilter === "admin"
                 ? "bg-plum text-white shadow-xs"
                 : "text-muted-label hover:text-body-dark"
@@ -215,7 +215,7 @@ export default function UserDirectory({
           <button
             type="button"
             onClick={() => setRoleFilter("currentlyActive")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-2.5 min-h-10 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               roleFilter === "currentlyActive"
                 ? "bg-plum text-white shadow-xs"
                 : "text-muted-label hover:text-body-dark"
@@ -225,14 +225,15 @@ export default function UserDirectory({
           </button>
         </div>
 
-        <div className="relative min-w-65">
-          <HiMagnifyingGlass className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-label" />
+        <div className="relative w-full sm:w-64">
+          <HiMagnifyingGlass className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-label" aria-hidden="true" />
           <input
             type="text"
+            aria-label="Search candidate name, email, or ID"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search candidate name, email, or ID..."
-            className="imlaa-input text-xs pl-9 py-2 pr-3 w-full rounded-xl bg-white"
+            className="imlaa-input text-xs pl-9 py-2 pr-3 min-h-10 w-full rounded-xl bg-white"
           />
         </div>
       </div>

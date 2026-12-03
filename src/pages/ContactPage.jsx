@@ -150,7 +150,7 @@ export default function ContactPage() {
       <PublicNavbar />
 
       {/* Main Content */}
-      <main className="max-w-2xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full space-y-8">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-3xl sm:text-4xl font-black text-body-dark tracking-tight">
             Contact Support & Access

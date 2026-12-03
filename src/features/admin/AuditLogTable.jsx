@@ -40,9 +40,9 @@ export default function AuditLogTable({ logs = [], onClear, onDelete, canDelete 
     <section className="imlaa-card p-6 sm:p-8 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-plum/15">
         <div>
-          <h3 className="text-xl font-bold text-body-dark">
+          <h2 className="text-xl font-bold text-body-dark">
             Security & Access Audit Trail
-          </h3>
+          </h2>
           <p className="text-base text-muted-label mt-0.5">
             Append-only 90-day retention trail with role promotions and security events.
           </p>
