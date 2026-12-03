@@ -10,6 +10,7 @@ import {
   showSuccessToast,
 } from "../../utils/sweetalert";
 import { useAuth } from "../../context/AuthContext";
+import { SkeletonListRows } from "../../components/Skeletons";
 
 const ERROR_PAGE_SIZE = 5;
 
@@ -152,7 +153,7 @@ export default function AiUsageTab({ onAnalyticsLoaded }) {
           <div className="theme-card space-y-3 rounded-2xl border border-plum/15 p-4 sm:p-5">
             <h3 className="text-base font-bold text-body-dark">Provider breakdown — last 30 days</h3>
             {loading && !analytics ? (
-              <p className="text-sm text-muted-label">Loading provider usage...</p>
+              <SkeletonListRows count={3} label="Loading provider usage" />
             ) : providers.length === 0 ? (
               <p className="text-sm text-muted-label">No AI provider usage has been recorded.</p>
             ) : (
@@ -202,7 +203,7 @@ export default function AiUsageTab({ onAnalyticsLoaded }) {
               )}
             </div>
             {loading && !analytics ? (
-              <p className="text-sm text-muted-label">Loading recent provider errors...</p>
+              <SkeletonListRows count={4} label="Loading recent provider errors" />
             ) : recentErrors.length === 0 ? (
               <p className="text-sm text-muted-label">No AI generation errors recorded.</p>
             ) : (

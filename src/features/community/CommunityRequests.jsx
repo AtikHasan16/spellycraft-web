@@ -24,6 +24,7 @@ import { showSuccessToast } from "../../utils/sweetalert";
 import { useModalEffects } from "../../hooks/useModalEffects";
 import TicketChatDrawer from "./TicketChatDrawer";
 import TicketConversationPanel from "./TicketConversationPanel";
+import { SkeletonBoardGrid, SkeletonListRows } from "../../components/Skeletons";
 
 const PAGE_SIZE = 6;
 const INITIAL_DRAFT = {
@@ -648,9 +649,9 @@ export default function CommunityRequests({
                   {mineError}
                 </p>
               ) : mineLoading ? (
-                <p role="status" className="py-8 text-center text-xs text-muted-label">
-                  Loading your tickets &amp; messages…
-                </p>
+                <div className="py-2">
+                  <SkeletonListRows count={4} label="Loading your tickets and messages" />
+                </div>
               ) : myTickets.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-10 px-4 text-center">
                   <HiInbox className="h-8 w-8 text-plum/60" aria-hidden="true" />
@@ -848,9 +849,7 @@ export default function CommunityRequests({
           )}
 
           {loadingBoard ? (
-            <div className="imlaa-card p-10 text-center text-muted-label" role="status">
-              Loading community board…
-            </div>
+            <SkeletonBoardGrid count={4} />
           ) : !errorBoard && visibleRequests.length ? (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
               {/* Responsive 2-column Dribbble/Figma Board Cards */}

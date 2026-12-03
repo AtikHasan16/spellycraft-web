@@ -6,6 +6,7 @@ import {
   HiTrash,
   HiXMark,
 } from "react-icons/hi2";
+import { SkeletonTileGrid } from "../../components/Skeletons";
 
 function formatDate(value) {
   if (!value) return "Never";
@@ -223,9 +224,7 @@ export default function UserInspector({
             Usage & Academic Engagement
           </h4>
           {loadingMetrics ? (
-            <div className="p-6 text-center text-sm text-plum animate-pulse">
-              Loading study telemetry...
-            </div>
+            <SkeletonTileGrid count={4} />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-xl bg-white border border-plum/20">

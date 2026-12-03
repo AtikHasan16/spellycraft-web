@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { HiArrowTopRightOnSquare, HiArrowPath, HiCommandLine } from "react-icons/hi2";
+import { SkeletonFeedCards } from "../../components/Skeletons";
 
 const REPOSITORIES = [
   { owner: "AtikHasan16", name: "spellycraft-web" },
@@ -135,7 +136,7 @@ export default function GitHubActivity() {
       </div>
 
       {error && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-      {loading && !feeds.length && <p role="status" className="imlaa-card p-6 text-center text-muted-label">Loading public GitHub activity…</p>}
+      {loading && !feeds.length && <SkeletonFeedCards count={2} />}
       <div className="grid gap-5 lg:grid-cols-2">
         {feeds.map(({ repository, commits, cached }) => (
           <section key={repository.name} className="rounded-xl border border-plum-border/35 bg-white p-5 shadow-sm sm:p-6">

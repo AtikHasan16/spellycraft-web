@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import RandomQuizSetupModal from "../components/RandomQuizSetupModal";
 import GrammarLessonModal from "../components/GrammarLessonModal";
 import PageFocusGuide from "../components/PageFocusGuide";
+import { SkeletonDrillCard } from "../components/Skeletons";
 import { GRAMMAR_GUIDE_STEPS } from "../data/pageFocusGuideSteps";
 import { useCountdownTimer } from "../hooks/useCountdownTimer";
 import { useModalEffects } from "../hooks/useModalEffects";
@@ -452,11 +453,7 @@ export default function GrammarPage() {
           </div>
 
           {loading ? (
-            <div className="imlaa-card w-full p-16 text-center animate-pulse">
-              <div className="text-xl text-plum font-semibold">
-                Loading grammar questions...
-              </div>
-            </div>
+            <SkeletonDrillCard />
           ) : !currentQ ? (
             <div className="imlaa-card w-full p-12 text-center space-y-4">
               <div className="text-2xl font-bold text-body-dark">

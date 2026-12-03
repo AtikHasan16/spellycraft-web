@@ -8,6 +8,7 @@ import { generateNativeWordMeaning } from "../services/aiService";
 import { saveReadingWord } from "../services/savedWordsService";
 import { MEANING_LANGUAGES } from "../utils/meaningLanguages";
 import WordMeaningCard from "./skills/WordMeaningCard";
+import { SkeletonWordMeaning } from "./Skeletons";
 
 export default function QuickDictionaryLookup({ variant = "floating" }) {
   const { user, isAuthenticated } = useAuth();
@@ -257,9 +258,7 @@ export default function QuickDictionaryLookup({ variant = "floating" }) {
           )}
 
           {loading && (
-            <p className="py-4 text-center text-xs font-semibold text-plum animate-pulse">
-              Looking up word...
-            </p>
+            <SkeletonWordMeaning />
           )}
 
           {lookupError && (

@@ -19,6 +19,7 @@ import {
   getVolunteerTrack,
 } from "../../utils/volunteerApplication";
 import { showErrorAlert, showSuccessToast } from "../../utils/sweetalert";
+import { SkeletonApplicationRows } from "../Skeletons";
 
 const PAGE_SIZE = 8;
 
@@ -240,9 +241,7 @@ export default function VolunteerRequestsTab({ onApplicationsChanged }) {
           )}
 
           {loading ? (
-            <p role="status" className="p-8 text-center text-xs text-muted-label">
-              Loading volunteer applications…
-            </p>
+            <SkeletonApplicationRows count={6} />
           ) : pageItems.length === 0 ? (
             !error ? (
               <div className="flex flex-col items-center gap-2 p-8 text-center">

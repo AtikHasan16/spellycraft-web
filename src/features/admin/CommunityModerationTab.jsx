@@ -16,6 +16,7 @@ import {
 import { showSuccessToast } from "../../utils/sweetalert";
 import TicketConversationPanel from "../community/TicketConversationPanel";
 import CommunityAttributionPanel from "./CommunityAttributionPanel";
+import { SkeletonListRows } from "../../components/Skeletons";
 
 const TICKET_STATUSES = ["pending", "active", "resolved", "closed"];
 
@@ -489,9 +490,9 @@ export default function CommunityModerationTab({
           <ErrorMessage>{error}</ErrorMessage>
 
           {loading ? (
-            <p role="status" className="p-6 text-center text-xs text-muted-label">
-              Loading tickets &amp; recent messages…
-            </p>
+            <div className="p-3">
+              <SkeletonListRows count={6} label="Loading tickets and recent messages" />
+            </div>
           ) : filteredTickets.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 p-8 text-center">
               <HiInbox className="h-7 w-7 text-plum" aria-hidden="true" />
