@@ -83,14 +83,10 @@ export default function SupportUsPage() {
           name="description"
           content="Support SpellyCraft's mission to provide free English orthography, pronunciation, reading speed, and vocabulary mastery tools worldwide."
         />
-        <meta
-          name="keywords"
-          content="Support SpellyCraft, donate English learning platform, volunteer developer, English linguistics volunteer, orthographic mastery, phonemic speech synthesis, vocabulary building tools"
-        />
         <meta property="og:title" content="Support SpellyCraft | Donate or Volunteer" />
         <meta
           property="og:description"
-          content="Support SpellyCraft's mission to provide free English orthography, pronunciation, and reading fluency tools."
+          content="Support SpellyCraft's mission to provide free English orthography, pronunciation, reading speed, and vocabulary mastery tools worldwide."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.spellycraft.com/support-us" />
