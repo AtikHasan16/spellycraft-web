@@ -7,12 +7,16 @@ import { toCamel } from "../services/dataMappers";
 import { loadSpellingMastery } from "../utils/spellingMastery";
 import { loadFlashcardMastery } from "../utils/flashcardMastery";
 import { reconcileDashboardProgress } from "../utils/dashboardProgress";
+import { computeStudyStreak, loadLocalStudyDays } from "../utils/studyStreak";
 import { fetchUserBadges, evaluateAndUnlockBadges } from "../services/badgeService";
 import { getDailyGrammarRule } from "../data/grammarLessonsData";
 import { listSavedReadingWords } from "../services/savedWordsService";
 import BadgesModal from "../components/BadgesModal";
 import OnboardingModal from "../components/OnboardingModal";
 import SpeedometerGauge from "../components/dashboard/SpeedometerGauge";
+import StreakSummaryCard from "../components/dashboard/StreakSummaryCard";
+import StreakDetailsDrawer from "../components/dashboard/StreakDetailsDrawer";
+import { useModalEffects } from "../hooks/useModalEffects";
 import { SkeletonStat, SkeletonCorpusGrid } from "../components/Skeletons";
 import {
   HiBookOpen,
@@ -79,10 +83,13 @@ export default function DashboardPage() {
   const [shouldLoadCorpusDirectory, setShouldLoadCorpusDirectory] = useState(false);
   const corpusDirectoryRef = useRef(null);
 
-  // Badges & Onboarding Modals State
+  // Badges, Streak & Onboarding Modals State
   const [userBadges, setUserBadges] = useState([]);
   const [isBadgesOpen, setIsBadgesOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [isStreakOpen, setIsStreakOpen] = useState(false);
+  const [streakSummary, setStreakSummary] = useState(() => computeStudyStreak());
+  useModalEffects(isStreakOpen, setIsStreakOpen, false);
 
   // Daily Grammar Micro-Lesson
   const dailyGrammar = useMemo(() => getDailyGrammarRule(), []);
@@ -148,6 +155,7 @@ export default function DashboardPage() {
         grammarResult,
         initialBadges,
         savedWordsRes,
+        activityLogsRes,
       ] = await Promise.all([
         supabase.from("spelling_progress").select("*").eq("user_id", user.id),
         supabase.from("flashcard_progress").select("*").eq("user_id", user.id),
@@ -158,6 +166,14 @@ export default function DashboardPage() {
           .maybeSingle(),
         fetchUserBadges(user.id),
         listSavedReadingWords(user.id).catch(() => ({ items: [] })),
+        supabase
+          .from("user_activity_logs")
+          .select("timestamp")
+          .eq("user_id", user.id)
+          .order("timestamp", { ascending: false })
+          .limit(400)
+          .then((res) => (res.error ? [] : res.data || []))
+          .catch(() => []),
       ]);
       if (spellingResult.error) throw spellingResult.error;
       if (flashcardResult.error) throw flashcardResult.error;
@@ -367,6 +383,26 @@ export default function DashboardPage() {
       setCorpusList(combinedCorpus);
       setUserBadges(initialBadges);
 
+      const streakTimestamps = [
+        ...(Array.isArray(activityLogsRes)
+          ? activityLogsRes.map((row) => row.timestamp)
+          : []),
+        ...loadLocalStudyDays(user.id),
+        ...(rawSpellingRows || []).map((row) => row.updated_at || row.created_at),
+        ...(rawFlashcardRows || []).map((row) => row.updated_at || row.created_at),
+        rawGrammarData?.updated_at,
+        ...(Array.isArray(savedWordsRes?.items)
+          ? savedWordsRes.items.map((item) => item.created_at)
+          : []),
+        ...Object.values(localSpellingMastery || {}).flatMap((topicMap) =>
+          Object.values(topicMap || {}).map((rec) => rec?.updatedAt),
+        ),
+        ...Object.values(localFlashcardMastery || {}).flatMap((topicMap) =>
+          Object.values(topicMap || {}).map((rec) => rec?.updatedAt),
+        ),
+      ].filter(Boolean);
+      setStreakSummary(computeStudyStreak({ timestamps: streakTimestamps }));
+
       // Automatically evaluate any newly unlocked milestone badges
       evaluateAndUnlockBadges({
         user,
@@ -493,6 +529,15 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* ==================================================== */}
+      {/* 1B. Study Streak Card (Click opens Right Details)    */}
+      {/* ==================================================== */}
+      <StreakSummaryCard
+        streak={streakSummary}
+        loading={loading}
+        onOpen={() => setIsStreakOpen(true)}
+      />
 
       {/* ==================================================== */}
       {/* 2. Speedometer Visual Telemetry Showcase             */}
@@ -944,6 +989,16 @@ export default function DashboardPage() {
       <OnboardingModal
         isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}
+      />
+
+      <StreakDetailsDrawer
+        isOpen={isStreakOpen}
+        streak={streakSummary}
+        onClose={() => setIsStreakOpen(false)}
+        onStartPractice={() => {
+          setIsStreakOpen(false);
+          navigate(streakSummary.practicedToday ? "/workspace/skills" : "/workspace/flashcard");
+        }}
       />
     </div>
   );

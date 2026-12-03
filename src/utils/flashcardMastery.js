@@ -1,3 +1,5 @@
+import { recordLocalStudyDay } from "./studyStreak.js";
+
 const STORAGE_KEY_PREFIX = "spellycraft-flashcard-mastery:v1:";
 const OUTCOMES = new Set(["knew", "unknown", "forgot"]);
 
@@ -66,6 +68,7 @@ export function saveFlashcardMastery(userId, mastery, storage) {
     getFlashcardMasteryStorageKey(userId),
     JSON.stringify(mastery),
   );
+  recordLocalStudyDay(userId, new Date(), targetStorage);
 }
 
 export function recordFlashcardAttempt(mastery, topic, word, outcome) {
