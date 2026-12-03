@@ -1,3 +1,5 @@
+import { recordLocalStudyDay } from "./studyStreak.js";
+
 const STORAGE_KEY_PREFIX = "spellycraft-spelling-mastery:v1:";
 const OUTCOMES = new Set(["know", "doNotKnow", "forgot"]);
 
@@ -69,6 +71,7 @@ export function saveSpellingMastery(userId, mastery, storage) {
     getSpellingMasteryStorageKey(userId),
     JSON.stringify(mastery),
   );
+  recordLocalStudyDay(userId, new Date(), targetStorage);
 }
 
 export function recordSpellingAttempt(mastery, topic, word, outcome) {

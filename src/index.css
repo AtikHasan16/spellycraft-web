@@ -421,6 +421,21 @@ html {
     animation: modalPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  @keyframes streakFlamePulse {
+    0%, 100% {
+      transform: scale(1) rotate(-1deg);
+      filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.45));
+    }
+    50% {
+      transform: scale(1.08) rotate(2deg);
+      filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.72));
+    }
+  }
+
+  .animate-streak-flame {
+    animation: streakFlamePulse 2.4s ease-in-out infinite;
+  }
+
   /* Flashcard & word deck swipe transitions (crisp directional entrance) */
   @keyframes cardSlideNext {
     0% {
@@ -940,6 +955,7 @@ body {
   .animate-support-panel-enter,
   .animate-backdrop-fade,
   .animate-modal-pop,
+  .animate-streak-flame,
   .animate-page-enter,
   .animate-tab-enter,
   .animate-hero-kenburns,

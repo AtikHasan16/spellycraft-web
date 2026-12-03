@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient";
+import { recordLocalStudyDay } from "../utils/studyStreak";
 
 export async function recordStudySession(body = {}) {
   const { durationSeconds = 0, grammarScore = null, totalQuestions = null } = body;
@@ -27,6 +28,14 @@ export async function recordStudySession(body = {}) {
   if (!data || typeof data !== "object") {
     throw new Error("The study-session RPC returned an invalid result.");
   }
+
+  supabase.auth
+    .getSession()
+    .then(({ data: sessionData }) => {
+      const uid = sessionData?.session?.user?.id;
+      if (uid) recordLocalStudyDay(uid);
+    })
+    .catch(() => {});
 
   return {
     data: { success: true, data },
