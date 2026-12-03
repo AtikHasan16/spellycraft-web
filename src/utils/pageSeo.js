@@ -5,9 +5,9 @@ const BRAND = "SpellyCraft";
 
 const PAGE_METADATA = {
   "/": {
-    title: "Master English Orthography, Pronunciation & Reading Fluency",
+    title: "English Spelling, Vocabulary & Reading Practice",
     description:
-      "Sharpen English orthography, phonetic pronunciation recall, reading pace, and grammar accuracy with SpellyCraft's active mastery studio.",
+      "Practice English spelling with audio dictation, build academic vocabulary and reading fluency, and strengthen grammar with SpellyCraft's free learning tools.",
   },
   "/dictionary": {
     title: "English Dictionary, IPA Phonetics & Pronunciation",
@@ -25,9 +25,9 @@ const PAGE_METADATA = {
     robots: "noindex, nofollow",
   },
   "/about": {
-    title: "About SpellyCraft",
+    title: "About SpellyCraft | English Orthography, Pronunciation & Reading Studio",
     description:
-      "Learn how SpellyCraft pairs phonetic listening, orthographic recall, and rapid reading drills into one focused English workspace.",
+      "Learn about SpellyCraft — a studio for mastering English orthography, spoken pronunciation recall, active reading pace, and grammatical precision.",
   },
   "/resources": {
     title: "Free English Orthography & Reading Resources",
@@ -35,8 +35,8 @@ const PAGE_METADATA = {
       "Explore free phonetic spelling lists, reading guides, and academic vocabulary packs inside the SpellyCraft study library.",
   },
   "/pricing": {
-    title: "Free Pricing",
-    description: "Every core English spelling, reading speed, grammar, and vocabulary tool on SpellyCraft is free to practice.",
+    title: "Free Pricing | SpellyCraft",
+    description: "SpellyCraft learning tools are free. See what is included and support our mission if you can.",
   },
   "/contact": {
     title: "Contact SpellyCraft",
@@ -44,17 +44,17 @@ const PAGE_METADATA = {
       "Reach the SpellyCraft team for learner support, technical questions, or curriculum collaboration.",
   },
   "/support-us": {
-    title: "Support SpellyCraft",
+    title: "Support SpellyCraft | Donate or Volunteer",
     description:
-      "Support SpellyCraft and help keep free English orthography, pronunciation, reading speed, and grammar tools accessible worldwide.",
+      "Support SpellyCraft's mission to provide free English orthography, pronunciation, reading speed, and vocabulary mastery tools worldwide.",
   },
   "/terms": {
     title: "Terms of Service",
-    description: "Terms for using the SpellyCraft English learning platform.",
+    description: "Read the terms for using SpellyCraft learning tools.",
   },
   "/privacy": {
     title: "Privacy Policy",
-    description: "How SpellyCraft collects, uses, and protects personal information.",
+    description: "Learn how SpellyCraft handles account, learning, and technical data.",
   },
   "/help": {
     title: "SpellyCraft Help",
@@ -89,12 +89,25 @@ const WORKSPACE_METADATA = {
 
 function makeMetadata(title, description, pathname, robots = "index, follow") {
   return {
-    title: `${title} | ${BRAND}`,
+    title: title.includes(BRAND) ? title : `${title} | ${BRAND}`,
     description,
     robots,
     canonical: new URL(pathname, SITE_ORIGIN).toString(),
   };
 }
+
+export const INDEXABLE_PAGE_PATHS = Object.entries(PAGE_METADATA)
+  .filter(([, metadata]) => metadata.robots !== "noindex, nofollow")
+  .map(([path]) => path);
+
+export const SEO_PAGE_PATHS = [
+  ...new Set([
+    ...Object.keys(PAGE_METADATA),
+    ...Object.keys(WORKSPACE_METADATA),
+    "/workspace/grammar/lesson",
+    ...GRAMMAR_TOPICS.map(({ id }) => `/workspace/grammar/lesson/${id}`),
+  ]),
+];
 
 export function getPageSeo(pathname) {
   const path = pathname || "/";

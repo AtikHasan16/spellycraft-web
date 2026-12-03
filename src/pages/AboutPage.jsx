@@ -36,16 +36,12 @@ export default function AboutPage() {
           content="Learn about SpellyCraft — a studio for mastering English orthography, spoken pronunciation recall, active reading pace, and grammatical precision."
         />
         <meta
-          name="keywords"
-          content="About SpellyCraft, English orthography platform, pronunciation recall, reading fluency trainer, active lexical mastery, phonetic dictation"
-        />
-        <meta
           property="og:title"
           content="About SpellyCraft | English Orthography, Pronunciation &amp; Reading Studio"
         />
         <meta
           property="og:description"
-          content="Learn about SpellyCraft — an active workspace for mastering English spelling, pronunciation, and reading speed."
+          content="Learn about SpellyCraft — a studio for mastering English orthography, spoken pronunciation recall, active reading pace, and grammatical precision."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.spellycraft.com/about" />

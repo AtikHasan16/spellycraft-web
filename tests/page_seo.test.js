@@ -1,15 +1,38 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getPageSeo } from "../src/utils/pageSeo.js";
+import {
+  getPageSeo,
+  INDEXABLE_PAGE_PATHS,
+  SEO_PAGE_PATHS,
+} from "../src/utils/pageSeo.js";
 
 test("provides branded titles and descriptions for public pages", () => {
   const seo = getPageSeo("/");
 
-  assert.match(seo.title, /Master English Orthography, Pronunciation & Reading Fluency.*SpellyCraft/);
-  assert.match(seo.description, /orthography.*pronunciation.*reading/i);
+  assert.equal(
+    seo.title,
+    "English Spelling, Vocabulary & Reading Practice | SpellyCraft",
+  );
+  assert.match(seo.description, /spelling.*academic vocabulary.*reading fluency.*grammar/i);
   assert.doesNotMatch(seo.title, /IELTS/i);
   assert.equal(seo.robots, "index, follow");
   assert.equal(seo.canonical, "https://www.spellycraft.com/");
+});
+
+test("sitemap routes are indexable and route metadata is generated for private pages", () => {
+  assert.ok(INDEXABLE_PAGE_PATHS.includes("/contact"));
+  assert.ok(!INDEXABLE_PAGE_PATHS.includes("/login"));
+  assert.ok(!INDEXABLE_PAGE_PATHS.some((path) => path.startsWith("/workspace")));
+  assert.ok(SEO_PAGE_PATHS.includes("/login"));
+  assert.ok(SEO_PAGE_PATHS.includes("/workspace/grammar/lesson/parallelism"));
+});
+
+test("page titles keep one brand suffix when page copy already includes the brand", () => {
+  assert.equal(
+    getPageSeo("/about").title,
+    "About SpellyCraft | English Orthography, Pronunciation & Reading Studio",
+  );
+  assert.equal(getPageSeo("/pricing").title, "Free Pricing | SpellyCraft");
 });
 
 test("marks private workspace and password reset pages as non-indexable", () => {
