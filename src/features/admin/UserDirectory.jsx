@@ -96,8 +96,8 @@ export default function UserDirectory({
   }, [totalPages, currentPage]);
 
   return (
-    <section className="imlaa-card p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-plum/15">
+    <section className="imlaa-card p-4 sm:p-5 space-y-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-plum/15">
         <div>
           <div className="flex items-center space-x-3">
             <h2 className="text-xl font-bold text-body-dark">
@@ -246,14 +246,14 @@ export default function UserDirectory({
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-base">
+        <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-plum/20 text-muted-label uppercase text-sm font-bold">
-              <th className="py-3 px-3">Candidate</th>
-              <th className="py-3 px-3">Email & Auth</th>
-              <th className="py-3 px-3">Assigned Role</th>
-              <th className="py-3 px-3">Presence</th>
-              {canManageRoles && <th className="py-3 px-3 text-right">Modify Role</th>}
+            <tr className="border-b border-plum/20 text-muted-label uppercase text-[11px] font-bold">
+              <th className="py-2.5 px-2">Candidate</th>
+              <th className="py-2.5 px-2">Email &amp; Auth</th>
+              <th className="py-2.5 px-2">Role</th>
+              <th className="py-2.5 px-2">Presence</th>
+              {canManageRoles && <th className="py-2.5 px-2 text-right">Modify</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-plum/10">
@@ -385,47 +385,44 @@ export default function UserDirectory({
                   onClick={() => onOpenUser(user)}
                   className="hover:bg-plum/5 transition-colors cursor-pointer group"
                 >
-                  <td className="py-3.5 px-3">
-                    <div className="flex items-center space-x-3">
+                  <td className="py-2.5 px-2">
+                    <div className="flex items-center space-x-2.5 min-w-0">
                       {user.avatarUrl ? (
                         <img
                           src={user.avatarUrl}
                           alt={user.name || "User"}
-                          className="w-9 h-9 rounded-full object-cover border border-plum/20"
+                          className="w-8 h-8 rounded-full object-cover border border-plum/20 shrink-0"
                           loading="lazy"
                         />
                       ) : (
                         <div
-                          className="w-9 h-9 rounded-full text-white font-bold flex items-center justify-center text-xs border border-white/20 shrink-0"
+                          className="w-8 h-8 rounded-full text-white font-bold flex items-center justify-center text-xs border border-white/20 shrink-0"
                           style={{ backgroundColor: getAvatarColor(user.name).bg }}
                         >
                           {getInitials(user.name)}
                         </div>
                       )}
-                      <div>
+                      <div className="min-w-0">
                         <div className="font-bold text-body-dark group-hover:text-plum transition-colors flex items-center space-x-1.5">
-                          <span>{user.name || "Candidate"}</span>
-                          <span className="text-[10px] text-plum bg-plum/10 px-1.5 py-0.2 rounded font-semibold">
-                            Inspect
-                          </span>
+                          <span className="truncate max-w-28">{user.name || "Candidate"}</span>
                         </div>
-                        <div className="text-xs text-muted-label font-mono">
-                          ID: {user.id?.slice(0, 8)}
+                        <div className="text-[11px] text-muted-label font-mono">
+                          #{user.id?.slice(0, 8)}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3.5 px-3">
-                    <div className="text-sm font-medium text-body-dark">
+                  <td className="py-2.5 px-2">
+                    <div className="text-xs font-medium text-body-dark truncate max-w-44">
                       {user.email || "—"}
                     </div>
-                    <div className="text-xs text-muted-label uppercase font-mono">
+                    <div className="text-[10px] text-muted-label uppercase font-mono">
                       Via {user.authProvider || "email"}
                     </div>
                   </td>
-                  <td className="py-3.5 px-3">
+                  <td className="py-2.5 px-2">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${
                         user.role === "admin"
                           ? "bg-plum text-white"
                           : "bg-plum/5 text-muted-label border border-plum/15"
@@ -434,14 +431,14 @@ export default function UserDirectory({
                       {user.role === "admin" ? "Admin" : "General"}
                     </span>
                   </td>
-                  <td className="py-3.5 px-3">
+                  <td className="py-2.5 px-2">
                     {user.isOnline ? (
-                      <span className="inline-flex items-center space-x-2 text-emerald-700 font-bold text-sm">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      <span className="inline-flex items-center space-x-1.5 text-emerald-700 font-bold text-xs whitespace-nowrap">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Active Now</span>
                       </span>
                     ) : (
-                      <span className="text-muted-label text-sm">
+                      <span className="text-muted-label text-xs whitespace-nowrap">
                         {user.lastActiveAt
                           ? `Seen ${new Date(user.lastActiveAt).toLocaleDateString()}`
                           : "Never logged in"}

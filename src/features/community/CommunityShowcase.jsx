@@ -5,7 +5,6 @@ import {
   HiCheckCircle,
   HiClock,
   HiCommandLine,
-  HiRocketLaunch,
   HiSparkles,
 } from "react-icons/hi2";
 import {
@@ -35,7 +34,7 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
         if (active) setLiveFeeds(feeds || []);
       })
       .catch(() => {
-        // Gracefully rely on curated git snapshot when GitHub API limits requests
+        // Fallback to curated git snapshot cleanly
       })
       .finally(() => {
         if (active) setLoadingGit(false);
@@ -63,75 +62,53 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
   );
 
   const displayedCommits = liveCommits.length > 0 ? liveCommits : fallbackCommits;
+  const latestVersion = GIT_RELEASE_SNAPSHOT[0]?.version || "v2.4.0";
 
   return (
-    <div className="space-y-8 animate-tab-enter">
-      {/* Top Spotlight Banner */}
-      <section className="theme-card-accent rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2.5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-plum px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-            <HiRocketLaunch className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>SpellyCraft Release Pulse &amp; Support</span>
+    <div className="space-y-4 animate-tab-enter">
+      {/* Mobile-First 2-Grid Telemetry Strip (expands cleanly to 4 on lg) */}
+      <section aria-label="Community support metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: "Total Tickets", value: metrics?.requests ?? "—", accent: "text-body-dark" },
+          { label: "Open / Active", value: metrics?.underReview ?? "—", accent: "text-plum" },
+          { label: "Shipped Fixes", value: metrics?.resolvedProblems ?? "—", accent: "text-emerald-700" },
+          { label: "Current Build", value: latestVersion, accent: "text-body-dark font-mono" },
+        ].map((card) => (
+          <div
+            key={card.label}
+            className="theme-card rounded-2xl border border-plum/15 px-4 py-3 flex items-center justify-between gap-2"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
+              {card.label}
+            </span>
+            <span className={`font-mono text-lg sm:text-xl font-black ${card.accent}`}>
+              {card.value}
+            </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-body-dark">
-            See what just shipped, explore next builds, or message Admin directly.
-          </h2>
-          <p className="text-sm text-muted-label leading-relaxed">
-            Every update across reading speed, segmented gap completion, dark themes,
-            and encrypted support flows is logged here in real time.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3 shrink-0">
-          <div className="theme-card rounded-2xl px-4 py-3 text-center">
-            <p className="font-mono text-2xl font-black text-body-dark">
-              {metrics?.requests ?? "—"}
-            </p>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
-              Total Tickets
-            </p>
-          </div>
-          <div className="theme-card rounded-2xl px-4 py-3 text-center">
-            <p className="font-mono text-2xl font-black text-plum">
-              {metrics?.underReview ?? "—"}
-            </p>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
-              Open / Active
-            </p>
-          </div>
-          <div className="theme-card rounded-2xl px-4 py-3 text-center">
-            <p className="font-mono text-2xl font-black text-emerald-700">
-              {metrics?.resolvedProblems ?? "—"}
-            </p>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
-              Shipped Fixes
-            </p>
-          </div>
-        </div>
+        ))}
       </section>
 
-      {/* Main Split: Release Changelog Timeline (7 cols) + Next Feature Roadmap (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Editorial Release Timeline */}
+      {/* Main Split: Release Changelog Timeline (7 cols) + Feature Roadmap & Git Pulse (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <section
           aria-label="Recent improvements and release timeline"
-          className="lg:col-span-7 theme-card rounded-3xl p-5 sm:p-7 space-y-6"
+          className="lg:col-span-7 theme-card rounded-2xl border border-plum/15 p-4 sm:p-6 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-plum/15 pb-3">
             <div className="flex items-center gap-2">
               <HiSparkles className="h-5 w-5 text-plum" aria-hidden="true" />
-              <h3 className="text-lg font-black text-body-dark">
+              <h2 className="text-base sm:text-lg font-black text-body-dark">
                 What&apos;s Been Improved
-              </h3>
+              </h2>
             </div>
             <span className="imlaa-badge text-[11px] font-bold">
               Release History
             </span>
           </div>
 
-          <ol className="relative border-l-2 border-plum/20 ml-3 space-y-7">
+          <ol className="relative border-l-2 border-plum/20 ml-3 space-y-5">
             {GIT_RELEASE_SNAPSHOT.map((release) => (
-              <li key={release.version} className="pl-6 relative">
+              <li key={release.version} className="pl-5 relative">
                 <span
                   aria-hidden="true"
                   className="absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-plum bg-white"
@@ -147,10 +124,10 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
                     {release.date}
                   </time>
                 </div>
-                <h4 className="mt-2 text-base sm:text-lg font-bold text-body-dark">
+                <h3 className="mt-1.5 text-sm sm:text-base font-bold text-body-dark">
                   {release.title}
-                </h4>
-                <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-muted-label leading-relaxed">
+                </h3>
+                <ul className="mt-1.5 space-y-1 text-xs sm:text-sm text-muted-label leading-relaxed">
                   {release.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <HiCheckCircle
@@ -166,44 +143,42 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
           </ol>
         </section>
 
-        {/* Right: Feature Roadmap & Git Feed */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Roadmap Columns Stack */}
+        <div className="lg:col-span-5 space-y-4">
           <section
             aria-label="Upcoming feature roadmap"
-            className="theme-card rounded-3xl p-5 sm:p-6 space-y-4"
+            className="theme-card rounded-2xl border border-plum/15 p-4 sm:p-5 space-y-3.5"
           >
-            <div className="flex items-center justify-between border-b border-plum/15 pb-3">
+            <div className="flex items-center justify-between border-b border-plum/15 pb-2.5">
               <div className="flex items-center gap-2">
                 <HiBolt className="h-5 w-5 text-plum" aria-hidden="true" />
-                <h3 className="text-lg font-black text-body-dark">
+                <h2 className="text-base font-black text-body-dark">
                   Feature Roadmap
-                </h3>
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={onSuggestFeature}
-                className="text-xs font-bold text-plum hover:underline cursor-pointer"
+                className="min-h-10 px-2 text-xs font-bold text-plum hover:underline cursor-pointer"
               >
                 + Suggest Idea
               </button>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-plum mb-2 flex items-center gap-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-plum mb-1.5 flex items-center gap-1.5">
                   <HiClock className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>In Progress Now</span>
                 </p>
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
                   {PRODUCT_ROADMAP.inProgress.map((item) => (
                     <div
                       key={item.id}
-                      className="theme-card-soft rounded-2xl p-3.5 space-y-1"
+                      className="theme-card-soft rounded-xl p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-body-dark">{item.title}</p>
-                        <span className="rounded-full bg-plum-light px-2 py-0.5 text-[10px] font-bold text-plum">
+                        <p className="text-xs sm:text-sm font-bold text-body-dark">{item.title}</p>
+                        <span className="rounded-full bg-plum-light px-2 py-0.5 text-[10px] font-bold text-plum shrink-0">
                           {item.tag}
                         </span>
                       </div>
@@ -214,18 +189,18 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
               </div>
 
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label mb-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-label mb-1.5">
                   Up Next on Deck
                 </p>
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
                   {PRODUCT_ROADMAP.upNext.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-plum/15 p-3.5 space-y-1"
+                      className="rounded-xl border border-plum/15 p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-body-dark">{item.title}</p>
-                        <span className="rounded-full border border-plum/20 px-2 py-0.5 text-[10px] font-semibold text-muted-label">
+                        <p className="text-xs sm:text-sm font-bold text-body-dark">{item.title}</p>
+                        <span className="rounded-full border border-plum/20 px-2 py-0.5 text-[10px] font-semibold text-muted-label shrink-0">
                           {item.tag}
                         </span>
                       </div>
@@ -237,39 +212,42 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
             </div>
           </section>
 
-          {/* Compact Live Git Activity Pulse */}
           <section
             aria-label="Recent git commit history"
-            className="theme-card rounded-3xl p-5 sm:p-6 space-y-3.5"
+            className="theme-card rounded-2xl border border-plum/15 p-4 sm:p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <HiCommandLine className="h-5 w-5 text-plum" aria-hidden="true" />
-                <h3 className="text-base font-black text-body-dark">
+                <h2 className="text-base font-black text-body-dark">
                   Git Commit Pulse
-                </h3>
+                </h2>
               </div>
               <span className="text-[11px] font-mono text-muted-label">
                 {loadingGit
-                  ? "Syncing Git..."
+                  ? "Syncing…"
                   : liveCommits.length > 0
                     ? "Live GitHub"
                     : "Verified Snapshot"}
               </span>
             </div>
 
-            <ul className="divide-y divide-plum/10">
-              {displayedCommits.map((commit) => (
+            <ul className="space-y-2">
+              {displayedCommits.map((commit, index) => (
                 <li
-                  key={`${commit.repo}-${commit.sha}`}
-                  className="py-2.5 flex items-start justify-between gap-3 text-xs"
+                  key={commit.sha || `${commit.message}-${index}`}
+                  className="theme-card-soft rounded-xl px-3 py-2 flex items-start justify-between gap-3"
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="font-semibold text-body-dark truncate">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-body-dark truncate">
                       {commit.message}
                     </p>
-                    <p className="font-mono text-[11px] text-muted-label">
-                      {commit.repo} &middot; {commit.sha.slice(0, 7)}
+                    <p className="text-[11px] text-muted-label font-mono mt-0.5">
+                      {(commit.sha || "HEAD").slice(0, 7)}
+                      {commit.repo ? ` · ${commit.repo}` : ""}
+                      {commit.date
+                        ? ` · ${new Date(commit.date).toLocaleDateString()}`
+                        : ""}
                     </p>
                   </div>
                   {commit.url && (
@@ -277,8 +255,8 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
                       href={commit.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open commit ${commit.sha}`}
-                      className="shrink-0 text-plum hover:opacity-80 p-1"
+                      aria-label={`View commit ${commit.sha}`}
+                      className="text-plum hover:opacity-80 shrink-0 mt-0.5"
                     >
                       <HiArrowTopRightOnSquare className="h-4 w-4" />
                     </a>
@@ -287,16 +265,13 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
               ))}
             </ul>
 
-            <div className="pt-2 border-t border-plum/10 flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-label">Found a bug?</span>
-              <button
-                type="button"
-                onClick={onReportIssue}
-                className="text-xs font-bold text-plum hover:underline cursor-pointer"
-              >
-                Open Support Ticket &rarr;
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onReportIssue}
+              className="w-full imlaa-btn-secondary min-h-11 text-xs font-bold"
+            >
+              Spot a bug? Open a private support ticket →
+            </button>
           </section>
         </div>
       </div>

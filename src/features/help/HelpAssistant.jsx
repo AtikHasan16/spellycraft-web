@@ -448,7 +448,16 @@ export default function HelpAssistant() {
     setOpen(false);
   }, [location.pathname]);
 
-  if (loading || !isAuthenticated || location.pathname === "/help") return null;
+  const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
+  if (
+    loading ||
+    !isAuthenticated ||
+    normalizedPath === "/help" ||
+    normalizedPath === "/workspace/admin" ||
+    normalizedPath === "/admin"
+  ) {
+    return null;
+  }
 
   function openAssistant() {
     if (window.matchMedia("(max-width: 767px)").matches) {

@@ -498,13 +498,13 @@ export default function DashboardPage() {
       {/* 2. Speedometer Visual Telemetry Showcase             */}
       {/* ==================================================== */}
       {loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <SkeletonStat />
           <SkeletonStat />
           <SkeletonStat />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* Dial 1: Lexical Mastery Speedometer */}
           <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
             <div className="flex items-center justify-between">

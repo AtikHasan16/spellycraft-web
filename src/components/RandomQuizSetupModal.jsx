@@ -23,13 +23,13 @@ export default function RandomQuizSetupModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-9999 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-9999 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-backdrop-fade"
       onClick={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
     >
       <div
-        className="imlaa-card w-full max-w-md p-6 bg-white border border-plum/20 shadow-2xl space-y-6 my-auto"
+        className="imlaa-card animate-modal-pop w-full max-w-md p-6 bg-white border border-plum/20 shadow-2xl space-y-6 my-auto"
         onClick={(event) => event.stopPropagation()}
       >
         <h3 className="text-2xl font-black text-body-dark">{title}</h3>
@@ -38,13 +38,13 @@ export default function RandomQuizSetupModal({
           <label className="text-xs font-bold uppercase tracking-wider text-muted-label block mb-2">
             {questionLabel}
           </label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[10, 20, 50].map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => onQuantityChange(value)}
-                className={`py-2 rounded-xl font-bold border transition ${
+                className={`min-h-11 py-2 rounded-xl font-bold border transition cursor-pointer ${
                   quantity === value
                     ? "bg-plum text-white border-plum"
                     : "border-plum/20 text-body-dark hover:bg-plum/5"
@@ -60,13 +60,13 @@ export default function RandomQuizSetupModal({
           <label className="text-xs font-bold uppercase tracking-wider text-muted-label block mb-2">
             Timer Limit
           </label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {TIMER_OPTIONS.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 onClick={() => onTimerChange(option.value)}
-                className={`py-2 rounded-xl font-bold border transition ${
+                className={`min-h-11 py-2 rounded-xl font-bold border transition cursor-pointer ${
                   timerMinutes === option.value
                     ? "bg-plum text-white border-plum"
                     : "border-plum/20 text-body-dark hover:bg-plum/5"

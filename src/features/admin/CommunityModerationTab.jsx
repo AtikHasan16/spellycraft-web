@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   HiBugAnt,
+  HiChatBubbleLeftRight,
   HiCheckCircle,
   HiGlobeAlt,
   HiInbox,
   HiLightBulb,
-  HiLockClosed,
   HiMagnifyingGlass,
 } from "react-icons/hi2";
 import {
   listAdminTickets,
+  listTicketMessageSummaries,
   reviewCommunityTicket,
 } from "../../services/communityService";
 import { showSuccessToast } from "../../utils/sweetalert";
-import TicketChatDrawer from "../community/TicketChatDrawer";
+import TicketConversationPanel from "../community/TicketConversationPanel";
 import CommunityAttributionPanel from "./CommunityAttributionPanel";
 
 const TICKET_STATUSES = ["pending", "active", "resolved", "closed"];
@@ -33,7 +34,8 @@ function ErrorMessage({ children }) {
   ) : null;
 }
 
-function TicketPreviewPane({ ticket, onReviewed, onOpenChat }) {
+function TicketPreviewPane({ ticket, summary, onReviewed, onMessageSent }) {
+  const [rightTab, setRightTab] = useState("review");
   const [status, setStatus] = useState(ticket.status);
   const [isPublic, setIsPublic] = useState(Boolean(ticket.is_public));
   const [note, setNote] = useState(ticket.resolution_note || "");
@@ -48,11 +50,11 @@ function TicketPreviewPane({ ticket, onReviewed, onOpenChat }) {
   }, [ticket]);
 
   const isBug = ticket.request_type === "bug";
-  const isOpenTicket = ticket.status === "pending" || ticket.status === "active";
   const badge = STATUS_BADGE[ticket.status] || {
     label: ticket.status,
     cls: "bg-plum/10 text-plum border-plum/20",
   };
+  const msgCount = summary?.message_count || 0;
 
   const save = async () => {
     setBusy(true);
@@ -80,8 +82,8 @@ function TicketPreviewPane({ ticket, onReviewed, onOpenChat }) {
       className="animate-tab-enter flex h-full min-h-0 flex-col justify-between"
       aria-label={`Ticket preview: ${ticket.title}`}
     >
-      {/* Sticky Detail Header */}
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-plum/10 px-4 py-3.5 sm:px-5 shrink-0">
+      {/* Top Preview Mode Switcher & Ticket Header */}
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-plum/10 px-4 py-3 sm:px-5 shrink-0">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
             <span
@@ -94,7 +96,7 @@ function TicketPreviewPane({ ticket, onReviewed, onOpenChat }) {
               {isBug ? <HiBugAnt className="h-3 w-3" aria-hidden="true" /> : <HiLightBulb className="h-3 w-3" aria-hidden="true" />}
               <span>{isBug ? "Bug / Support" : "Feature Idea"}</span>
             </span>
-            <span className={`rounded-full border px-2.5 py-0.5 ${badge.cls}`}>
+            <span className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 ${badge.cls}`}>
               {badge.label}
             </span>
             <span className="rounded-full border border-plum/15 px-2.5 py-0.5 text-muted-label">
@@ -104,167 +106,206 @@ function TicketPreviewPane({ ticket, onReviewed, onOpenChat }) {
               REQ-{String(ticket.id).slice(0, 8).toUpperCase()}
             </span>
           </div>
-          <h2 className="text-lg font-black text-body-dark leading-snug">
+          <h2 className="text-base sm:text-lg font-black text-body-dark leading-snug">
             {ticket.title}
           </h2>
-          <p className="text-xs text-muted-label">
-            Submitted{" "}
-            <time dateTime={ticket.created_at}>
-              {new Date(ticket.created_at).toLocaleString([], {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
-            </time>
-            {ticket.public_display_name ? ` · Public name: ${ticket.public_display_name}` : ""}
-          </p>
         </div>
 
-        {isOpenTicket && (
+        {/* Inline Toggle: Details/Moderation vs Encrypted Messages */}
+        <div className="theme-card-soft inline-flex rounded-xl p-1 gap-1 shrink-0">
           <button
             type="button"
-            onClick={() => onOpenChat(ticket)}
-            className="imlaa-btn-secondary min-h-11 shrink-0 gap-2 px-3.5 text-xs font-bold"
+            onClick={() => setRightTab("review")}
+            className={`min-h-10 rounded-lg px-3 text-xs font-bold transition cursor-pointer ${
+              rightTab === "review"
+                ? "bg-plum text-white shadow-xs"
+                : "text-muted-label hover:text-body-dark"
+            }`}
           >
-            <HiLockClosed className="h-3.5 w-3.5 text-plum" aria-hidden="true" />
-            <span>Message Reporter</span>
+            Details &amp; Review
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => setRightTab("messages")}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition cursor-pointer ${
+              rightTab === "messages"
+                ? "bg-plum text-white shadow-xs"
+                : "text-muted-label hover:text-body-dark"
+            }`}
+          >
+            <HiChatBubbleLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Messages ({msgCount})</span>
+          </button>
+        </div>
       </header>
 
-      {/* Internally Scrollable Detail + Moderation Body */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-5 space-y-4">
-        <div className="space-y-1.5">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
-            Ticket Description
-          </h3>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-body-dark">
-            {ticket.description}
-          </p>
-        </div>
+      {rightTab === "messages" ? (
+        <TicketConversationPanel
+          ticket={ticket}
+          viewerRole="admin"
+          showProfileDetails={false}
+          onMessageSent={onMessageSent}
+          className="flex-1 min-h-0"
+        />
+      ) : (
+        <>
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-5 space-y-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-muted-label">
+                <span className="font-bold uppercase tracking-wider">Ticket Description</span>
+                <time dateTime={ticket.created_at}>
+                  {new Date(ticket.created_at).toLocaleString([], {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </time>
+              </div>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-body-dark">
+                {ticket.description}
+              </p>
+            </div>
 
-        {isBug && (
-          <dl className="grid gap-2.5 sm:grid-cols-3 text-xs">
-            <div className="theme-card-soft rounded-xl border border-plum/15 p-3">
-              <dt className="font-bold text-body-dark">Steps to Reproduce</dt>
-              <dd className="mt-1 whitespace-pre-line leading-relaxed text-muted-label">
-                {ticket.steps_to_reproduce || "—"}
-              </dd>
-            </div>
-            <div className="theme-card-soft rounded-xl border border-plum/15 p-3">
-              <dt className="font-bold text-body-dark">Expected</dt>
-              <dd className="mt-1 whitespace-pre-line leading-relaxed text-muted-label">
-                {ticket.expected_behavior || "—"}
-              </dd>
-            </div>
-            <div className="theme-card-soft rounded-xl border border-plum/15 p-3">
-              <dt className="font-bold text-body-dark">Actual</dt>
-              <dd className="mt-1 whitespace-pre-line leading-relaxed text-muted-label">
-                {ticket.actual_behavior || "—"}
-              </dd>
-            </div>
-          </dl>
-        )}
+            {isBug && (
+              <dl className="grid gap-2.5 sm:grid-cols-3 text-xs">
+                <div className="theme-card-soft rounded-xl border border-plum/15 p-3">
+                  <dt className="font-bold text-body-dark">Steps to Reproduce</dt>
+                  <dd className="mt-1 whitespace-pre-line leading-relaxed text-muted-label">
+                    {ticket.steps_to_reproduce || "—"}
+                  </dd>
+                </div>
+                <div className="theme-card-soft rounded-xl border border-plum/15 p-3">
+                  <dt className="font-bold text-body-dark">Expected</dt>
+                  <dd className="mt-1 whitespace-pre-line leading-relaxed text-muted-label">
+                    {ticket.expected_behavior || "—"}
+                  </dd>
+                </div>
+                <div className="theme-card-soft rounded-xl border border-plum/15 p-3">
+                  <dt className="font-bold text-body-dark">Actual</dt>
+                  <dd className="mt-1 whitespace-pre-line leading-relaxed text-muted-label">
+                    {ticket.actual_behavior || "—"}
+                  </dd>
+                </div>
+              </dl>
+            )}
 
-        {(ticket.affected_page || ticket.related_url) && (
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            {ticket.affected_page && (
-              <span className="theme-card-soft rounded-lg border border-plum/15 px-2.5 py-1 text-muted-label">
-                <strong className="text-body-dark">Page/Device:</strong> {ticket.affected_page}
+            {(ticket.affected_page || ticket.related_url) && (
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                {ticket.affected_page && (
+                  <span className="theme-card-soft rounded-lg border border-plum/15 px-2.5 py-1 text-muted-label">
+                    <strong className="text-body-dark">Page/Device:</strong> {ticket.affected_page}
+                  </span>
+                )}
+                {ticket.related_url && (
+                  <a
+                    className="font-semibold text-plum underline"
+                    href={ticket.related_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open related URL
+                  </a>
+                )}
+              </div>
+            )}
+
+            <div className="theme-card-soft space-y-3 rounded-2xl border border-plum/15 p-3.5 sm:p-4">
+              <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+                <label className="block text-xs font-bold uppercase tracking-wider text-muted-label">
+                  Review Status
+                  <select
+                    value={status}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setStatus(next);
+                      if (next === "pending") setIsPublic(false);
+                    }}
+                    className="imlaa-input mt-1.5 min-h-11 text-sm font-semibold normal-case text-body-dark"
+                  >
+                    {TICKET_STATUSES.map((value) => (
+                      <option key={value} value={value}>
+                        {STATUS_BADGE[value]?.label || value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="flex min-h-11 items-center gap-2.5 rounded-xl border border-plum/15 px-3 py-2 text-xs sm:text-sm font-semibold text-body-dark cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={status === "pending" ? false : isPublic}
+                    disabled={status === "pending"}
+                    onChange={(event) => setIsPublic(event.target.checked)}
+                    className="h-4 w-4 rounded accent-plum shrink-0"
+                  />
+                  <span>Publish to community board</span>
+                </label>
+              </div>
+
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted-label">
+                Resolution / moderator note
+                <textarea
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  maxLength={2000}
+                  rows={2}
+                  placeholder="Visible on ticket resolution card once saved..."
+                  className="imlaa-input mt-1.5 resize-y text-sm font-normal normal-case text-body-dark"
+                />
+              </label>
+
+              <ErrorMessage>{error}</ErrorMessage>
+            </div>
+          </div>
+
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-plum/10 px-4 py-3 sm:px-5 shrink-0">
+            <div className="flex items-center gap-1.5 text-xs text-muted-label">
+              <HiGlobeAlt className="h-4 w-4 text-plum" aria-hidden="true" />
+              <span>
+                {ticket.is_public ? "Published on public board" : "Private to reporter & admins"}
               </span>
-            )}
-            {ticket.related_url && (
-              <a
-                className="font-semibold text-plum underline"
-                href={ticket.related_url}
-                target="_blank"
-                rel="noopener noreferrer"
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setRightTab("messages")}
+                className="imlaa-btn-secondary min-h-11 gap-1.5 px-3.5 text-xs font-bold"
               >
-                Open related URL
-              </a>
-            )}
-          </div>
-        )}
-
-        <div className="theme-card-soft space-y-3 rounded-2xl border border-plum/15 p-3.5 sm:p-4">
-          <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
-            <label className="block text-xs font-bold uppercase tracking-wider text-muted-label">
-              Review Status
-              <select
-                value={status}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  setStatus(next);
-                  if (next === "pending") setIsPublic(false);
-                }}
-                className="imlaa-input mt-1.5 min-h-11 text-sm font-semibold normal-case text-body-dark"
+                <HiChatBubbleLeftRight className="h-3.5 w-3.5 text-plum" aria-hidden="true" />
+                <span>Reply ({msgCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={save}
+                disabled={busy}
+                className="imlaa-btn-primary min-h-11 gap-1.5 px-4 text-xs sm:text-sm font-bold disabled:opacity-50"
               >
-                {TICKET_STATUSES.map((value) => (
-                  <option key={value} value={value}>
-                    {STATUS_BADGE[value]?.label || value}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex min-h-11 items-center gap-2.5 rounded-xl border border-plum/15 px-3 py-2 text-xs sm:text-sm font-semibold text-body-dark cursor-pointer">
-              <input
-                type="checkbox"
-                checked={status === "pending" ? false : isPublic}
-                disabled={status === "pending"}
-                onChange={(event) => setIsPublic(event.target.checked)}
-                className="h-4 w-4 rounded accent-plum shrink-0"
-              />
-              <span>Publish to community board</span>
-            </label>
-          </div>
-
-          <label className="block text-xs font-bold uppercase tracking-wider text-muted-label">
-            Resolution / moderator note
-            <textarea
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              maxLength={2000}
-              rows={2}
-              placeholder="Visible on ticket resolution card once saved..."
-              className="imlaa-input mt-1.5 resize-y text-sm font-normal normal-case text-body-dark"
-            />
-          </label>
-
-          <ErrorMessage>{error}</ErrorMessage>
-        </div>
-      </div>
-
-      {/* Sticky Footer Action Bar */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-plum/10 px-4 py-3 sm:px-5 shrink-0">
-        <div className="flex items-center gap-1.5 text-xs text-muted-label">
-          <HiGlobeAlt className="h-4 w-4 text-plum" aria-hidden="true" />
-          <span>
-            {ticket.is_public ? "Published on public board" : "Private to reporter & admins"}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={save}
-          disabled={busy}
-          className="imlaa-btn-primary min-h-11 gap-2 px-5 text-xs sm:text-sm font-bold disabled:opacity-50"
-        >
-          <HiCheckCircle className="h-4 w-4" aria-hidden="true" />
-          <span>{busy ? "Saving…" : "Save Review"}</span>
-        </button>
-      </footer>
+                <HiCheckCircle className="h-4 w-4" aria-hidden="true" />
+                <span>{busy ? "Saving…" : "Save Review"}</span>
+              </button>
+            </div>
+          </footer>
+        </>
+      )}
     </article>
   );
 }
 
-export default function CommunityModerationTab() {
+export default function CommunityModerationTab({
+  initialSelectedTicketId = null,
+  onTicketsLoaded,
+}) {
   const [subView, setSubView] = useState("tickets");
   const [allTickets, setAllTickets] = useState([]);
+  const [summaries, setSummaries] = useState({});
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(initialSelectedTicketId);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeChatTicket, setActiveChatTicket] = useState(null);
+
+  useEffect(() => {
+    if (initialSelectedTicketId) setSelectedId(initialSelectedTicketId);
+  }, [initialSelectedTicketId]);
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
@@ -272,17 +313,39 @@ export default function CommunityModerationTab() {
     try {
       const data = await listAdminTickets({ status: "all" });
       setAllTickets(data || []);
+      onTicketsLoaded?.(data || []);
+      if (data?.length > 0) {
+        const map = await listTicketMessageSummaries(data.map((t) => t.id));
+        setSummaries(map);
+      } else {
+        setSummaries({});
+      }
     } catch (loadError) {
       console.error("Could not load community requests for moderation:", loadError);
       setError(loadError.message || "Community requests could not be loaded.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onTicketsLoaded]);
 
   useEffect(() => {
     loadTickets();
   }, [loadTickets]);
+
+  const handleMessageSent = (ticketId, item) => {
+    if (!item) return;
+    setSummaries((prev) => ({
+      ...prev,
+      [ticketId]: {
+        ticket_id: ticketId,
+        last_body: String(item.body || "").slice(0, 240),
+        last_sender_role: item.sender_role || "admin",
+        last_created_at: item.created_at || new Date().toISOString(),
+        last_is_mine: true,
+        message_count: (prev[ticketId]?.message_count || 0) + 1,
+      },
+    }));
+  };
 
   const counts = useMemo(
     () => ({
@@ -300,11 +363,12 @@ export default function CommunityModerationTab() {
     return allTickets.filter((ticket) => {
       if (statusFilter !== "all" && ticket.status !== statusFilter) return false;
       if (!query) return true;
-      return `${ticket.title} ${ticket.description} ${ticket.category} REQ-${ticket.id}`
+      const lastBody = summaries[ticket.id]?.last_body || "";
+      return `${ticket.title} ${ticket.description} ${ticket.category} REQ-${ticket.id} ${lastBody}`
         .toLowerCase()
         .includes(query);
     });
-  }, [allTickets, searchQuery, statusFilter]);
+  }, [allTickets, searchQuery, statusFilter, summaries]);
 
   useEffect(() => {
     if (filteredTickets.length === 0) {
@@ -355,7 +419,7 @@ export default function CommunityModerationTab() {
 
   return (
     <div className="flex h-full min-h-0 flex-col lg:grid lg:grid-cols-12 gap-3.5">
-      {/* Left Master Queue */}
+      {/* Left Queue with Recent Message Preview inside each Ticket Card */}
       <section
         aria-label="Support and feature ticket queue"
         className="theme-card flex min-h-80 lg:col-span-5 lg:min-h-0 flex-col overflow-hidden rounded-2xl border border-plum/15"
@@ -369,9 +433,10 @@ export default function CommunityModerationTab() {
                 aria-hidden="true"
               />
               <input
+                aria-label="Search tickets or recent messages"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search title, category, REQ ID…"
+                placeholder="Search tickets or replies…"
                 className="imlaa-input min-h-11 pl-9 text-xs sm:text-sm"
               />
             </label>
@@ -425,7 +490,7 @@ export default function CommunityModerationTab() {
 
           {loading ? (
             <p role="status" className="p-6 text-center text-xs text-muted-label">
-              Loading tickets…
+              Loading tickets &amp; recent messages…
             </p>
           ) : filteredTickets.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 p-8 text-center">
@@ -443,6 +508,7 @@ export default function CommunityModerationTab() {
                 label: ticket.status,
                 cls: "bg-plum/10 text-plum border-plum/20",
               };
+              const summary = summaries[ticket.id];
 
               return (
                 <button
@@ -490,13 +556,31 @@ export default function CommunityModerationTab() {
                     {ticket.title}
                   </p>
 
-                  <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-label">
-                    <span className="truncate">{ticket.description}</span>
-                    <span className="shrink-0 text-[10px] font-semibold">
-                      {ticket.category}
-                      {ticket.is_public ? " · Public" : ""}
-                    </span>
-                  </div>
+                  {summary?.last_body ? (
+                    <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-plum/6 px-2 py-1 text-[11px]">
+                      <span className="truncate text-muted-label">
+                        <strong className="text-body-dark">
+                          {summary.last_is_mine
+                            ? "You"
+                            : summary.last_sender_role === "admin"
+                              ? "Admin"
+                              : "Reporter"}
+                          :
+                        </strong>{" "}
+                        {summary.last_body}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] font-bold text-plum">
+                        {summary.message_count}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted-label">
+                      <span className="truncate">{ticket.description}</span>
+                      <span className="shrink-0 text-[10px] font-semibold">
+                        {ticket.category}
+                      </span>
+                    </div>
+                  )}
                 </button>
               );
             })
@@ -504,7 +588,7 @@ export default function CommunityModerationTab() {
         </div>
       </section>
 
-      {/* Right Live Ticket Preview */}
+      {/* Right Live Ticket Preview + Inline Encrypted Reply */}
       <section
         aria-label="Selected ticket detail preview"
         className="theme-card flex min-h-96 lg:col-span-7 lg:min-h-0 flex-col overflow-hidden rounded-2xl border border-plum/15"
@@ -512,8 +596,9 @@ export default function CommunityModerationTab() {
         {selectedTicket ? (
           <TicketPreviewPane
             ticket={selectedTicket}
+            summary={summaries[selectedTicket.id]}
             onReviewed={loadTickets}
-            onOpenChat={setActiveChatTicket}
+            onMessageSent={handleMessageSent}
           />
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
@@ -525,13 +610,6 @@ export default function CommunityModerationTab() {
           </div>
         )}
       </section>
-
-      <TicketChatDrawer
-        isOpen={Boolean(activeChatTicket)}
-        ticket={activeChatTicket}
-        viewerRole="admin"
-        onClose={() => setActiveChatTicket(null)}
-      />
     </div>
   );
 }
