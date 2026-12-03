@@ -2,7 +2,7 @@ import { supabase } from "../services/supabaseClient";
 import { checkEmailAuthProvider } from "./authService";
 
 export function usePasswordReset({ setError, setUser, setRole, syncProfile }) {
-  const sendPasswordResetEmail = async (rawEmail) => {
+  const sendPasswordResetEmail = async (rawEmail, captchaToken) => {
     setError(null);
     const cleanEmail = String(rawEmail || "").trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes("@")) {
@@ -26,7 +26,7 @@ export function usePasswordReset({ setError, setUser, setRole, syncProfile }) {
           : (import.meta.env?.VITE_FRONTEND_URL || "https://www.spellycraft.com");
       const { error: resetErr } = await supabase.auth.resetPasswordForEmail(
         cleanEmail,
-        { redirectTo: `${origin}/reset-password` },
+        { redirectTo: `${origin}/reset-password`, captchaToken },
       );
       if (resetErr) throw resetErr;
       return {

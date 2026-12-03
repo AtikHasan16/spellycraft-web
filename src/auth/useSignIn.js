@@ -33,7 +33,7 @@ export function useSignIn({ setError, setUser, setRole, syncProfile }) {
     }
   };
 
-  const signInWithEmail = async (email, password) => {
+  const signInWithEmail = async (email, password, captchaToken) => {
     setError(null);
     const cleanEmail = String(email || "").trim().toLowerCase();
     const existing = await checkEmailAuthProvider(cleanEmail);
@@ -48,6 +48,7 @@ export function useSignIn({ setError, setUser, setRole, syncProfile }) {
       const { data, error: authErr } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
+        options: { captchaToken },
       });
       if (authErr) {
         if (
@@ -85,7 +86,7 @@ export function useSignIn({ setError, setUser, setRole, syncProfile }) {
     }
   };
 
-  const signUpWithEmail = async (email, password, fullName) => {
+  const signUpWithEmail = async (email, password, fullName, captchaToken) => {
     setError(null);
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanName = String(fullName || "").trim();
@@ -114,7 +115,10 @@ export function useSignIn({ setError, setUser, setRole, syncProfile }) {
       const { data, error: authErr } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
-        options: { data: { full_name: cleanName, name: cleanName } },
+        options: {
+          data: { full_name: cleanName, name: cleanName },
+          captchaToken,
+        },
       });
       if (authErr) {
         const lowerMessage = authErr.message?.toLowerCase() || "";
