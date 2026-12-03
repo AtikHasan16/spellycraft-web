@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   isThemePreference,
   resolveColorScheme,
@@ -46,13 +47,32 @@ export function ThemeProvider({ children }) {
 
   const setTheme = (nextTheme) => {
     if (!isThemePreference(nextTheme)) return;
-    setThemeState(nextTheme);
-    applyTheme(nextTheme);
     try {
       window.localStorage.setItem(THEME_PREFERENCE_KEY, nextTheme);
     } catch {
       // The current tab still applies the choice when browser storage is unavailable.
     }
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+    if (
+      typeof document !== "undefined" &&
+      typeof document.startViewTransition === "function" &&
+      !prefersReducedMotion
+    ) {
+      document.startViewTransition(() => {
+        flushSync(() => {
+          setThemeState(nextTheme);
+        });
+        applyTheme(nextTheme);
+      });
+      return;
+    }
+
+    setThemeState(nextTheme);
+    applyTheme(nextTheme);
   };
 
   const value = useMemo(() => ({ theme, setTheme }), [theme]);

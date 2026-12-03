@@ -18,7 +18,7 @@ export default function SpeedometerGauge({
     <div className="flex flex-col items-center">
       <svg
         viewBox="0 0 220 132"
-        className="w-full max-w-[230px] overflow-visible"
+        className="w-full max-w-57.5 overflow-visible"
         role="img"
         aria-label={`${label}: ${valueText ?? `${clamped}%`}`}
       >

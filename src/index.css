@@ -346,6 +346,22 @@ html {
     animation: tabEnter 185ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  @keyframes heroKenBurns {
+    0% {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    50% {
+      transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+    }
+    100% {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+  }
+
+  .animate-hero-kenburns {
+    animation: heroKenBurns 22s ease-in-out infinite;
+  }
+
   /* Smooth slide & fade transition */
   @keyframes imlaaSlideIn {
     from {
@@ -375,6 +391,34 @@ html {
 
   .animate-support-panel-enter {
     animation: supportPanelEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes backdropFade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-backdrop-fade {
+    animation: backdropFade 170ms ease-out both;
+  }
+
+  @keyframes modalPopIn {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.968);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .animate-modal-pop {
+    animation: modalPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* Flashcard & word deck swipe transitions (crisp directional entrance) */
@@ -855,15 +899,50 @@ body {
   animation: landing-error-pulse 2.4s ease-in-out infinite;
 }
 
+@keyframes themePeelTopRight {
+  from {
+    clip-path: circle(0% at 95% 4%);
+  }
+  to {
+    clip-path: circle(155% at 95% 4%);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: themePeelTopRight 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body {
+  transition: background-color 280ms ease, color 220ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
   .landing-corrected-word,
   .animate-support-panel-enter,
+  .animate-backdrop-fade,
+  .animate-modal-pop,
   .animate-page-enter,
   .animate-tab-enter,
+  .animate-hero-kenburns,
   .animate-slide-up,
   .animate-card-next,
   .animate-card-prev,

@@ -14,14 +14,23 @@ import NotificationBell from "../components/admin/NotificationBell";
 import { countNewVolunteerApplications } from "../services/volunteerService";
 import { useModalEffects } from "../hooks/useModalEffects";
 import {
-  HiUsers,
-  HiArrowPath,
   HiArrowDownTray,
-  HiSignal,
-  HiSparkles,
+  HiArrowPath,
+  HiChatBubbleLeftRight,
+  HiCpuChip,
+  HiHandRaised,
+  HiShieldCheck,
+  HiUsers,
 } from "react-icons/hi2";
 import { showConfirmModal, showSuccessToast, showErrorAlert } from "../utils/sweetalert";
 import { exportAuditReportPDF } from "../utils/exportReportPdf";
+
+const ADMIN_NAV_ITEMS = [
+  { id: "overview", label: "Overview", hint: "Users & audit", icon: HiUsers },
+  { id: "community", label: "Community", hint: "Tickets & board", icon: HiChatBubbleLeftRight },
+  { id: "ai-usage", label: "AI Usage", hint: "Tokens & errors", icon: HiCpuChip },
+  { id: "volunteer", label: "Volunteers", hint: "Applications", icon: HiHandRaised },
+];
 
 export default function AdminDashboardPage() {
   const { user, isSuperAdmin } = useAuth();
@@ -40,8 +49,6 @@ export default function AdminDashboardPage() {
     try {
       setNewVolunteerCount(await countNewVolunteerApplications());
     } catch {
-      // The volunteer table may not be provisioned yet; the tab and bell show
-      // their own setup guidance in that case.
       setNewVolunteerCount(0);
     }
   }, []);
@@ -76,7 +83,6 @@ export default function AdminDashboardPage() {
     }
 
     try {
-      // 1. Fetch user-specific audit & activity logs (Profile updates, uploads, role changes)
       const { data: logsData } = await supabase
         .from("audit_logs")
         .select("*")
@@ -89,7 +95,6 @@ export default function AdminDashboardPage() {
     }
 
     try {
-      // 2. Fetch words uploaded by this user
       const { data: userWords } = await supabase
         .from("vocabularies")
         .select("id, word, pos, bangla_meaning, topic, created_at")
@@ -136,7 +141,6 @@ export default function AdminDashboardPage() {
     fetchAuditData();
   }, [fetchAuditData]);
 
-  // Delete an uploaded word (Admin moderation)
   const handleDeleteUploadedWord = async (wordId, wordText) => {
     if (!isSuperAdmin) return;
     const res = await showConfirmModal({
@@ -157,7 +161,6 @@ export default function AdminDashboardPage() {
       setSelectedUserUploadedWords((prev) => prev.filter((w) => w.id !== wordId));
       showSuccessToast("Word Removed", `"${wordText}" deleted from database.`);
 
-      // Log deletion
       try {
         await recordAuditLog({
           userId: user?.id,
@@ -175,7 +178,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Delete single log entry
   const handleDeleteLog = async (logId) => {
     if (!isSuperAdmin) return;
     const res = await showConfirmModal({
@@ -199,7 +201,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Clear all audit logs
   const handleClearAllLogs = async () => {
     if (!isSuperAdmin) return;
     const res = await showConfirmModal({
@@ -223,7 +224,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Change user role (General / Admin) with audit tracking and accept/reject confirmation
   const handleUpdateRole = async (userId, userName, newRole) => {
     if (!isSuperAdmin) return;
     const roleLabel = newRole === "admin" ? "Platform Administrator" : "General Member";
@@ -271,188 +271,248 @@ export default function AdminDashboardPage() {
   const adminCount = auditUsers.filter((u) => u.role === "admin").length;
 
   return (
-    <div className="w-full flex flex-col space-y-8 animate-slide-up pb-12">
-      {/* Header with Export & Refresh Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-plum/15">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-body-dark tracking-tight">
-            Admin Dashboard
-          </h2>
-          <p className="text-xs sm:text-base text-muted-label mt-1">
-            Manage candidate access permissions, monitor live sessions, and audit security
-            events.
-          </p>
+    <div className="flex w-full flex-1 flex-col gap-3 lg:h-full lg:min-h-0 lg:overflow-hidden">
+      {/* Compact Single-Row Command Strip */}
+      <header className="theme-card flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-plum/15 px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <h1 className="text-base font-black tracking-tight text-body-dark sm:text-lg">
+            Admin Console
+          </h1>
+
+          <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold">
+            <span className="theme-card-soft inline-flex items-center gap-1.5 rounded-full border border-plum/15 px-2.5 py-1 text-body-dark">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+              <span>{auditStats.activeNowCount} online</span>
+            </span>
+            <span className="theme-card-soft rounded-full border border-plum/15 px-2.5 py-1 text-muted-label">
+              {auditStats.totalRegistered} users
+            </span>
+            <span className="theme-card-soft rounded-full border border-plum/15 px-2.5 py-1 text-plum font-bold">
+              {adminCount} admins
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:space-x-3 self-start sm:self-auto">
+        <div className="flex items-center gap-2">
           <NotificationBell onNavigate={setActiveTab} />
 
           <button
             type="button"
             onClick={fetchAuditData}
             title="Refresh Live Metrics"
-            className="imlaa-btn-secondary py-2 sm:py-2.5 px-3 sm:px-4 text-xs sm:text-base space-x-1.5 min-h-11"
+            className="imlaa-btn-secondary min-h-11 gap-1.5 px-3 text-xs sm:text-sm font-semibold"
           >
             <HiArrowPath
-              className={`w-4 h-4 sm:w-5 sm:h-5 ${loadingAudit ? "animate-spin" : ""}`}
+              className={`h-4 w-4 ${loadingAudit ? "animate-spin" : ""}`}
+              aria-hidden="true"
             />
-            <span>Refresh</span>
+            <span className="hidden sm:inline">Refresh</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportPDF}
-            className="imlaa-btn-primary py-2 sm:py-2.5 px-2 sm:px-4 text-xs sm:text-base space-x-1.5 shadow-sm min-h-11"
+            className="imlaa-btn-primary min-h-11 gap-1.5 px-3.5 text-xs sm:text-sm font-bold shadow-xs"
           >
-            <HiArrowDownTray className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>Export Report (PDF)</span>
+            <HiArrowDownTray className="h-4 w-4" aria-hidden="true" />
+            <span>Export PDF</span>
           </button>
         </div>
-      </div>
+      </header>
 
+      {/* Mobile / Tablet Compact Nav Strip */}
       <nav
         aria-label="Admin dashboard sections"
-        className="flex flex-wrap gap-2 border-b border-plum/15 pb-3"
+        className="flex flex-wrap gap-1.5 lg:hidden"
       >
-        {[
-          ["overview", "Overview"],
-          ["ai-usage", "AI Usage"],
-          ["community", "Community"],
-          ["volunteer", "Volunteer Requests"],
-        ].map(([tab, label]) => (
-          <button
-            key={tab}
-            type="button"
-            aria-current={activeTab === tab ? "page" : undefined}
-            onClick={() => setActiveTab(tab)}
-            className={`inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold ${
-              activeTab === tab
-                ? "bg-plum text-white"
-                : "border border-plum/20 bg-white text-plum hover:bg-plum/5"
-            }`}
-          >
-            {label}
-            {tab === "volunteer" && newVolunteerCount > 0 && (
-              <span
-                className={`ml-2 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                  activeTab === tab
-                    ? "bg-white text-plum"
-                    : "bg-rose-500 text-white"
-                }`}
-              >
-                {newVolunteerCount > 99 ? "99+" : newVolunteerCount}
-              </span>
-            )}
-          </button>
-        ))}
+        {ADMIN_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={active ? "page" : undefined}
+              onClick={() => setActiveTab(id)}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition cursor-pointer ${
+                active
+                  ? "bg-plum text-white shadow-xs"
+                  : "theme-card-soft border border-plum/15 text-muted-label hover:text-body-dark"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span>{label}</span>
+              {id === "volunteer" && newVolunteerCount > 0 && (
+                <span
+                  className={`ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black ${
+                    active ? "bg-white text-plum" : "bg-rose-500 text-white"
+                  }`}
+                >
+                  {newVolunteerCount > 99 ? "99+" : newVolunteerCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
 
-      {activeTab === "ai-usage" ? (
-        <AiUsageTab />
-      ) : activeTab === "community" ? (
-        <CommunityModerationTab />
-      ) : activeTab === "volunteer" ? (
-        <VolunteerRequestsTab onApplicationsChanged={refreshVolunteerCount} />
-      ) : (
-        <>
-          {/* ==================================================== */}
-          {/* 1. Live Overview Stats (Strict Platform Plum Family) */}
-          {/* ==================================================== */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {/* Metric 1: Currently Active Online */}
-            <div className="imlaa-card p-4 sm:p-6 border border-plum/20 bg-white flex items-center justify-between">
-              <div>
-                <div className="text-xs sm:text-sm uppercase tracking-wider text-muted-label font-bold mb-1">
-                  Currently Active Online
-                </div>
-                <div className="text-3xl sm:text-4xl font-black text-body-dark font-mono flex items-center space-x-3">
-                  <span>{auditStats.activeNowCount}</span>
-                  <span className="flex h-3 w-3 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                  </span>
-                </div>
-                <div className="text-xs sm:text-sm text-muted-label mt-1">
-                  Candidates in active session
-                </div>
+      {/* Wide Dashboard Canvas + Smooth Right Navigation Rail */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 lg:flex-row">
+        <div
+          key={activeTab}
+          className="animate-tab-enter flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-hidden"
+        >
+          {activeTab === "ai-usage" ? (
+            <div className="min-h-0 flex-1 lg:overflow-y-auto pr-0.5">
+              <AiUsageTab />
+            </div>
+          ) : activeTab === "community" ? (
+            <CommunityModerationTab />
+          ) : activeTab === "volunteer" ? (
+            <div className="min-h-0 flex-1 lg:overflow-y-auto pr-0.5">
+              <VolunteerRequestsTab onApplicationsChanged={refreshVolunteerCount} />
+            </div>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col gap-3.5">
+              {/* Mobile-only compact telemetry strip */}
+              <div className="grid grid-cols-3 gap-2 sm:hidden">
+                {[
+                  ["Online", auditStats.activeNowCount],
+                  ["Users", auditStats.totalRegistered],
+                  ["Admins", adminCount],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="theme-card rounded-xl border border-plum/15 p-2.5 text-center"
+                  >
+                    <div className="text-[10px] font-bold uppercase text-muted-label">
+                      {label}
+                    </div>
+                    <div className="text-lg font-black text-body-dark font-mono">
+                      {value}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-plum/10 text-plum flex items-center justify-center shrink-0">
-                <HiSignal className="w-6 h-6 sm:w-7 sm:h-7" />
+
+              <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 xl:grid-cols-12">
+                <div className="min-h-0 rounded-2xl xl:col-span-7 lg:overflow-y-auto pr-0.5">
+                  <UserDirectory
+                    users={auditUsers}
+                    generalCount={generalCount}
+                    adminCount={adminCount}
+                    onOpenUser={handleOpenUserDetail}
+                    onUpdateRole={handleUpdateRole}
+                    canManageRoles={isSuperAdmin}
+                  />
+                </div>
+                <div className="min-h-0 rounded-2xl xl:col-span-5 lg:overflow-y-auto pr-0.5">
+                  <AuditLogTable
+                    logs={auditLogs}
+                    onClear={handleClearAllLogs}
+                    onDelete={handleDeleteLog}
+                    canDelete={isSuperAdmin}
+                  />
+                </div>
               </div>
             </div>
+          )}
+        </div>
 
-            {/* Metric 2: Admin Members */}
-            <div className="imlaa-card p-4 sm:p-6 border border-plum/20 bg-white flex items-center justify-between">
-              <div>
-                <div className="text-xs sm:text-sm uppercase tracking-wider text-muted-label font-bold mb-1">
-                  Platform Admins
-                </div>
-                <div className="text-3xl sm:text-4xl font-black text-plum font-mono">
-                  {adminCount}
-                </div>
-                <div className="text-xs sm:text-sm text-muted-label mt-1">
-                  {adminCount} Administrator{adminCount === 1 ? "" : "s"} with authority
-                </div>
-              </div>
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-plum/10 text-plum flex items-center justify-center shrink-0">
-                <HiSparkles className="w-6 h-6 sm:w-7 sm:h-7" />
-              </div>
+        {/* Right-Side Vertical Navigation Rail (Desktop) */}
+        <aside
+          aria-label="Admin section navigation"
+          className="theme-card hidden w-92 shrink-0 flex-col justify-between rounded-2xl border border-plum/15 p-3 lg:flex xl:w-60"
+        >
+          <div className="space-y-2">
+            <p className="px-2 text-[10px] font-black uppercase tracking-[0.16em] text-muted-label">
+              Admin Workspace
+            </p>
+            <nav className="flex flex-col gap-1.5" aria-label="Admin rail links">
+              {ADMIN_NAV_ITEMS.map(({ id, label, hint, icon: Icon }) => {
+                const active = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setActiveTab(id)}
+                    className={`group flex min-h-12 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all cursor-pointer ${
+                      active
+                        ? "bg-plum text-white shadow-sm"
+                        : "text-body-dark hover:bg-plum/8"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition ${
+                        active
+                          ? "bg-white/15 text-white"
+                          : "bg-plum/10 text-plum group-hover:bg-plum/15"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-extrabold">
+                        {label}
+                      </span>
+                      <span
+                        className={`block truncate text-[10px] ${
+                          active ? "text-white/80" : "text-muted-label"
+                        }`}
+                      >
+                        {hint}
+                      </span>
+                    </span>
+                    {id === "volunteer" && newVolunteerCount > 0 && (
+                      <span
+                        className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black ${
+                          active
+                            ? "bg-[#f8f5f6] text-[#171316]"
+                            : "bg-rose-500 text-white"
+                        }`}
+                      >
+                        {newVolunteerCount > 99 ? "99+" : newVolunteerCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="theme-card-soft space-y-2 rounded-xl border border-plum/15 p-3 text-xs">
+            <div className="flex items-center gap-1.5 font-extrabold text-plum">
+              <HiShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{isSuperAdmin ? "Super Admin" : "Administrator"}</span>
             </div>
-
-            {/* Metric 3: Total Registered Candidates */}
-            <div className="imlaa-card p-4 sm:p-6 border border-plum/20 bg-white flex items-center justify-between sm:col-span-2 lg:col-span-1">
+            <div className="grid grid-cols-2 gap-1.5 text-[11px] text-muted-label">
               <div>
-                <div className="text-xs sm:text-sm uppercase tracking-wider text-muted-label font-bold mb-1">
-                  Total Candidates
-                </div>
-                <div className="text-3xl sm:text-4xl font-black text-body-dark font-mono">
-                  {auditStats.totalRegistered}
-                </div>
-                <div className="text-xs sm:text-sm text-muted-label mt-1">
-                  {generalCount} Free members in registry
-                </div>
+                <div className="font-bold text-body-dark font-mono">{generalCount}</div>
+                <div>Free tier</div>
               </div>
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-plum/10 text-plum flex items-center justify-center shrink-0">
-                <HiUsers className="w-6 h-6 sm:w-7 sm:h-7" />
+              <div>
+                <div className="font-bold text-body-dark font-mono">{auditLogs.length}</div>
+                <div>Audit events</div>
               </div>
             </div>
           </div>
+        </aside>
+      </div>
 
-          {/* ==================================================== */}
-          {/* 2. User Directory & Audit Logs */}
-          {/* ==================================================== */}
-
-          <UserDirectory
-            users={auditUsers}
-            generalCount={generalCount}
-            adminCount={adminCount}
-            onOpenUser={handleOpenUserDetail}
-            onUpdateRole={handleUpdateRole}
-            canManageRoles={isSuperAdmin}
-          />
-
-          <AuditLogTable
-            logs={auditLogs}
-            onClear={handleClearAllLogs}
-            onDelete={handleDeleteLog}
-            canDelete={isSuperAdmin}
-          />
-          <UserInspector
-            user={selectedUser}
-            metrics={selectedUserMetrics}
-            loadingMetrics={loadingMetrics}
-            logs={selectedUserLogs}
-            uploadedWords={selectedUserUploadedWords}
-            loadingLogs={loadingUserLogs}
-            auditLogs={auditLogs}
-            onClose={() => setSelectedUser(null)}
-            onUpdateRole={handleUpdateRole}
-            canManageRoles={isSuperAdmin}
-            onDeleteUploadedWord={handleDeleteUploadedWord}
-            canDelete={isSuperAdmin}
-          />
-        </>
-      )}
+      <UserInspector
+        user={selectedUser}
+        metrics={selectedUserMetrics}
+        loadingMetrics={loadingMetrics}
+        logs={selectedUserLogs}
+        uploadedWords={selectedUserUploadedWords}
+        loadingLogs={loadingUserLogs}
+        auditLogs={auditLogs}
+        onClose={() => setSelectedUser(null)}
+        onUpdateRole={handleUpdateRole}
+        canManageRoles={isSuperAdmin}
+        onDeleteUploadedWord={handleDeleteUploadedWord}
+        canDelete={isSuperAdmin}
+      />
     </div>
   );
 }

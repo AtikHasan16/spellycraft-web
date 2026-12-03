@@ -57,7 +57,7 @@ export default function PricingPage() {
         {/* Free plan features */}
         <section
           aria-label="Free plan features"
-          className="theme-card mt-10 w-full max-w-6xl rounded-3xl p-7 shadow-sm sm:p-9"
+          className="theme-card mt-10 w-full max-w-7xl rounded-3xl p-7 shadow-sm sm:p-9"
         >
           <div className="flex items-end justify-between gap-4 border-b border-plum/10 pb-6">
             <div>

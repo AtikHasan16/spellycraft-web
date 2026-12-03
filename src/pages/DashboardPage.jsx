@@ -7,7 +7,6 @@ import { toCamel } from "../services/dataMappers";
 import { loadSpellingMastery } from "../utils/spellingMastery";
 import { loadFlashcardMastery } from "../utils/flashcardMastery";
 import { reconcileDashboardProgress } from "../utils/dashboardProgress";
-import { exportStudyCertificatePDF } from "../utils/exportCertificatePdf";
 import { fetchUserBadges, evaluateAndUnlockBadges } from "../services/badgeService";
 import { getDailyGrammarRule } from "../data/grammarLessonsData";
 import { listSavedReadingWords } from "../services/savedWordsService";
@@ -29,7 +28,6 @@ import {
   HiArrowRight,
   HiHeart,
   HiUser,
-  HiArrowDownTray,
   HiQuestionMarkCircle,
   HiLightBulb,
 } from "react-icons/hi2";
@@ -410,10 +408,6 @@ export default function DashboardPage() {
     fetchDashboardData();
   };
 
-  const handleExportCertificate = () => {
-    exportStudyCertificatePDF({ user, metrics, role });
-  };
-
   const formatStudyTime = (seconds) => {
     if (!seconds || seconds <= 0) return "0 min";
     const mins = Math.round(seconds / 60);
@@ -459,17 +453,6 @@ export default function DashboardPage() {
             <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-plum text-white font-bold">
               {userBadges.length}
             </span>
-          </button>
-
-          {/* Export Certificate Button */}
-          <button
-            type="button"
-            onClick={handleExportCertificate}
-            title="Export Verified Study Certificate"
-            className="imlaa-btn-primary py-2 px-3.5 text-xs sm:text-sm font-semibold space-x-1.5 min-h-11 shadow-sm"
-          >
-            <HiArrowDownTray className="w-4 h-4" />
-            <span>Export Certificate</span>
           </button>
 
           {/* Refresh / Sync */}

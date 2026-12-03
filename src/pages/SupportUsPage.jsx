@@ -111,7 +111,7 @@ export default function SupportUsPage() {
         {/* Top Header */}
         <PublicNavbar />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 animate-slide-up space-y-6 px-4 py-8 sm:space-y-8 sm:px-6 sm:py-12">
+        <main className="mx-auto w-full max-w-7xl flex-1 animate-slide-up space-y-6 px-4 py-8 sm:space-y-8 sm:px-6 sm:py-12">
           {/* Hero */}
           <div className="mx-auto max-w-2xl space-y-3 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-plum/10 px-3 py-1 text-xs font-bold tracking-wide text-plum">

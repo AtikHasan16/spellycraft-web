@@ -17,6 +17,9 @@ export default function WorkspaceLayout() {
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const hideWorkspaceChrome = normalizedPath === "/workspace/developer/application";
   const isSkillsLabRoute = normalizedPath === "/workspace/skills";
+  const isAdminRoute =
+    normalizedPath === "/workspace/admin" || normalizedPath === "/admin";
+  const isLockedShellRoute = isSkillsLabRoute || isAdminRoute;
 
   // Publishes this session to the admin "Currently Active" roster.
   usePresenceTracking();
@@ -24,11 +27,11 @@ export default function WorkspaceLayout() {
   return (
     <div
       className={`w-full bg-white text-body-dark relative flex flex-col antialiased overflow-x-clip ${
-        isSkillsLabRoute ? "min-h-screen lg:h-dvh lg:overflow-hidden" : "min-h-screen"
+        isLockedShellRoute ? "min-h-screen lg:h-dvh lg:overflow-hidden" : "min-h-screen"
       }`}
     >
       {!hideWorkspaceChrome && <NavigationDock />}
-      {!hideWorkspaceChrome && !isSkillsLabRoute && (
+      {!hideWorkspaceChrome && !isLockedShellRoute && (
         <QuickDictionaryLookup variant="floating" />
       )}
 
@@ -37,7 +40,7 @@ export default function WorkspaceLayout() {
         className={`flex-1 w-full mx-auto flex flex-col justify-start overflow-x-clip ${
           hideWorkspaceChrome
             ? "max-w-7xl px-3 sm:px-6 pt-18 pb-4 sm:pb-6"
-            : isSkillsLabRoute
+            : isLockedShellRoute
               ? "max-w-none px-3 sm:px-5 pt-3 pb-24 md:py-4 md:pl-28 md:pr-5 lg:py-3 lg:pb-3 lg:min-h-0 lg:overflow-hidden"
               : "max-w-[1480px] px-3 sm:px-6 pt-18 pb-4 sm:pb-6 md:px-8 md:py-8 md:pt-20 md:pl-28 md:pr-8 lg:pr-10 mb-24 md:mb-8"
         }`}
@@ -45,7 +48,7 @@ export default function WorkspaceLayout() {
         <div
           key={normalizedPath}
           className={`animate-page-enter flex-1 flex flex-col ${
-            isSkillsLabRoute ? "lg:h-full lg:min-h-0" : ""
+            isLockedShellRoute ? "lg:h-full lg:min-h-0" : ""
           }`}
         >
           <Outlet />
@@ -53,7 +56,7 @@ export default function WorkspaceLayout() {
       </main>
 
       {/* Minimal Footer */}
-      {!hideWorkspaceChrome && !isSkillsLabRoute && (
+      {!hideWorkspaceChrome && !isLockedShellRoute && (
         <div className="md:pl-24 mb-16 md:mb-0">
           <MinimalFooter />
         </div>

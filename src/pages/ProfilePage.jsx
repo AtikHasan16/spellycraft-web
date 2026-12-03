@@ -14,7 +14,6 @@ import {
   HiEnvelope,
   HiTrash,
   HiTrophy,
-  HiArrowDownTray,
   HiSparkles,
 } from "react-icons/hi2";
 import { useNavigate, Link } from "react-router";
@@ -24,7 +23,6 @@ import { supabase } from "../services/supabaseClient";
 import { useModalEffects } from "../hooks/useModalEffects";
 import { getAvatarColor, getInitials } from "../utils/avatarColors";
 import { fetchUserBadges } from "../services/badgeService";
-import { exportStudyCertificatePDF } from "../utils/exportCertificatePdf";
 import BadgesModal from "../components/BadgesModal";
 import ProfilePreferences from "../components/profile/ProfilePreferences";
 import { toCamel } from "../services/dataMappers";
@@ -229,10 +227,6 @@ export default function ProfilePage() {
     }
   };
 
-  const handleExportCertificate = () => {
-    exportStudyCertificatePDF({ user, metrics: studyMetrics, role });
-  };
-
   const handleLogout = async () => {
     const res = await showConfirmModal({
       title: "Sign Out?",
@@ -266,16 +260,6 @@ export default function ProfilePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={handleExportCertificate}
-            title="Export Verified Study Certificate"
-            className="imlaa-btn-primary py-2 sm:py-2.5 px-4 text-xs sm:text-sm space-x-1.5 min-h-11 shadow-sm"
-          >
-            <HiArrowDownTray className="w-4 h-4 shrink-0" />
-            <span>Export Certificate</span>
-          </button>
-
           <Link
             to="/support-us"
             className="imlaa-btn-secondary py-2 sm:py-2.5 px-4 text-xs sm:text-sm space-x-1.5 text-plum hover:bg-plum/10 min-h-11"

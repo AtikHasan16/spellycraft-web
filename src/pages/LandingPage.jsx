@@ -91,12 +91,12 @@ const features = [
     icon: HiSparkles,
     title: "Private Word Lists & Speed Telemetry",
     description:
-      "Import CSV/TSV vocabulary sets into your workspace, track progress dials and mistake queues, and export a verified study certificate.",
+      "Import CSV/TSV vocabulary sets into your workspace, track progress dials and mistake queues, and explore the open Dictionary anytime.",
     label: "Personalize & Track",
   },
 ];
 
-function HeroVisualBrief() {
+function ScrimmedHeroStage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -116,71 +116,122 @@ function HeroVisualBrief() {
   const active = HERO_MODES[activeSlide];
 
   return (
-    <div
+    <section
+      aria-label="Hero showcase"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="theme-card rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4 overflow-hidden"
-      aria-label="Visual showcase of SpellyCraft learning tools"
+      className="mx-auto w-full max-w-7xl px-4 pt-3 pb-4 sm:px-6"
     >
-      {/* Generated Editorial Artwork Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-plum/15 aspect-16/9">
-        <img
-          src={heroShowcaseImg}
-          alt="SpellyCraft studio preview showing audio phoneme waveforms, segmented letter tiles, reading timer, and flashcard"
-          className="h-full w-full object-cover"
-        />
-        <button
-          type="button"
-          onClick={() => speakWithMicrosoftTTS("SpellyCraft sharpens English orthography and fluency.")}
-          aria-label="Play pronunciation sample"
-          className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-plum/95 px-3.5 text-xs font-bold text-white shadow-lg backdrop-blur-xs hover:bg-plum transition active:scale-95 cursor-pointer"
-        >
-          <HiSpeakerWave className="h-4 w-4" aria-hidden="true" />
-          <span>Hear Sample</span>
-        </button>
-      </div>
-
-      {/* Interactive Mode Switcher Strip */}
-      <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Workspace modes">
-        {HERO_MODES.map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={activeSlide === idx}
-            onClick={() => setActiveSlide(idx)}
-            className={`min-h-11 rounded-xl px-2 text-[11px] sm:text-xs font-bold transition-all cursor-pointer active:scale-95 ${
-              activeSlide === idx
-                ? "bg-plum text-white shadow-xs"
-                : "theme-card-soft text-muted-label hover:text-body-dark"
-            }`}
-          >
-            {item.tab}
-          </button>
-        ))}
-      </div>
-
-      {/* Animated Brief Readout */}
-      <div
-        key={active.id}
-        className="theme-card-soft rounded-2xl p-4 space-y-1.5 animate-tab-enter"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-plum">
-            {active.tag}
-          </span>
-          <span className="rounded-full bg-plum-light px-2.5 py-0.5 font-mono text-[11px] font-bold text-plum">
-            {active.badge}
-          </span>
+      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#151114] shadow-2xl min-h-[500px] lg:min-h-[540px] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
+        {/* Background Animated Visual Layer */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <img
+            src={heroShowcaseImg}
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-cover object-center opacity-45 animate-hero-kenburns"
+          />
         </div>
-        <h2 className="text-base sm:text-lg font-bold text-body-dark leading-snug">
-          {active.headline}
-        </h2>
-        <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
-          {active.detail}
-        </p>
+
+        {/* Multi-Layered Scrim Shadow Overlay for AAA Overlaid Legibility */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-linear-to-r from-[#110d10]/95 via-[#181317]/88 to-[#112124]/82"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-[#0b110d]/90 via-transparent to-[#110d10]/40"
+        />
+
+        {/* Overlaid Hero Copy + Dual CTAs */}
+        <div className="relative z-20 grid gap-8 lg:grid-cols-12 lg:items-end my-auto">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>English Orthography, Pronunciation &amp; Reading</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black leading-[1.06] tracking-tight text-white">
+              Master English spelling, sound recall, and rapid reading.
+            </h1>
+
+            <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-200/90">
+              Train ear-to-spelling recall across 2,000+ academic words, complete
+              segmented word tiles inside real passages, build 210+ WPM fluency, and
+              sharpen grammar—zero subscription required.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to="/workspace/flashcard"
+                className="imlaa-btn-primary min-h-12 gap-2 px-6 text-sm sm:text-base font-bold shadow-lg"
+              >
+                <span>Enter Workspace</span>
+                <HiArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 text-sm sm:text-base font-bold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95"
+              >
+                Create Free Account
+              </Link>
+              <button
+                type="button"
+                onClick={() =>
+                  speakWithMicrosoftTTS("SpellyCraft sharpens English orthography and fluency.")
+                }
+                aria-label="Play spoken sample"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-black/25 px-4 text-xs sm:text-sm font-semibold text-white/95 backdrop-blur-md transition hover:bg-white/15 active:scale-95 cursor-pointer"
+              >
+                <HiSpeakerWave className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                <span>Hear Sample</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Floating Glassmorphic Interactive Mode Spotlight */}
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-white/15 bg-black/45 p-4 sm:p-5 backdrop-blur-xl shadow-2xl space-y-3.5 text-white">
+              <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Workspace modes">
+                {HERO_MODES.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSlide === idx}
+                    onClick={() => setActiveSlide(idx)}
+                    className={`min-h-10 rounded-lg px-1.5 text-[11px] font-bold transition cursor-pointer ${
+                      activeSlide === idx
+                        ? "bg-[#f8f5f6] text-[#171316] shadow-xs"
+                        : "bg-black/35 text-slate-200 hover:bg-black/50"
+                    }`}
+                  >
+                    {item.tab}
+                  </button>
+                ))}
+              </div>
+
+              <div key={active.id} className="space-y-1.5 animate-tab-enter pt-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-300">
+                    {active.tag}
+                  </span>
+                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                    {active.badge}
+                  </span>
+                </div>
+                <h2 className="text-base sm:text-lg font-bold leading-snug text-white">
+                  {active.headline}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-200/85 leading-relaxed">
+                  {active.detail}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -316,7 +367,7 @@ function ComparisonPanel() {
 
 function MethodologySection() {
   return (
-    <section className="theme-card mx-auto max-w-6xl rounded-3xl p-6 sm:p-10 lg:p-12 my-4">
+    <section className="theme-card mx-auto max-w-7xl rounded-3xl p-6 sm:p-10 lg:p-12 my-4">
       <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-plum">
@@ -362,9 +413,9 @@ function MethodologySection() {
               </p>
             </div>
             <div className="theme-card rounded-xl p-3.5">
-              <p className="font-bold text-body-dark">Instant Dictionary Integration</p>
+              <p className="font-bold text-body-dark">Dedicated Public Dictionary</p>
               <p className="mt-0.5 text-xs text-muted-label">
-                Tap any unfamiliar word while reading to view IPA, examples, and save cards.
+                Explore IPA phonetics, definitions, and synonyms anytime cleanly on /dictionary.
               </p>
             </div>
           </div>
@@ -379,49 +430,10 @@ export default function LandingPage() {
     <div className="flex min-h-screen flex-col overflow-hidden bg-white text-body-dark">
       <PublicNavbar />
 
-      <main className="flex-1 pt-24">
-        <section className="theme-hero">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-10 lg:py-16">
-            <div className="lg:col-span-6">
-              <p className="theme-badge inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                English Orthography, Pronunciation &amp; Reading
-              </p>
-              <h1 className="mt-5 text-3xl font-black leading-[1.08] tracking-tight text-body-dark sm:text-4xl lg:text-5xl">
-                Master English spelling, sound recall, and rapid reading.
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-label sm:text-lg">
-                Train ear-to-spelling recall across 2,000+ academic words, practise
-                segmented gap completion, build 210+ WPM reading speed, and strengthen
-                grammar—all in one unified workspace.
-              </p>
-              <p className="mt-3 max-w-xl text-sm font-medium text-body-dark/80">
-                100% free core study platform with eye-comfort dark palettes included.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to="/workspace/flashcard"
-                  className="imlaa-btn-primary min-h-12 justify-center gap-2 px-6 text-base font-bold shadow-lg shadow-plum/20"
-                >
-                  Enter Workspace
-                  <HiArrowRight className="h-5 w-5" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/register"
-                  className="imlaa-btn-secondary min-h-12 justify-center px-6 text-base font-bold"
-                >
-                  Create Free Account
-                </Link>
-              </div>
-            </div>
+      <main className="flex-1">
+        <ScrimmedHeroStage />
 
-            <div className="lg:col-span-6">
-              <HeroVisualBrief />
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-18">
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
           <div className="mx-auto mb-8 max-w-3xl text-center">
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-plum">
               Move beyond spell-check
@@ -438,7 +450,7 @@ export default function LandingPage() {
         </section>
 
         <section className="theme-section">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-18">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
             <div className="max-w-2xl">
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-plum">
                 Six connected training engines
@@ -459,8 +471,8 @@ export default function LandingPage() {
           <MethodologySection />
         </div>
 
-        <section className="px-4 py-14 text-center sm:px-6 lg:py-18">
-          <div className="theme-spotlight mx-auto max-w-3xl rounded-3xl px-5 py-10 shadow-sm sm:px-10 sm:py-14">
+        <section className="px-4 py-12 text-center sm:px-6 lg:py-16">
+          <div className="theme-spotlight mx-auto max-w-4xl rounded-3xl px-5 py-10 shadow-sm sm:px-10 sm:py-14">
             <HiHeart className="mx-auto h-8 w-8 text-plum" aria-hidden="true" />
             <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">
               Start a sharper English practice routine today.

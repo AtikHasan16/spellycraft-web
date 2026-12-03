@@ -65,7 +65,7 @@ export default function AboutPage() {
         <PublicNavbar />
 
         {/* Main Content */}
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full space-y-12 pt-28">
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full space-y-10">
           {/* Title */}
           <div className="text-center space-y-3">
             <h1 className="text-3xl sm:text-4xl font-black text-body-dark tracking-tight">

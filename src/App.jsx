@@ -35,16 +35,12 @@ const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 const PrivateResourcesPage = lazy(() => import("./pages/PrivateResourcesPage"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
+const DictionaryPage = lazy(() => import("./pages/DictionaryPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const HelpAssistant = lazy(() => import("./features/help/HelpAssistant"));
 const HelpAssistantPage = lazy(() =>
   import("./features/help/HelpAssistant").then((module) => ({
     default: module.HelpAssistantPage,
-  })),
-);
-const DeveloperApplicationPage = lazy(() =>
-  import("./pages/DeveloperWorkspacePage").then((module) => ({
-    default: module.DeveloperApplicationPage,
   })),
 );
 
@@ -134,6 +130,7 @@ export default function App() {
         <Routes>
           {/* Public Landing & Information */}
           <Route path="/" element={<PageRoute component={LandingPage} />} />
+          <Route path="/dictionary" element={<PageRoute component={DictionaryPage} />} />
           <Route path="/login" element={<PageRoute component={AuthPage} />} />
           <Route path="/register" element={<PageRoute component={AuthPage} />} />
           <Route path="/about" element={<PageRoute component={AboutPage} />} />
@@ -177,10 +174,10 @@ export default function App() {
             <Route path="saved-words" element={<PageRoute component={SavedWordsPage} />} />
             <Route path="contribute" element={<Navigate to="/workspace/community" replace />} />
             <Route path="community" element={<PageRoute component={ContributePage} />} />
-            <Route path="developer" element={<Navigate to="/workspace/community?tab=developer" replace />} />
+            <Route path="developer" element={<Navigate to="/workspace/community" replace />} />
             <Route
               path="developer/application"
-              element={<PageRoute component={DeveloperApplicationPage} />}
+              element={<Navigate to="/workspace/community" replace />}
             />
             <Route path="support-us" element={<PageRoute component={SupportUsPage} />} />
             <Route

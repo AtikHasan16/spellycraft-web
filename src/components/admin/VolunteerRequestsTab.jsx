@@ -157,7 +157,7 @@ export default function VolunteerRequestsTab({ onApplicationsChanged }) {
     <section className="space-y-4" aria-label="Volunteer requests">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 className="text-xl font-black text-body-dark">Volunteer requests</h3>
+          <h2 className="text-xl font-black text-body-dark">Volunteer requests</h2>
           <p className="mt-1 text-sm text-muted-label">
             Public applications from developers and English-language contributors.
             Every applicant should receive a prompt response.
@@ -253,9 +253,9 @@ export default function VolunteerRequestsTab({ onApplicationsChanged }) {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="text-base font-bold text-body-dark">
+                      <h3 className="text-base font-bold text-body-dark">
                         {item.fullName}
-                      </h4>
+                      </h3>
                       <span className="inline-flex rounded-full bg-plum/10 px-2.5 py-0.5 text-[10px] font-bold text-plum">
                         {track?.shortLabel || item.track}
                       </span>

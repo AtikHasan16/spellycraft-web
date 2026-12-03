@@ -9,6 +9,11 @@ const PAGE_METADATA = {
     description:
       "Sharpen English orthography, phonetic pronunciation recall, reading pace, and grammar accuracy with SpellyCraft's active mastery studio.",
   },
+  "/dictionary": {
+    title: "English Dictionary, IPA Phonetics & Pronunciation",
+    description:
+      "Search English definitions, IPA phonetic transcriptions, spoken audio pronunciation, synonyms, and antonyms on SpellyCraft.",
+  },
   "/login": {
     title: "Sign In",
     description: "Sign in securely to continue your SpellyCraft spelling, reading speed, and English mastery practice.",

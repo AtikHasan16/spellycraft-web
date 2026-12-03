@@ -8,8 +8,8 @@ export default function ResourcesPage() {
     <div className="flex min-h-screen flex-col bg-white text-body-dark">
       <PublicNavbar />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-10 sm:px-6 sm:py-14">
-        <section className="theme-hero rounded-3xl border border-plum/15 p-6 sm:p-10 mt-16">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-10 sm:px-6 sm:py-14">
+        <section className="theme-hero rounded-3xl border border-plum/15 p-6 sm:p-10">
           <p className="text-sm font-bold uppercase tracking-[0.16em] text-plum">
             Free English Study Library
           </p>
