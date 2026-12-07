@@ -122,111 +122,100 @@ function ScrimmedHeroStage() {
       onMouseLeave={() => setPaused(false)}
       className="mx-auto w-full max-w-7xl px-4 pt-3 pb-4 sm:px-6"
     >
-      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#151114] shadow-2xl min-h-[500px] lg:min-h-[540px] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
-        {/* Background Animated Visual Layer */}
+      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#120b0e] shadow-2xl px-5 pt-10 pb-8 sm:px-10 sm:pt-14 sm:pb-10 text-center">
+        {/* Background Visual + Radial Chocolaty Plum Spotlight */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <img
             src={heroShowcaseImg}
             alt=""
             aria-hidden="true"
-            className="h-full w-full object-cover object-center opacity-45 animate-hero-kenburns"
+            className="h-full w-full object-cover object-center opacity-25 animate-hero-kenburns"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 28%, rgba(122, 62, 77, 0.55) 0%, rgba(18, 11, 14, 0.92) 62%, #0e090b 100%)",
+            }}
           />
         </div>
 
-        {/* Multi-Layered Scrim Shadow Overlay for AAA Overlaid Legibility */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-linear-to-r from-[#110d10]/95 via-[#181317]/88 to-[#112124]/82"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-[#0b110d]/90 via-transparent to-[#110d10]/40"
-        />
-
-        {/* Overlaid Hero Copy + Dual CTAs */}
-        <div className="relative z-20 grid gap-8 lg:grid-cols-12 lg:items-end my-auto">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>English Orthography, Pronunciation &amp; Reading</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black leading-[1.06] tracking-tight text-white">
-              Master English spelling, sound recall, and rapid reading.
-            </h1>
-
-            <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-200/90">
-              Train ear-to-spelling recall across 2,000+ academic words, complete
-              segmented word tiles inside real passages, build 210+ WPM fluency, and
-              sharpen grammar—zero subscription required.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                to="/workspace/flashcard"
-                className="imlaa-btn-primary min-h-12 gap-2 px-6 text-sm sm:text-base font-bold shadow-lg"
-              >
-                <span>Enter Workspace</span>
-                <HiArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 text-sm sm:text-base font-bold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95"
-              >
-                Create Free Account
-              </Link>
-              <button
-                type="button"
-                onClick={() =>
-                  speakWithMicrosoftTTS("SpellyCraft sharpens English orthography and fluency.")
-                }
-                aria-label="Play spoken sample"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-black/25 px-4 text-xs sm:text-sm font-semibold text-white/95 backdrop-blur-md transition hover:bg-white/15 active:scale-95 cursor-pointer"
-              >
-                <HiSpeakerWave className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                <span>Hear Sample</span>
-              </button>
-            </div>
+        {/* Centered Editorial Copy (strictly <= 40 words) */}
+        <div className="relative z-20 mx-auto max-w-3xl space-y-5 animate-slide-up">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+            <span>Academic English Mastery</span>
           </div>
 
-          {/* Floating Glassmorphic Interactive Mode Spotlight */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-white/15 bg-black/45 p-4 sm:p-5 backdrop-blur-xl shadow-2xl space-y-3.5 text-white">
-              <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Workspace modes">
-                {HERO_MODES.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeSlide === idx}
-                    onClick={() => setActiveSlide(idx)}
-                    className={`min-h-10 rounded-lg px-1.5 text-[11px] font-bold transition cursor-pointer ${
-                      activeSlide === idx
-                        ? "bg-[#f8f5f6] text-[#171316] shadow-xs"
-                        : "bg-black/35 text-slate-200 hover:bg-black/50"
-                    }`}
-                  >
-                    {item.tab}
-                  </button>
-                ))}
-              </div>
+          <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-black leading-[1.06] tracking-tight text-white">
+            Precision English spelling,
+            <br className="hidden sm:inline" /> vocabulary, and fluency.
+          </h1>
 
-              <div key={active.id} className="space-y-1.5 animate-tab-enter pt-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-300">
-                    {active.tag}
-                  </span>
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                    {active.badge}
-                  </span>
-                </div>
-                <h2 className="text-base sm:text-lg font-bold leading-snug text-white">
+          <p className="mx-auto max-w-xl text-sm sm:text-lg leading-relaxed text-slate-200/90">
+            Train acoustic recall, active reading speed, and grammar inside one distraction-free workspace.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <Link
+              to="/workspace/flashcard"
+              className="imlaa-btn-primary min-h-12 gap-2 px-6 text-sm sm:text-base font-bold shadow-lg"
+            >
+              <span>Start learning free</span>
+              <HiArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              onClick={() =>
+                speakWithMicrosoftTTS("SpellyCraft sharpens English orthography and fluency.")
+              }
+              aria-label="Play spoken sample"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95 cursor-pointer"
+            >
+              <HiSpeakerWave className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+              <span>Hear sample</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Interactive Product Preview Frame */}
+        <div className="relative z-20 mx-auto mt-8 max-w-4xl animate-modal-pop">
+          <div className="rounded-2xl border border-white/15 bg-black/55 p-3.5 sm:p-5 backdrop-blur-xl shadow-2xl text-left text-white">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="tablist" aria-label="Workspace modes">
+              {HERO_MODES.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === idx}
+                  onClick={() => setActiveSlide(idx)}
+                  className={`min-h-11 rounded-lg px-2 text-xs font-bold transition cursor-pointer ${
+                    activeSlide === idx
+                      ? "bg-[#f8f5f6] text-[#171316] shadow-xs"
+                      : "bg-white/5 text-slate-200 hover:bg-white/15"
+                  }`}
+                >
+                  {item.tab}
+                </button>
+              ))}
+            </div>
+
+            <div
+              key={active.id}
+              className="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 animate-tab-enter"
+            >
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-300">
+                  {active.tag}
+                </span>
+                <p className="text-sm sm:text-base font-bold text-white">
                   {active.headline}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-200/85 leading-relaxed">
-                  {active.detail}
                 </p>
               </div>
+              <span className="shrink-0 self-start sm:self-center rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-xs font-bold text-white">
+                {active.badge}
+              </span>
             </div>
           </div>
         </div>

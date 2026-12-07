@@ -543,15 +543,15 @@ export default function DashboardPage() {
       {/* 2. Speedometer Visual Telemetry Showcase             */}
       {/* ==================================================== */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
           <SkeletonStat />
           <SkeletonStat />
           <SkeletonStat />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {/* Dial 1: Lexical Mastery Speedometer */}
-          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+          {/* Dial 1: Lexical Mastery */}
+          <div className="theme-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4 hover:shadow-md transition">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-plum">
                 <span className="h-9 w-9 rounded-xl bg-plum-light flex items-center justify-center">
@@ -594,7 +594,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Dial 2: Corpus Coverage & Reading Telemetry */}
-          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
+          <div className="theme-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4 hover:shadow-md transition">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-emerald-700">
                 <span className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center">
@@ -642,7 +642,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Dial 3: Precision & Mistake Radar */}
-          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
+          <div className="theme-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4 hover:shadow-md transition">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-plum">
                 <span className="h-9 w-9 rounded-xl bg-plum-light flex items-center justify-center">
@@ -794,7 +794,7 @@ export default function DashboardPage() {
           <span className="text-xs font-semibold text-muted-label">4 Practice Engines</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-5">
           {/* Module 1: Flashcards */}
           <div className="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-0.5 hover:shadow-md transition">
             <div className="space-y-2.5">

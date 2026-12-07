@@ -167,7 +167,7 @@ export default function App() {
             <Route path="vocab" element={<Navigate to="/workspace/flashcard" replace />} />
             <Route path="grammar" element={<PageRoute component={GrammarPage} />} />
             <Route path="grammar/lesson/:topicId?" element={<PageRoute component={GrammarLessonPage} />} />
-            <Route path="skills" element={<PageRoute component={SkillsLabPage} />} />
+            <Route path="skills/:moduleId?" element={<PageRoute component={SkillsLabPage} />} />
             <Route path="saved-words" element={<PageRoute component={SavedWordsPage} />} />
             <Route path="contribute" element={<Navigate to="/workspace/community" replace />} />
             <Route path="community" element={<PageRoute component={ContributePage} />} />

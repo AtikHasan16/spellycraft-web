@@ -105,7 +105,7 @@ export default function FlashcardDrillView({
               {/* FRONT FACE: prompt, pronunciation, flip affordance */}
               <div
                 onClick={() => onFlip(true)}
-                className="imlaa-flip-face imlaa-card p-6 text-center bg-white border border-plum/20 shadow-md flex flex-col justify-between cursor-pointer min-h-95"
+                className="imlaa-flip-face imlaa-card p-4 sm:p-6 text-center bg-white border border-plum/20 shadow-md flex flex-col justify-between cursor-pointer min-h-60 sm:min-h-95"
               >
                 <div className="flex items-center justify-between text-xs font-bold text-muted-label uppercase tracking-wider">
                   <span>Front • Word Recall</span>
@@ -114,8 +114,8 @@ export default function FlashcardDrillView({
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center space-y-4 my-auto">
-                  <h2 className="text-3xl sm:text-5xl font-black text-body-dark tracking-tight">
+                <div className="flex flex-col items-center space-y-2.5 sm:space-y-4 my-auto">
+                  <h2 className="text-2xl sm:text-5xl font-black text-body-dark tracking-tight">
                     {currentWord.word}
                   </h2>
                   <span className="text-lg text-plum font-semibold italic">

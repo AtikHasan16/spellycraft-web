@@ -37,10 +37,10 @@ export function SkeletonStat() {
         <Bar className="h-3 w-12" soft />
       </div>
 
-      {/* Speedometer arc, drawn the same way as SpeedometerGauge */}
-      <div className="relative mx-auto h-28 w-56">
-        <div className="absolute inset-x-0 bottom-0 h-28 rounded-t-full border-[10px] border-b-0 border-plum/10" />
-        <Bar className="absolute bottom-6 left-1/2 h-5 w-20 -translate-x-1/2" />
+      {/* Compact half-circle arc matching SpeedometerGauge */}
+      <div className="relative mx-auto h-20 w-36">
+        <div className="absolute inset-x-0 bottom-0 h-20 rounded-t-full border-[8px] border-b-0 border-plum/10" />
+        <Bar className="absolute bottom-3 left-1/2 h-4 w-16 -translate-x-1/2" />
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 border-t border-plum/10 pt-3">
