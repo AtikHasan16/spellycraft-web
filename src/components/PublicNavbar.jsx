@@ -15,7 +15,7 @@ const links = [
   { to: "/support-us", label: "Support Us" },
 ];
 
-export default function PublicNavbar() {
+export default function PublicNavbar({ flush = false }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
@@ -164,7 +164,7 @@ export default function PublicNavbar() {
           )}
         </div>
       </header>
-      <div aria-hidden="true" className="h-21 shrink-0" />
+      {!flush && <div aria-hidden="true" className="h-21 shrink-0" />}
     </>
   );
 }

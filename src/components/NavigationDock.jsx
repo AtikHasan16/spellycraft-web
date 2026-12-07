@@ -30,7 +30,9 @@ import ThemeSwitcher from "./ThemeSwitcher";
 const MOBILE_CORE_TABS = [
   { to: "/workspace/dashboard", label: "Home", icon: HiSquares2X2 },
   { to: "/workspace/flashcard", label: "Cards", icon: HiBookOpen },
-  { to: "/workspace/spelling", label: "Spell", icon: HiPencilSquare },
+  { to: "/workspace/grammar", label: "Grammar", icon: HiAcademicCap },
+  { to: "/workspace/skills", label: "Skills", icon: HiBolt },
+  { to: "/workspace/saved-words", label: "Saved", icon: HiBookmark },
 ];
 
 export default function NavigationDock({ collapsed = false, onToggleCollapse } = {}) {

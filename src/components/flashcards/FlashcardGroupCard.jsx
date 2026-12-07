@@ -40,7 +40,7 @@ export default function FlashcardGroupCard({
               onClick={() => onStartDrill(group, false)}
               aria-label={`Study ${group.title}`}
               title={`Study ${group.title}`}
-              className="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
             >
               <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -70,7 +70,7 @@ export default function FlashcardGroupCard({
             <button
               type="button"
               onClick={() => onStartDrill(group, true)}
-              className="min-h-9 rounded-full border border-rose-300 px-3 text-[11px] text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+              className="min-h-11 rounded-full border border-rose-300 px-3 text-[11px] text-rose-700 hover:bg-rose-50 transition cursor-pointer"
             >
               Mistakes ({group.mistakesCount})
             </button>
@@ -78,7 +78,7 @@ export default function FlashcardGroupCard({
             <button
               type="button"
               onClick={() => onStartQuiz(group)}
-              className="min-h-9 rounded-full border border-plum/20 px-3 text-[11px] text-plum hover:bg-plum/10 transition cursor-pointer"
+              className="min-h-11 rounded-full border border-plum/20 px-3 text-[11px] text-body-dark hover:bg-plum/10 transition cursor-pointer"
             >
               Quiz
             </button>
@@ -89,7 +89,7 @@ export default function FlashcardGroupCard({
               type="button"
               disabled={!group.wordsCount}
               onClick={() => onStartDrill(group, false)}
-              className="min-h-9 rounded-full bg-plum px-3.5 text-[11px] text-white hover:bg-plum-hover transition cursor-pointer disabled:opacity-40"
+              className="min-h-11 rounded-full bg-plum px-3.5 text-[11px] text-white hover:bg-plum-hover transition cursor-pointer disabled:opacity-40"
             >
               Study
             </button>

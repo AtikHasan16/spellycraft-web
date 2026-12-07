@@ -23,9 +23,9 @@ import {
   HiShieldCheck,
   HiClock,
   HiSparkles,
-  HiBookOpen,
   HiLightBulb,
   HiArrowRight,
+  HiArrowUpRight,
   HiQuestionMarkCircle,
 } from "react-icons/hi2";
 
@@ -359,73 +359,79 @@ export default function GrammarPage() {
           <div
             key={activeCategory}
             data-guide-target="grammar-topics"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-tab-enter"
+            className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 animate-tab-enter"
           >
             {filteredTopics.map((topic) => (
-              <div
+              <article
                 key={topic.id}
-                className="imlaa-card p-6 flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-plum/20"
+                className="theme-card rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between gap-3 hover:shadow-md hover:border-plum/35 transition-all duration-200"
               >
-                <div>
-                  <div className="flex items-center justify-between text-base font-semibold mb-2">
-                    <span className="text-muted-label font-semibold">
-                      {topic.exercisesCount}
-                    </span>
-                    <span className="text-body-dark font-medium">
-                      {topic.percent}% Mastery
-                    </span>
+                <div className="space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-base sm:text-lg text-body-dark leading-snug truncate">
+                        {topic.title}
+                      </h3>
+                      <span className="text-[11px] text-muted-label">
+                        {topic.exercisesCount} exercises · {topic.percent}% mastery
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!topic.realCount || topic.realCount === 0}
+                      onClick={() => handleStartTopic(topic)}
+                      aria-label={`Drill ${topic.title}`}
+                      title={`Drill ${topic.title}`}
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
+                    >
+                      <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   </div>
 
-                  <h3 className="text-xl font-bold text-body-dark leading-snug mb-2">
-                    {topic.title}
-                  </h3>
-                  <p className="text-base text-muted-label leading-relaxed mb-4">
+                  <p className="text-xs sm:text-sm text-muted-label leading-snug line-clamp-2">
                     {topic.description}
                   </p>
                 </div>
 
-                <div>
-                  <div className="mb-4">
-                    <div className="w-full bg-plum/10 rounded-full h-2 overflow-hidden">
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex items-center gap-2">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-plum/10">
                       <div
                         className="h-full rounded-full bg-plum transition-all duration-500"
                         style={{ width: `${topic.percent}%` }}
                       />
                     </div>
+                    <span className="font-mono text-[11px] text-muted-label shrink-0">
+                      {topic.percent}%
+                    </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-plum/10 gap-2">
-                    <span className="text-xs text-muted-label font-medium hidden sm:inline">
-                      {topic.realCount === 0 ? "Corpus Loading" : "Target 50"}
-                    </span>
-                    <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handlePreviewLesson(topic.id)}
-                        className="imlaa-btn-secondary py-2 px-3 text-xs sm:text-sm font-semibold flex items-center space-x-1 hover:bg-plum/5 cursor-pointer"
-                        title="Open Guided Lesson & Formulas"
-                      >
-                        <HiBookOpen className="w-4 h-4 text-plum" />
-                        <span>Learn</span>
-                      </button>
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-plum/10">
+                    <button
+                      type="button"
+                      onClick={() => handlePreviewLesson(topic.id)}
+                      title="Open Guided Lesson & Formulas"
+                      className="min-h-11 rounded-full border border-plum/20 px-3 text-[11px] text-body-dark hover:bg-plum/10 transition cursor-pointer"
+                    >
+                      Learn
+                    </button>
 
-                      <button
-                        type="button"
-                        disabled={!topic.realCount || topic.realCount === 0}
-                        onClick={() => handleStartTopic(topic)}
-                        className={`py-2 px-3.5 sm:px-4 text-xs sm:text-sm rounded-xl font-bold transition-all flex items-center space-x-1 ${
-                          !topic.realCount || topic.realCount === 0
-                            ? "bg-plum/20 text-white/70 cursor-not-allowed opacity-50"
-                            : "imlaa-btn-primary cursor-pointer shadow-xs"
-                        }`}
-                      >
-                        <span>{topic.realCount === 0 ? "Coming Soon" : "Drill"}</span>
-                        <HiArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      disabled={!topic.realCount || topic.realCount === 0}
+                      onClick={() => handleStartTopic(topic)}
+                      className={`min-h-11 rounded-full px-3.5 text-[11px] font-bold transition ${
+                        !topic.realCount || topic.realCount === 0
+                          ? "bg-plum/20 text-white/70 cursor-not-allowed opacity-50"
+                          : "bg-plum text-white hover:bg-plum-hover cursor-pointer"
+                      }`}
+                    >
+                      {topic.realCount === 0 ? "Coming Soon" : "Drill"}
+                    </button>
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
