@@ -383,7 +383,7 @@ export default function GrammarPage() {
                       onClick={() => handleStartTopic(topic)}
                       aria-label={`Drill ${topic.title}`}
                       title={`Drill ${topic.title}`}
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
                     >
                       <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -398,7 +398,7 @@ export default function GrammarPage() {
                   <div className="flex items-center gap-2">
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-plum/10">
                       <div
-                        className="h-full rounded-full bg-plum transition-all duration-500"
+                        className="h-full rounded-full bg-plum-accent transition-all duration-500"
                         style={{ width: `${topic.percent}%` }}
                       />
                     </div>
@@ -407,12 +407,12 @@ export default function GrammarPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-plum/10">
+                  <div className="flex items-center gap-1.5 sm:gap-2 pt-1 border-t border-plum/10">
                     <button
                       type="button"
                       onClick={() => handlePreviewLesson(topic.id)}
                       title="Open Guided Lesson & Formulas"
-                      className="min-h-11 rounded-full border border-plum/20 px-3 text-[11px] text-body-dark hover:bg-plum/10 transition cursor-pointer"
+                      className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-plum/20 px-1.5 sm:px-3 text-[10px] sm:text-[11px] text-body-dark hover:bg-plum/10 transition cursor-pointer"
                     >
                       Learn
                     </button>
@@ -421,9 +421,9 @@ export default function GrammarPage() {
                       type="button"
                       disabled={!topic.realCount || topic.realCount === 0}
                       onClick={() => handleStartTopic(topic)}
-                      className={`min-h-11 rounded-full px-3.5 text-[11px] font-bold transition ${
+                      className={`min-h-11 flex-1 whitespace-nowrap rounded-xl px-1.5 sm:px-3.5 text-[10px] sm:text-[11px] font-bold transition ${
                         !topic.realCount || topic.realCount === 0
-                          ? "bg-plum/20 text-white/70 cursor-not-allowed opacity-50"
+                          ? "bg-plum/15 text-muted-label cursor-not-allowed opacity-60"
                           : "bg-plum text-white hover:bg-plum-hover cursor-pointer"
                       }`}
                     >

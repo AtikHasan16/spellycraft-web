@@ -275,7 +275,7 @@ export default function PageFocusGuide({
               onClick={() => setStepIndex(idx)}
               aria-label={`Go to guide step ${idx + 1}: ${item.title}`}
               className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === stepIndex ? "w-7 bg-plum" : "w-2 bg-plum/25 hover:bg-plum/45"
+                idx === stepIndex ? "w-7 bg-plum-accent" : "w-2 bg-plum/25 hover:bg-plum/45"
               }`}
             />
           ))}

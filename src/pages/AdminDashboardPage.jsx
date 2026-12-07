@@ -593,7 +593,7 @@ export default function AdminDashboardPage() {
               }}
               className="hidden lg:flex w-3 shrink-0 cursor-col-resize items-center justify-center group select-none focus-visible:outline-none"
             >
-              <span className="h-12 w-1 rounded-full bg-plum/20 transition-colors group-hover:bg-plum group-focus-visible:bg-plum" />
+              <span className="h-12 w-1 rounded-full bg-plum/20 transition-colors group-hover:bg-[var(--brand-accent)] group-focus-visible:bg-[var(--brand-accent)]" />
             </div>
           </>
         )}
@@ -660,7 +660,7 @@ export default function AdminDashboardPage() {
                 }}
                 className="hidden xl:flex w-3 shrink-0 cursor-col-resize items-center justify-center group select-none focus-visible:outline-none"
               >
-                <span className="h-12 w-1 rounded-full bg-plum/20 transition-colors group-hover:bg-plum group-focus-visible:bg-plum" />
+                <span className="h-12 w-1 rounded-full bg-plum/20 transition-colors group-hover:bg-[var(--brand-accent)] group-focus-visible:bg-[var(--brand-accent)]" />
               </div>
               <div
                 style={{ "--admin-inspector-width": `${inspectorWidth}px` }}

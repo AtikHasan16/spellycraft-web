@@ -33,7 +33,7 @@ export default function FlashcardSetsView({
               key={part}
               type="button"
               onClick={() => onPartChange(part)}
-              className={`shrink-0 min-h-11 rounded-full px-4 text-xs sm:text-sm transition cursor-pointer ${
+              className={`shrink-0 min-h-11 rounded-xl px-4 text-xs sm:text-sm transition cursor-pointer ${
                 active
                   ? "bg-plum text-white shadow-xs"
                   : "theme-card-soft text-body-dark hover:border-plum/40 hover:text-plum"

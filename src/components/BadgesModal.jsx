@@ -113,7 +113,7 @@ export default function BadgesModal({ isOpen, onClose, userBadges = [] }) {
           </div>
           <div className="w-full bg-plum/15 rounded-full h-2 overflow-hidden">
             <div
-              className="h-full rounded-full bg-plum transition-all duration-500"
+              className="h-full rounded-full bg-plum-accent transition-all duration-500"
               style={{ width: `${completionPct}%` }}
             />
           </div>

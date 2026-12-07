@@ -242,7 +242,7 @@ function ModeShowcase() {
                 role="tab"
                 aria-selected={activeSlide === idx}
                 onClick={() => setActiveSlide(idx)}
-                className={`min-h-11 rounded-full px-2 text-xs transition cursor-pointer ${
+                className={`min-h-11 rounded-xl px-2 text-xs transition cursor-pointer ${
                   activeSlide === idx
                     ? "bg-plum text-white shadow-xs"
                     : "theme-card-soft text-body-dark hover:border-plum/40 hover:text-plum"
