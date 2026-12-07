@@ -62,7 +62,7 @@ export default function CommunityShowcase({ onSuggestFeature, onReportIssue }) {
   );
 
   const displayedCommits = liveCommits.length > 0 ? liveCommits : fallbackCommits;
-  const latestVersion = GIT_RELEASE_SNAPSHOT[0]?.version || "v2.4.0";
+  const latestVersion = GIT_RELEASE_SNAPSHOT[0]?.version || "v3.1.0";
 
   return (
     <div className="space-y-4 animate-tab-enter">
