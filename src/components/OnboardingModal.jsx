@@ -139,7 +139,7 @@ export default function OnboardingModal({ isOpen, onClose }) {
                 aria-label={`Go to slide ${idx + 1}`}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
                   idx === currentSlide
-                    ? "w-8 bg-plum"
+                    ? "w-8 bg-plum-accent"
                     : "w-2 bg-plum/20 hover:bg-plum/40"
                 }`}
               />

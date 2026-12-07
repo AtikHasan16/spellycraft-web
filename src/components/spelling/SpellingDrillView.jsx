@@ -102,7 +102,7 @@ export default function SpellingDrillView({
 
           <div
             key={promptKey}
-            className={`imlaa-card p-8 sm:p-12 text-center bg-white border border-plum/20 shadow-md flex flex-col items-center space-y-6 ${
+            className={`imlaa-card p-4 sm:p-10 text-center bg-white border border-plum/20 shadow-md flex flex-col items-center space-y-4 sm:space-y-6 ${
               slideDirection === "next" ? "animate-slide-next" : "animate-slide-prev"
             }`}
           >
@@ -112,10 +112,10 @@ export default function SpellingDrillView({
                 onClick={() => onSpeak()}
                 title="Click to Listen"
                 aria-label="Play audio pronunciation"
-                className="w-20 h-20 rounded-2xl bg-plum hover:bg-plum-hover text-white flex items-center justify-center transition shadow-md cursor-pointer active:scale-95 min-h-11 min-w-11 focus-visible:ring-2 focus-visible:ring-plum"
+                className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-plum hover:bg-plum-hover text-white flex items-center justify-center transition shadow-md cursor-pointer active:scale-95 min-h-11 min-w-11 focus-visible:ring-2 focus-visible:ring-plum"
               >
                 <HiSpeakerWave
-                  className={`w-10 h-10 ${isSpeaking ? "animate-pulse" : ""}`}
+                  className={`w-7 h-7 sm:w-10 sm:h-10 ${isSpeaking ? "animate-pulse" : ""}`}
                 />
               </button>
               <div className="flex items-center space-x-2">

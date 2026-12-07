@@ -15,7 +15,7 @@ const links = [
   { to: "/support-us", label: "Support Us" },
 ];
 
-export default function PublicNavbar() {
+export default function PublicNavbar({ flush = false }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
@@ -103,7 +103,7 @@ export default function PublicNavbar() {
       <header
         className={`fixed left-1/2 top-3 z-40 w-full max-w-7xl -translate-x-1/2 px-4 transition-transform duration-300 sm:px-6 ${visible ? "translate-y-0" : "translate-y-[-150%]"}`}
       >
-        <div className="rounded-2xl border theme-navbar shadow-md backdrop-blur-xs">
+        <div className="rounded-2xl border theme-navbar shadow-lg backdrop-blur-xl backdrop-saturate-150">
           <div className="flex min-h-18 items-center justify-between gap-4 px-4 sm:px-6">
             <Logo></Logo>
             <nav
@@ -114,7 +114,7 @@ export default function PublicNavbar() {
                 <Link
                   key={to}
                   to={to}
-                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-label hover:bg-plum/5 hover:text-plum"
+                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-body-dark hover:bg-plum/5 hover:text-plum"
                 >
                   {label}
                 </Link>
@@ -151,7 +151,7 @@ export default function PublicNavbar() {
                     key={to}
                     to={to}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-label hover:bg-plum/5 hover:text-plum"
+                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-body-dark hover:bg-plum/5 hover:text-plum"
                   >
                     {label}
                   </Link>
@@ -164,7 +164,7 @@ export default function PublicNavbar() {
           )}
         </div>
       </header>
-      <div aria-hidden="true" className="h-21 shrink-0" />
+      {!flush && <div aria-hidden="true" className="h-21 shrink-0" />}
     </>
   );
 }

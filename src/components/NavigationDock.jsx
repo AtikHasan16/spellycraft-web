@@ -1,38 +1,70 @@
-import { NavLink, useNavigate, useLocation } from "react-router";
-import { useAuth } from "../context/AuthContext";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import {
-  HiSquares2X2,
-  HiBookOpen,
-  HiPencilSquare,
   HiAcademicCap,
+  HiArrowRightOnRectangle,
+  HiBars3,
+  HiBolt,
+  HiBookmark,
+  HiBookOpen,
+  HiCheckBadge,
+  HiChevronDown,
+  HiChevronLeft,
+  HiChevronRight,
   HiCloudArrowUp,
   HiFolder,
-  HiArrowRightOnRectangle,
-  HiBolt,
+  HiMagnifyingGlass,
+  HiPencilSquare,
+  HiSquares2X2,
   HiUserGroup,
+  HiXMark,
 } from "react-icons/hi2";
-import { showConfirmModal } from "../utils/sweetalert";
-import { getAvatarColor, getInitials } from "../utils/avatarColors";
-import ThemeSwitcher from "./ThemeSwitcher";
+import { MdAdminPanelSettings, MdMonitorHeart } from "react-icons/md";
 import logo from "../assets/logo.png";
-import { MdMonitorHeart } from "react-icons/md";
-import { MdAdminPanelSettings } from "react-icons/md";
+import { useAuth } from "../context/AuthContext";
+import { getAvatarColor, getInitials } from "../utils/avatarColors";
+import { showConfirmModal } from "../utils/sweetalert";
+import QuickDictionaryLookup from "./QuickDictionaryLookup";
+import ThemeSwitcher from "./ThemeSwitcher";
 
-/**
- * Universal Floating Navigation Dock
- * - Desktop/Tablet: Left-side floating vertical dock with active module indicator
- * - Mobile: Bottom floating navigation bar
- * - Strict plum palette: Active items use `#6D4E56` with subtle pulse
- * - Role-gated items: Upload to Study and Admin Dashboard (Admin only)
- * - Deterministic color-hashed avatar initials
- */
+const MOBILE_CORE_TABS = [
+  { to: "/workspace/dashboard", label: "Home", icon: HiSquares2X2 },
+  { to: "/workspace/flashcard", label: "Cards", icon: HiBookOpen },
+  { to: "/workspace/grammar", label: "Grammar", icon: HiAcademicCap },
+  { to: "/workspace/skills", label: "Skills", icon: HiBolt },
+  { to: "/workspace/saved-words", label: "Saved", icon: HiBookmark },
+];
 
-export default function NavigationDock() {
+export default function NavigationDock({ collapsed = false, onToggleCollapse } = {}) {
   const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const searchInputRef = useRef(null);
+
+  const [query, setQuery] = useState("");
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState({
+    practice: true,
+    skills: true,
+    library: false,
+    admin: false,
+  });
+
+  useEffect(() => {
+    setMobileDrawerOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileDrawerOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMobileDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileDrawerOpen]);
 
   const handleLogout = async () => {
+    setMobileDrawerOpen(false);
     const res = await showConfirmModal({
       title: "Exit Workspace?",
       text: "Are you sure you want to log out and close your active study session?",
@@ -48,287 +80,464 @@ export default function NavigationDock() {
     }
   };
 
-  const navItems = [
-    {
-      to: "/workspace/dashboard",
-      label: "Dashboard",
-      icon: HiSquares2X2,
-      show: true,
-    },
-    {
-      to: "/workspace/flashcard",
-      label: "Flashcards",
-      icon: HiBookOpen,
-      show: true,
-    },
-    {
-      to: "/workspace/spelling",
-      label: "Spelling",
-      icon: HiPencilSquare,
-      show: true,
-    },
-    {
-      to: "/workspace/grammar",
-      label: "Grammar",
-      icon: HiAcademicCap,
-      show: true,
-    },
-    {
-      to: "/workspace/skills",
-      label: "Skills Lab",
-      icon: HiBolt,
-      show: true,
-    },
-    {
-      to: "/workspace/resources",
-      label: "Resources",
-      icon: HiFolder,
-      show: true,
-    },
-    {
-      to: "/workspace/upload",
-      label: "Upload Study",
-      icon: HiCloudArrowUp,
-      show: true,
-    },
-    {
-      to: "/workspace/upload-monitor",
-      label: "Upload Monitor",
-      icon: MdMonitorHeart,
-      show: isAdmin,
-    },
-    {
-      to: "/workspace/admin",
-      label: "Admin",
-      icon: MdAdminPanelSettings,
-      show: isAdmin,
-    },
-    {
-      to: "/workspace/community",
-      label: "Community",
-      icon: HiUserGroup,
-      show: true,
-    },
-  ];
+  const navGroups = useMemo(
+    () =>
+      [
+        {
+          id: "practice",
+          label: "Practice",
+          items: [
+            { to: "/workspace/dashboard", label: "Dashboard", icon: HiSquares2X2 },
+            { to: "/workspace/flashcard", label: "Flashcards", icon: HiBookOpen },
+            { to: "/workspace/spelling", label: "Spelling", icon: HiPencilSquare },
+            { to: "/workspace/grammar", label: "Grammar", icon: HiAcademicCap },
+          ],
+        },
+        {
+          id: "skills",
+          label: "Skills Lab",
+          items: [
+            { to: "/workspace/skills/reading-speed", label: "3-Pass Reading", icon: HiBolt },
+            { to: "/workspace/skills/is-it-english", label: "Is It English?", icon: HiCheckBadge },
+            { to: "/workspace/skills/gap-fill", label: "Word Gap Fill", icon: HiPencilSquare },
+          ],
+        },
+        {
+          id: "library",
+          label: "Library & Community",
+          items: [
+            { to: "/workspace/saved-words", label: "Saved Words", icon: HiBookmark },
+            { to: "/workspace/resources", label: "Resources", icon: HiFolder },
+            { to: "/workspace/upload", label: "Upload Study", icon: HiCloudArrowUp },
+            { to: "/workspace/community", label: "Community", icon: HiUserGroup },
+          ],
+        },
+        {
+          id: "admin",
+          label: "Administration",
+          hidden: !isAdmin,
+          items: [
+            { to: "/workspace/upload-monitor", label: "Vocab Monitor", icon: MdMonitorHeart },
+            { to: "/workspace/admin", label: "Admin Console", icon: MdAdminPanelSettings },
+          ],
+        },
+      ].filter((group) => !group.hidden),
+    [isAdmin],
+  );
 
-  // Active module lookup for the badge header
-  const activeItem =
-    navItems.find((item) => location.pathname.startsWith(item.to)) ||
-    (location.pathname.includes("saved-words")
-      ? { label: "Saved Words" }
-      : location.pathname.includes("profile")
-        ? { label: "Profile" }
-        : { label: "SpellyCraft" });
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredGroups = useMemo(() => {
+    if (!normalizedQuery) return navGroups;
+    return navGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (item) =>
+            item.label.toLowerCase().includes(normalizedQuery) ||
+            group.label.toLowerCase().includes(normalizedQuery),
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [navGroups, normalizedQuery]);
+
+  const toggleGroup = (groupId) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
 
   const avatarColor = getAvatarColor(user?.name);
   const initials = getInitials(user?.name);
+  const isMobileCoreActive = MOBILE_CORE_TABS.some((tab) =>
+    location.pathname.startsWith(tab.to),
+  );
+
+  const renderGroupList = (isCompact = false, onNavigate) => (
+    <div className="space-y-2">
+      {filteredGroups.map((group) => {
+        const isGroupOpen = normalizedQuery ? true : openGroups[group.id] !== false;
+        return (
+          <div key={group.id} className="space-y-0.5">
+            {!isCompact ? (
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.id)}
+                aria-expanded={isGroupOpen}
+                className="flex w-full items-center justify-between px-2.5 py-1 text-[11px] uppercase tracking-[0.12em] text-muted-label hover:text-plum transition cursor-pointer"
+              >
+                <span>{group.label}</span>
+                <HiChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                    isGroupOpen ? "rotate-0" : "-rotate-90"
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              <div className="mx-auto my-1 h-px w-8 bg-plum/15" aria-hidden="true" />
+            )}
+
+            {(isCompact || isGroupOpen) && (
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      onClick={onNavigate}
+                      aria-label={item.label}
+                      title={isCompact ? item.label : undefined}
+                      className={({ isActive }) =>
+                        `group relative flex items-center rounded-xl transition-all duration-150 min-h-10 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
+                          isCompact
+                            ? "mx-auto w-11 h-10 justify-center"
+                            : "gap-3 px-3 py-1.5 text-sm"
+                        } ${
+                          isActive
+                            ? "bg-plum text-white shadow-xs"
+                            : "text-body-dark hover:bg-plum-light hover:text-plum"
+                        }`
+                      }
+                    >
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      {!isCompact && <span className="truncate">{item.label}</span>}
+                      {isCompact && (
+                        <span className="theme-tooltip pointer-events-none absolute left-14 z-50 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                          {item.label}
+                        </span>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      {filteredGroups.length === 0 && !isCompact && (
+        <p className="px-3 py-2 text-xs text-muted-label">No matching routes.</p>
+      )}
+    </div>
+  );
 
   return (
     <>
       {/* ==================================================== */}
-      {/* Desktop / Tablet: Floating Left Vertical Dock       */}
+      {/* Desktop / Tablet: Floating Rounded Left Sidebar      */}
       {/* ==================================================== */}
       <aside
         aria-label="Workspace Navigation"
-        className="hidden md:flex fixed left-5 top-1/2 -translate-y-1/2 z-50 flex-col items-center select-none pointer-events-auto"
+        className={`hidden md:flex fixed left-4 top-4 bottom-4 z-50 flex-col theme-floating-panel rounded-3xl border border-plum/15 shadow-lg transition-[width] duration-200 select-none ${
+          collapsed ? "w-[76px]" : "w-68"
+        }`}
       >
-        {/* Active Module Indicator Badge */}
-        <div
-          role="status"
-          aria-live="polite"
-          className="mb-2 px-3 py-1 rounded-lg bg-plum text-white text-[11px] font-bold tracking-wider uppercase shadow-xs text-center border border-plum/30 max-w-27.5 truncate"
-        >
-          {activeItem.label}
-        </div>
+        {/* Edge Collapse / Expand Toggle */}
+        {onToggleCollapse && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? "Expand navigation sidebar" : "Collapse navigation sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="theme-floating-panel absolute -right-3.5 top-6 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-plum/20 text-plum shadow-sm hover:bg-plum hover:text-white transition cursor-pointer focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none"
+          >
+            {collapsed ? (
+              <HiChevronRight className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <HiChevronLeft className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        )}
 
-        <div className="imlaa-card theme-floating-panel p-3 flex flex-col items-center space-y-3 shadow-lg rounded-2xl">
-          {/* Brand Mark (Mini) */}
+        {/* Top Brand + Search */}
+        <div className="shrink-0 p-3 space-y-2.5 border-b border-plum/10">
           <NavLink
             to="/workspace/dashboard"
             aria-label="SpellyCraft Dashboard"
-            title="SpellyCraft"
-            className="relative group w-12 h-12 rounded-xl overflow-hidden border border-plum/20 shadow-xs flex items-center justify-center bg-[#E1DDC7] transition-all duration-150 hover:scale-105 hover:ring-2 hover:ring-plum/30 active:scale-95 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none shrink-0 cursor-pointer"
+            className={`flex items-center rounded-xl transition focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
+              collapsed ? "justify-center" : "gap-2.5 px-1"
+            }`}
           >
-            <img
-              src={logo}
-              alt="SpellyCraft"
-              className="w-full h-full object-cover select-none pointer-events-none"
-              draggable="false"
-            />
-            {/* Hover Tooltip */}
-            <span className="theme-tooltip absolute left-16 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 shadow-md z-50">
-              SpellyCraft
+            <span className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-plum/20 bg-[#E1DDC7] shadow-xs flex items-center justify-center">
+              <img
+                src={logo}
+                alt="SpellyCraft"
+                className="h-full w-full object-cover pointer-events-none"
+                draggable="false"
+              />
             </span>
-          </NavLink>
-
-          <div className="w-8 h-px bg-plum/15 my-1" />
-
-          {/* Navigation Items */}
-          <nav className="flex flex-col space-y-2">
-            {navItems
-              .filter((item) => item.show)
-              .map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    aria-label={item.label}
-                    title={item.label}
-                    className={({ isActive }) =>
-                      `relative group w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer min-h-11 min-w-11 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
-                        isActive
-                          ? "bg-plum text-white shadow-xs ring-2 ring-plum/30"
-                          : "text-muted-label hover:text-body-dark hover:bg-plum/10 hover:-translate-y-0.5 active:scale-95"
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Icon className="w-6 h-6" />
-                        {/* Hover Tooltip */}
-                        <span className="theme-tooltip absolute left-16 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 shadow-md z-50">
-                          {item.label}
-                        </span>
-                        {isActive && (
-                          <span className="absolute -left-3.5 w-1.5 h-6 rounded-r-full bg-plum" />
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                );
-              })}
-          </nav>
-
-          {/* Quick Theme Switcher */}
-          <ThemeSwitcher placement="dock" />
-
-          {/* User Profile Avatar Link */}
-          <NavLink
-            to="/workspace/profile"
-            aria-label={`Candidate Profile: ${user?.name || "Candidate"}`}
-            title={`Candidate Profile: ${user?.name || "Candidate"}`}
-            className={({ isActive }) =>
-              `relative group w-12 h-12 rounded-xl flex items-center justify-center font-bold text-sm transition-all duration-150 cursor-pointer uppercase min-h-11 min-w-11 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none overflow-hidden ${
-                isActive
-                  ? "ring-2 ring-plum shadow-xs scale-105"
-                  : "hover:ring-2 hover:ring-plum/30 active:scale-95"
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {user?.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt={user.name || "Candidate"}
-                    className="w-full h-full object-cover rounded-xl"
-                  />
-                ) : (
-                  <div
-                    className="w-full h-full flex items-center justify-center text-white font-bold"
-                    style={{ backgroundColor: avatarColor.bg }}
-                  >
-                    {initials}
-                  </div>
-                )}
-                {/* Hover Tooltip */}
-                <span className="theme-tooltip absolute left-16 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 shadow-md z-50">
-                  Profile ({user?.name || "Candidate"})
+            {!collapsed && (
+              <div className="min-w-0">
+                <span className="font-logo block text-sm tracking-tight text-body-dark truncate">
+                  SpellyCraft
                 </span>
-                {isActive && (
-                  <span className="absolute -left-3.5 w-1.5 h-6 rounded-r-full bg-plum" />
-                )}
-              </>
+                <span className="block text-[11px] text-muted-label truncate">
+                  Study Workspace
+                </span>
+              </div>
             )}
           </NavLink>
 
-          {/* Logout Action */}
-          <button
-            type="button"
-            onClick={handleLogout}
-            aria-label="Disconnect & Exit Workspace"
-            title="Disconnect & Exit Workspace"
-            className="w-12 h-12 rounded-xl text-muted-label hover:text-plum hover:bg-plum/10 flex items-center justify-center transition duration-150 cursor-pointer min-h-11 min-w-11 active:scale-95 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none"
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => {
+                onToggleCollapse?.();
+                setTimeout(() => searchInputRef.current?.focus(), 60);
+              }}
+              aria-label="Search navigation routes"
+              title="Search routes"
+              className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-plum/15 text-muted-label hover:bg-plum-light hover:text-plum transition cursor-pointer"
+            >
+              <HiMagnifyingGlass className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <label className="relative block">
+              <span className="sr-only">Search workspace routes</span>
+              <HiMagnifyingGlass
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-label"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search..."
+                className="w-full min-h-10 rounded-xl border border-plum/15 bg-transparent pl-9 pr-3 text-xs font-medium text-body-dark placeholder:text-muted-label focus:border-plum focus:outline-none"
+              />
+            </label>
+          )}
+        </div>
+
+        {/* Grouped Navigation (no vertical scrollbar) */}
+        <nav
+          aria-label="Grouped workspace routes"
+          className="flex-1 min-h-0 overflow-hidden px-2.5 py-2.5 flex flex-col justify-start"
+        >
+          {renderGroupList(collapsed)}
+        </nav>
+
+        {/* Bottom Profile, Theme Switcher & Exit */}
+        <div className="shrink-0 border-t border-plum/10 p-2.5 space-y-2">
+          {!collapsed && (
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[11px] text-muted-label">Theme</span>
+              <ThemeSwitcher placement="dock" compact />
+            </div>
+          )}
+          {collapsed && (
+            <div className="flex justify-center">
+              <ThemeSwitcher placement="dock" compact />
+            </div>
+          )}
+
+          <div
+            className={`flex items-center ${
+              collapsed ? "flex-col gap-1.5" : "justify-between gap-2"
+            }`}
           >
-            <HiArrowRightOnRectangle className="w-6 h-6" />
-          </button>
+            <NavLink
+              to="/workspace/profile"
+              aria-label="Candidate Profile"
+              title={collapsed ? `Profile (${user?.name || "Learner"})` : undefined}
+              className={({ isActive }) =>
+                `flex items-center rounded-xl transition min-h-11 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
+                  collapsed ? "w-11 justify-center" : "flex-1 min-w-0 gap-2.5 px-2 py-1.5"
+                } ${isActive ? "bg-plum-light text-plum" : "hover:bg-plum-light"}`
+              }
+            >
+              {user?.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user.name || "User"}
+                  className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-plum/20"
+                />
+              ) : (
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                  style={{ backgroundColor: avatarColor.bg }}
+                >
+                  {initials}
+                </span>
+              )}
+              {!collapsed && (
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-bold text-body-dark">
+                    {user?.name || "Learner"}
+                  </span>
+                  <span className="block truncate text-[11px] text-muted-label">
+                    {user?.email || "Profile"}
+                  </span>
+                </span>
+              )}
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Disconnect & Exit Workspace"
+              title="Exit Workspace"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-label hover:bg-plum-light hover:text-plum transition cursor-pointer focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none"
+            >
+              <HiArrowRightOnRectangle className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* ==================================================== */}
-      {/* Mobile: Floating Bottom Navigation Dock             */}
+      {/* Mobile: 4-Item Pill Bar + Dictionary Search Bubble   */}
       {/* ==================================================== */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-2 left-2 right-2 z-50 pointer-events-auto"
+        className="md:hidden fixed bottom-3 left-3 right-3 z-50 pointer-events-auto"
       >
-        <div className="imlaa-card theme-floating-panel px-2 py-1.5 flex items-center justify-around shadow-xl backdrop-blur-md rounded-2xl overflow-x-auto">
-          {navItems
-            .filter((item) => item.show)
-            .map((item) => {
-              const Icon = item.icon;
+        <div className="mx-auto flex max-w-md items-center justify-between gap-2">
+          <div className="theme-floating-panel flex flex-1 items-center justify-around rounded-full border border-plum/15 px-2 py-1.5 shadow-xl backdrop-blur-md">
+            {MOBILE_CORE_TABS.map((tab) => {
+              const Icon = tab.icon;
               return (
                 <NavLink
-                  key={item.to}
-                  to={item.to}
-                  aria-label={item.label}
+                  key={tab.to}
+                  to={tab.to}
+                  aria-label={tab.label}
                   className={({ isActive }) =>
-                    `min-w-11 min-h-11 flex flex-col items-center justify-center p-1 rounded-xl transition-all duration-150 shrink-0 ${
+                    `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-150 ${
                       isActive
-                        ? "text-plum font-bold bg-plum/10"
-                        : "text-muted-label hover:text-body-dark active:scale-95"
+                        ? "bg-plum text-white shadow-xs"
+                        : "min-w-11 text-muted-label hover:text-body-dark"
                     }`
                   }
                 >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] leading-tight mt-0.5 max-w-13.5 truncate text-center">
-                    {item.label}
-                  </span>
+                  {({ isActive }) => (
+                    <>
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      {isActive && <span>{tab.label}</span>}
+                    </>
+                  )}
                 </NavLink>
               );
             })}
 
-          <NavLink
-            to="/workspace/profile"
-            aria-label="Candidate Profile"
-            className={({ isActive }) =>
-              `min-w-11 min-h-11 flex flex-col items-center justify-center p-1 rounded-xl transition-all duration-150 shrink-0 ${
-                isActive
-                  ? "text-plum font-bold bg-plum/10"
-                  : "text-muted-label hover:text-body-dark active:scale-95"
-              }`
-            }
-          >
-            {user?.avatarUrl ? (
-              <img
-                src={user.avatarUrl}
-                alt={user.name || "User"}
-                className="w-5 h-5 rounded-full object-cover"
-              />
-            ) : (
-              <div
-                className="w-5 h-5 rounded-full text-white font-bold flex items-center justify-center text-[10px]"
-                style={{ backgroundColor: avatarColor.bg }}
-              >
-                {initials.charAt(0)}
-              </div>
-            )}
-            <span className="text-[10px] leading-tight mt-0.5">Profile</span>
-          </NavLink>
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-expanded={mobileDrawerOpen}
+              aria-label="More workspace navigation"
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-150 cursor-pointer ${
+                mobileDrawerOpen || !isMobileCoreActive
+                  ? "bg-plum text-white shadow-xs"
+                  : "min-w-11 text-muted-label hover:text-body-dark"
+              }`}
+            >
+              <HiBars3 className="h-5 w-5 shrink-0" aria-hidden="true" />
+              {(mobileDrawerOpen || !isMobileCoreActive) && <span>Menu</span>}
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            aria-label="Exit Workspace"
-            title="Exit Workspace"
-            className="min-w-11 min-h-11 flex flex-col items-center justify-center p-1 rounded-xl text-muted-label hover:text-plum active:scale-95 transition-all duration-150 shrink-0 cursor-pointer"
-          >
-            <HiArrowRightOnRectangle className="w-5 h-5" />
-            <span className="text-[10px] leading-tight mt-0.5">Exit</span>
-          </button>
+          <QuickDictionaryLookup variant="mobile-nav" />
         </div>
       </nav>
+
+      {/* ==================================================== */}
+      {/* Mobile: Slide-Out Grouped Navigation Drawer          */}
+      {/* ==================================================== */}
+      {mobileDrawerOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-[60] flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Workspace navigation drawer"
+        >
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileDrawerOpen(false)}
+            className="fixed inset-0 bg-black/45 backdrop-blur-[2px] animate-backdrop-fade"
+          />
+
+          <div className="theme-floating-panel relative z-10 flex h-full w-[82%] max-w-xs flex-col border-r border-plum/15 shadow-2xl animate-drawer-slide-left">
+            <div className="flex items-center justify-between border-b border-plum/10 px-4 py-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {user?.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name || "User"}
+                    className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-plum/20"
+                  />
+                ) : (
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                    style={{ backgroundColor: avatarColor.bg }}
+                  >
+                    {initials}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-body-dark">
+                    {user?.name || "Learner"}
+                  </p>
+                  <p className="truncate text-xs text-muted-label">
+                    {user?.email || "SpellyCraft Member"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Close navigation drawer"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-label hover:bg-plum-light hover:text-plum cursor-pointer"
+              >
+                <HiXMark className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="px-4 pt-3">
+              <label className="relative block">
+                <span className="sr-only">Search workspace routes</span>
+                <HiMagnifyingGlass
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-label"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search routes..."
+                  className="w-full min-h-10 rounded-xl border border-plum/15 bg-transparent pl-9 pr-3 text-sm text-body-dark placeholder:text-muted-label focus:border-plum focus:outline-none"
+                />
+              </label>
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3">
+              {renderGroupList(false, () => setMobileDrawerOpen(false))}
+            </div>
+
+            <div className="border-t border-plum/10 px-4 py-3 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-label">Theme</span>
+                <ThemeSwitcher placement="drawer" compact />
+              </div>
+              <div className="flex items-center gap-2">
+                <NavLink
+                  to="/workspace/profile"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="imlaa-btn-secondary flex-1 min-h-11 justify-center text-xs font-bold"
+                >
+                  Profile
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="imlaa-btn-primary flex-1 min-h-11 justify-center gap-1.5 text-xs font-bold"
+                >
+                  <HiArrowRightOnRectangle className="h-4 w-4" aria-hidden="true" />
+                  <span>Exit</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

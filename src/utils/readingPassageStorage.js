@@ -9,6 +9,24 @@ import {
 const PASSAGES_KEY_PREFIX = "spellycraft_reading_passages_v1";
 const PREFS_KEY_PREFIX = "spellycraft_reading_prefs_v1";
 const MAX_CACHED_PASSAGES = 20;
+export const MIN_READING_ZOOM = 80;
+export const MAX_READING_ZOOM = 160;
+export const DEFAULT_READING_ZOOM = 100;
+export const MIN_RIGHT_SIDEBAR_WIDTH = 280;
+export const MAX_RIGHT_SIDEBAR_WIDTH = 560;
+export const DEFAULT_RIGHT_SIDEBAR_WIDTH = 360;
+
+export function clampReadingZoom(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return DEFAULT_READING_ZOOM;
+  return Math.min(MAX_READING_ZOOM, Math.max(MIN_READING_ZOOM, Math.round(num / 10) * 10));
+}
+
+export function clampRightSidebarWidth(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return DEFAULT_RIGHT_SIDEBAR_WIDTH;
+  return Math.min(MAX_RIGHT_SIDEBAR_WIDTH, Math.max(MIN_RIGHT_SIDEBAR_WIDTH, Math.round(num)));
+}
 
 function getSafeStorage(storageOverride) {
   if (storageOverride) return storageOverride;
@@ -85,6 +103,9 @@ export function loadReadingPreferences(userId, storageOverride) {
     minutes: DEFAULT_PRACTICE_MINUTES,
     targetWpm: DEFAULT_IELTS_WPM,
     pacerEnabled: true,
+    readingZoom: DEFAULT_READING_ZOOM,
+    rightSidebarWidth: DEFAULT_RIGHT_SIDEBAR_WIDTH,
+    rightSidebarOpen: true,
   };
   const storage = getSafeStorage(storageOverride);
   if (!storage) return defaults;
@@ -96,6 +117,10 @@ export function loadReadingPreferences(userId, storageOverride) {
       minutes: clampPracticeMinutes(parsed?.minutes),
       targetWpm: clampTargetWpm(parsed?.targetWpm),
       pacerEnabled: typeof parsed?.pacerEnabled === "boolean" ? parsed.pacerEnabled : true,
+      readingZoom: clampReadingZoom(parsed?.readingZoom),
+      rightSidebarWidth: clampRightSidebarWidth(parsed?.rightSidebarWidth),
+      rightSidebarOpen:
+        typeof parsed?.rightSidebarOpen === "boolean" ? parsed.rightSidebarOpen : true,
     };
   } catch {
     return defaults;
@@ -108,6 +133,10 @@ export function saveReadingPreferences(userId, prefs, storageOverride) {
     minutes: clampPracticeMinutes(prefs?.minutes),
     targetWpm: clampTargetWpm(prefs?.targetWpm),
     pacerEnabled: typeof prefs?.pacerEnabled === "boolean" ? prefs.pacerEnabled : true,
+    readingZoom: clampReadingZoom(prefs?.readingZoom),
+    rightSidebarWidth: clampRightSidebarWidth(prefs?.rightSidebarWidth),
+    rightSidebarOpen:
+      typeof prefs?.rightSidebarOpen === "boolean" ? prefs.rightSidebarOpen : true,
   };
   if (!storage) return normalized;
   try {

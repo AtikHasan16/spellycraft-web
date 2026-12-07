@@ -8,7 +8,7 @@ export const THEME_OPTIONS = Object.freeze([
     isDark: false,
     previewBg: "linear-gradient(135deg, #ffffff 50%, #181417 50%)",
     previewCard: "#f3eef0",
-    previewAccent: "#6d4e56",
+    previewAccent: "#4a2c33",
   },
   {
     value: "light",
@@ -17,7 +17,7 @@ export const THEME_OPTIONS = Object.freeze([
     isDark: false,
     previewBg: "#faf8f7",
     previewCard: "#ffffff",
-    previewAccent: "#6d4e56",
+    previewAccent: "#4a2c33",
   },
   {
     value: "dark",
@@ -26,7 +26,7 @@ export const THEME_OPTIONS = Object.freeze([
     isDark: true,
     previewBg: "#181417",
     previewCard: "#221d21",
-    previewAccent: "#cca0ab",
+    previewAccent: "#53323a",
   },
   {
     value: "dark-charcoal",

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import apiClient from "../services/apiClient";
 import { supabase } from "../services/supabaseClient";
 import { useAuth } from "../context/AuthContext";
@@ -25,6 +25,7 @@ import {
   HiShieldCheck,
   HiSquares2X2,
   HiUsers,
+  HiViewColumns,
 } from "react-icons/hi2";
 import { showConfirmModal, showSuccessToast, showErrorAlert } from "../utils/sweetalert";
 import { exportAuditReportPDF } from "../utils/exportReportPdf";
@@ -38,9 +39,34 @@ const ADMIN_NAV_ITEMS = [
   { id: "volunteer", label: "Volunteers", hint: "Applications", icon: HiHandRaised },
 ];
 
+const ADMIN_LAYOUT_KEY = "spellycraft_admin_layout_v1";
+const clampNum = (val, min, max, fallback) => {
+  const n = Number(val);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+};
+
+function loadAdminLayout() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(ADMIN_LAYOUT_KEY) || "{}");
+    return {
+      railOpen: typeof parsed.railOpen === "boolean" ? parsed.railOpen : true,
+      railWidth: clampNum(parsed.railWidth, 180, 320, 216),
+      inspectorWidth: clampNum(parsed.inspectorWidth, 320, 600, 420),
+    };
+  } catch {
+    return { railOpen: true, railWidth: 216, inspectorWidth: 420 };
+  }
+}
+
 export default function AdminDashboardPage() {
   const { user, isSuperAdmin } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
+  const initialLayout = loadAdminLayout();
+  const [railOpen, setRailOpen] = useState(initialLayout.railOpen);
+  const [railWidth, setRailWidth] = useState(initialLayout.railWidth);
+  const [inspectorWidth, setInspectorWidth] = useState(initialLayout.inspectorWidth);
+  const splitContainerRef = useRef(null);
+  const usersSplitRef = useRef(null);
   const [auditStats, setAuditStats] = useState({
     totalRegistered: 0,
     approvedCount: 0,
@@ -314,6 +340,28 @@ export default function AdminDashboardPage() {
     });
   };
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        ADMIN_LAYOUT_KEY,
+        JSON.stringify({ railOpen, railWidth, inspectorWidth }),
+      );
+    } catch {
+      // Ignore storage failures
+    }
+  }, [railOpen, railWidth, inspectorWidth]);
+
+  const startDrag = useCallback((event, computeNext) => {
+    event.preventDefault();
+    const onMove = (e) => computeNext(e.clientX);
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }, []);
+
   const generalCount = auditUsers.filter((u) => u.role !== "admin").length;
   const adminCount = auditUsers.filter((u) => u.role === "admin").length;
   const openTicketsCount = tickets.filter(
@@ -344,6 +392,22 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setRailOpen((prev) => !prev)}
+            aria-expanded={railOpen}
+            aria-label={railOpen ? "Hide admin section rail" : "Show admin section rail"}
+            title={railOpen ? "Hide rail" : "Show rail"}
+            className={`hidden lg:inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition cursor-pointer ${
+              railOpen
+                ? "border-plum/20 text-body-dark hover:bg-plum/10"
+                : "border-plum bg-plum text-white shadow-xs"
+            }`}
+          >
+            <HiViewColumns className="h-4 w-4" aria-hidden="true" />
+            <span>{railOpen ? "Hide rail" : "Show rail"}</span>
+          </button>
+
           <NotificationBell onNavigate={setActiveTab} />
 
           <button
@@ -405,13 +469,19 @@ export default function AdminDashboardPage() {
         })}
       </nav>
 
-      {/* Main Split: 6 Left-Rail Tabs -> Wide Center + Unified Right Details Window */}
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 lg:flex-row">
+      {/* Main Split: Adjustable Left Rail + Active Section Canvas */}
+      <div
+        ref={splitContainerRef}
+        className="flex min-h-0 flex-1 flex-col gap-3.5 lg:flex-row lg:gap-0"
+      >
         {/* Left Navigation Rail inside Admin Workspace */}
-        <aside
-          aria-label="Admin section navigation"
-          className="theme-card hidden w-48 shrink-0 flex-col justify-between rounded-2xl border border-plum/15 p-2.5 lg:flex xl:w-52"
-        >
+        {railOpen && (
+          <>
+            <aside
+              aria-label="Admin section navigation"
+              style={{ "--admin-rail-width": `${railWidth}px` }}
+              className="theme-card hidden shrink-0 flex-col justify-between rounded-2xl border border-plum/15 p-2.5 lg:flex lg:w-[var(--admin-rail-width)]"
+            >
           <div className="space-y-1.5">
             <p className="px-2 pt-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-label">
               Admin Workspace
@@ -495,6 +565,39 @@ export default function AdminDashboardPage() {
           </div>
         </aside>
 
+            <div
+              role="separator"
+              tabIndex={0}
+              aria-orientation="vertical"
+              aria-label="Resize admin navigation rail"
+              aria-valuemin={180}
+              aria-valuemax={320}
+              aria-valuenow={railWidth}
+              title="Drag to resize admin rail (double-click to reset)"
+              onPointerDown={(e) =>
+                startDrag(e, (clientX) => {
+                  const rect = splitContainerRef.current?.getBoundingClientRect();
+                  if (!rect) return;
+                  setRailWidth(clampNum(clientX - rect.left, 180, 320, 216));
+                })
+              }
+              onDoubleClick={() => setRailWidth(216)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  setRailWidth((prev) => clampNum(prev + 16, 180, 320, 216));
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  setRailWidth((prev) => clampNum(prev - 16, 180, 320, 216));
+                }
+              }}
+              className="hidden lg:flex w-3 shrink-0 cursor-col-resize items-center justify-center group select-none focus-visible:outline-none"
+            >
+              <span className="h-12 w-1 rounded-full bg-plum/20 transition-colors group-hover:bg-[var(--brand-accent)] group-focus-visible:bg-[var(--brand-accent)]" />
+            </div>
+          </>
+        )}
+
         {/* Active Section Canvas */}
         <div
           key={activeTab}
@@ -515,8 +618,11 @@ export default function AdminDashboardPage() {
               onSelectAuditLog={(log) => setPreselectedAuditLog(log)}
             />
           ) : activeTab === "users" ? (
-            <div className="flex h-full min-h-0 flex-col xl:grid xl:grid-cols-12 gap-3.5">
-              <div className="min-h-0 xl:col-span-7 lg:overflow-y-auto pr-0.5 rounded-2xl">
+            <div
+              ref={usersSplitRef}
+              className="flex h-full min-h-0 flex-col gap-3.5 xl:flex-row xl:gap-0"
+            >
+              <div className="min-h-0 flex-1 min-w-0 lg:overflow-y-auto pr-0.5 rounded-2xl">
                 <UserDirectory
                   users={auditUsers}
                   generalCount={generalCount}
@@ -526,7 +632,40 @@ export default function AdminDashboardPage() {
                   canManageRoles={isSuperAdmin}
                 />
               </div>
-              <div className="hidden xl:flex xl:col-span-5 min-h-0 flex-col">
+              <div
+                role="separator"
+                tabIndex={0}
+                aria-orientation="vertical"
+                aria-label="Resize user inspector panel"
+                aria-valuemin={320}
+                aria-valuemax={600}
+                aria-valuenow={inspectorWidth}
+                title="Drag to resize inspector (double-click to reset)"
+                onPointerDown={(e) =>
+                  startDrag(e, (clientX) => {
+                    const rect = usersSplitRef.current?.getBoundingClientRect();
+                    if (!rect) return;
+                    setInspectorWidth(clampNum(rect.right - clientX, 320, 600, 420));
+                  })
+                }
+                onDoubleClick={() => setInspectorWidth(420)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    setInspectorWidth((prev) => clampNum(prev + 20, 320, 600, 420));
+                  } else if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    setInspectorWidth((prev) => clampNum(prev - 20, 320, 600, 420));
+                  }
+                }}
+                className="hidden xl:flex w-3 shrink-0 cursor-col-resize items-center justify-center group select-none focus-visible:outline-none"
+              >
+                <span className="h-12 w-1 rounded-full bg-plum/20 transition-colors group-hover:bg-[var(--brand-accent)] group-focus-visible:bg-[var(--brand-accent)]" />
+              </div>
+              <div
+                style={{ "--admin-inspector-width": `${inspectorWidth}px` }}
+                className="hidden xl:flex xl:w-[var(--admin-inspector-width)] xl:shrink-0 min-h-0 flex-col"
+              >
                 <UserInspector
                   embedded={true}
                   user={selectedUser}

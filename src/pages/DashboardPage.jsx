@@ -23,9 +23,7 @@ import {
   HiPencilSquare,
   HiAcademicCap,
   HiBolt,
-  HiCheckCircle,
   HiExclamationCircle,
-  HiClock,
   HiArrowPath,
   HiSparkles,
   HiTrophy,
@@ -543,34 +541,18 @@ export default function DashboardPage() {
       {/* 2. Speedometer Visual Telemetry Showcase             */}
       {/* ==================================================== */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
           <SkeletonStat />
           <SkeletonStat />
           <SkeletonStat />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {/* Dial 1: Lexical Mastery Speedometer */}
-          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-plum">
-                <span className="h-9 w-9 rounded-xl bg-plum-light flex items-center justify-center">
-                  <HiBookOpen className="w-5 h-5" />
-                </span>
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  Vocabulary Velocity
-                </span>
-              </div>
-              <span className="font-mono text-xs font-bold text-muted-label">
-                {metrics.masteredWordsCount} / {metrics.totalVocabAvailable}
-              </span>
-            </div>
-
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+          {/* Dial 1: Lexical Mastery */}
+          <div className="theme-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-3 hover:shadow-md transition">
             <SpeedometerGauge
               value={metrics.overallMasteryPct}
               label="Lexical Mastery"
-              badge={`${metrics.masteredWordsCount} Mastered`}
-              sublabel="Combined flashcard recall & dictated spelling accuracy"
             />
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
@@ -594,27 +576,11 @@ export default function DashboardPage() {
           </div>
 
           {/* Dial 2: Corpus Coverage & Reading Telemetry */}
-          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-emerald-700">
-                <span className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center">
-                  <HiCheckCircle className="w-5 h-5" />
-                </span>
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  Curriculum &amp; Reading
-                </span>
-              </div>
-              <span className="font-mono text-xs font-bold text-muted-label">
-                {metrics.completedCorpusCount} / {metrics.totalCorpusSets} Sets
-              </span>
-            </div>
-
+          <div className="theme-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-3 hover:shadow-md transition">
             <SpeedometerGauge
               value={metrics.coveragePct}
               label="Corpus Coverage"
               color="var(--status-success, #059669)"
-              badge={`${metrics.inProgressCorpusCount} In Progress`}
-              sublabel={`${formatStudyTime(metrics.totalStudySeconds)} invested across drills`}
             />
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
@@ -642,35 +608,15 @@ export default function DashboardPage() {
           </div>
 
           {/* Dial 3: Precision & Mistake Radar */}
-          <div className="theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-plum">
-                <span className="h-9 w-9 rounded-xl bg-plum-light flex items-center justify-center">
-                  <HiClock className="w-5 h-5" />
-                </span>
-                <span className="text-xs font-bold uppercase tracking-wider">
-                  Recall Precision
-                </span>
-              </div>
-              <span className="font-mono text-xs font-bold text-muted-label">
-                {metrics.totalPracticeSessions} Drills
-              </span>
-            </div>
-
+          <div className="theme-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-3 hover:shadow-md transition">
             <SpeedometerGauge
               value={metrics.precisionPct}
               label="Retention Index"
               color={
                 metrics.totalMistakesCount > 0
-                  ? "var(--brand-accent, #6d4e56)"
+                  ? "var(--brand-accent, #4a2c33)"
                   : "var(--status-success, #059669)"
               }
-              badge={
-                metrics.totalMistakesCount > 0
-                  ? `${metrics.totalMistakesCount} To Review`
-                  : "Zero Backlog"
-              }
-              sublabel="Ratio of mastered lexemes to active mistake queue"
             />
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
@@ -794,7 +740,7 @@ export default function DashboardPage() {
           <span className="text-xs font-semibold text-muted-label">4 Practice Engines</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-5">
           {/* Module 1: Flashcards */}
           <div className="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-0.5 hover:shadow-md transition">
             <div className="space-y-2.5">

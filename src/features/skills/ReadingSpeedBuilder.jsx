@@ -15,8 +15,13 @@ import {
 } from "../../services/savedWordsService";
 import { MEANING_LANGUAGES } from "../../utils/meaningLanguages";
 import {
+  clampRightSidebarWidth,
+  DEFAULT_READING_ZOOM,
+  DEFAULT_RIGHT_SIDEBAR_WIDTH,
   loadCachedPassages,
   loadReadingPreferences,
+  MAX_RIGHT_SIDEBAR_WIDTH,
+  MIN_RIGHT_SIDEBAR_WIDTH,
   removeCachedPassage,
   savePassageToCache,
   saveReadingPreferences,
@@ -49,6 +54,15 @@ export default function ReadingSpeedBuilder({
   const [minutes, setMinutes] = useState(initialPrefs.minutes || DEFAULT_PRACTICE_MINUTES);
   const [targetWpm, setTargetWpm] = useState(initialPrefs.targetWpm || DEFAULT_IELTS_WPM);
   const [pacerEnabled, setPacerEnabled] = useState(initialPrefs.pacerEnabled ?? true);
+  const [readingZoom, setReadingZoom] = useState(
+    initialPrefs.readingZoom ?? DEFAULT_READING_ZOOM,
+  );
+  const [rightSidebarWidth, setRightSidebarWidth] = useState(
+    initialPrefs.rightSidebarWidth ?? DEFAULT_RIGHT_SIDEBAR_WIDTH,
+  );
+  const [rightSidebarOpen, setRightSidebarOpen] = useState(
+    initialPrefs.rightSidebarOpen ?? true,
+  );
 
   const [activeSource, setActiveSource] = useState("wikipedia");
   const [cachedPassages, setCachedPassages] = useState(() => loadCachedPassages(userId));
@@ -77,6 +91,7 @@ export default function ReadingSpeedBuilder({
   const pacerIntervalRef = useRef(null);
   const glideStartTimeRef = useRef(0);
   const autoLoadedRef = useRef(false);
+  const layoutContainerRef = useRef(null);
 
   const stopGlideTimers = useCallback(() => {
     if (glideIntervalRef.current) {
@@ -92,8 +107,15 @@ export default function ReadingSpeedBuilder({
   useEffect(() => stopGlideTimers, [stopGlideTimers]);
 
   useEffect(() => {
-    saveReadingPreferences(userId, { minutes, targetWpm, pacerEnabled });
-  }, [userId, minutes, targetWpm, pacerEnabled]);
+    saveReadingPreferences(userId, {
+      minutes,
+      targetWpm,
+      pacerEnabled,
+      readingZoom,
+      rightSidebarWidth,
+      rightSidebarOpen,
+    });
+  }, [userId, minutes, targetWpm, pacerEnabled, readingZoom, rightSidebarWidth, rightSidebarOpen]);
 
   useEffect(() => {
     let active = true;
@@ -472,10 +494,49 @@ export default function ReadingSpeedBuilder({
     [],
   );
 
+  const handleResizePointerDown = useCallback((event) => {
+    event.preventDefault();
+    const container = layoutContainerRef.current;
+    if (!container) return;
+
+    const updateWidth = (clientX) => {
+      const rect = container.getBoundingClientRect();
+      setRightSidebarWidth(clampRightSidebarWidth(rect.right - clientX));
+    };
+
+    const handlePointerMove = (moveEvent) => updateWidth(moveEvent.clientX);
+    const handlePointerUp = () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+  }, []);
+
+  const handleResizeKeyDown = useCallback((event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      setRightSidebarWidth((prev) => clampRightSidebarWidth(prev + 20));
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      setRightSidebarWidth((prev) => clampRightSidebarWidth(prev - 20));
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setRightSidebarWidth(MIN_RIGHT_SIDEBAR_WIDTH);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setRightSidebarWidth(MAX_RIGHT_SIDEBAR_WIDTH);
+    }
+  }, []);
+
   return (
-    <div className="grid gap-3 lg:grid-cols-12 lg:h-full lg:min-h-0">
+    <div
+      ref={layoutContainerRef}
+      className="flex flex-col gap-3 lg:flex-row lg:gap-0 lg:h-full lg:min-h-0"
+    >
       {/* Left: Scroll-less Reading Workspace */}
-      <div className="lg:col-span-8 lg:h-full lg:min-h-0">
+      <div className="flex-1 min-w-0 lg:h-full lg:min-h-0">
         <ReadingPassageView
           passage={passage}
           loadingPassage={loadingPassage}
@@ -494,6 +555,7 @@ export default function ReadingSpeedBuilder({
             }
             if (nextPass === 2) {
               setRightTab("vocab");
+              setRightSidebarOpen(true);
             }
             setActivePass(nextPass);
           }}
@@ -508,20 +570,47 @@ export default function ReadingSpeedBuilder({
           glideCompletedStats={glideCompletedStats}
           pacerEnabled={pacerEnabled}
           onTogglePacer={() => setPacerEnabled((prev) => !prev)}
+          readingZoom={readingZoom}
+          onChangeZoom={setReadingZoom}
           activeChunkIndex={activeChunkIndex}
           onStartGlide={handleStartGlide}
           onCompleteGlideEarly={finishGlideSession}
           onResetSession={handleResetSession}
-          onOpenSetup={() => setRightTab("setup")}
+          onOpenSetup={() => {
+            setRightTab("setup");
+            setRightSidebarOpen(true);
+          }}
+          rightSidebarOpen={rightSidebarOpen}
+          onToggleRightSidebar={() => setRightSidebarOpen((prev) => !prev)}
         />
       </div>
 
-      {/* Right: Unified Tools, Configs & Vocabulary Unlock Sidebar */}
-      <aside
-        data-guide-target="right-sidebar"
-        aria-label="Reading tools and vocabulary sidebar"
-        className="theme-card rounded-2xl flex flex-col lg:col-span-4 lg:h-full lg:min-h-0 overflow-hidden"
-      >
+      {rightSidebarOpen && (
+        <>
+          <div
+            role="separator"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label="Resize reading tools sidebar"
+            aria-valuemin={MIN_RIGHT_SIDEBAR_WIDTH}
+            aria-valuemax={MAX_RIGHT_SIDEBAR_WIDTH}
+            aria-valuenow={rightSidebarWidth}
+            title="Drag to resize sidebar (double-click to reset)"
+            onPointerDown={handleResizePointerDown}
+            onDoubleClick={() => setRightSidebarWidth(DEFAULT_RIGHT_SIDEBAR_WIDTH)}
+            onKeyDown={handleResizeKeyDown}
+            className="hidden lg:flex w-3 shrink-0 cursor-col-resize items-center justify-center group select-none focus-visible:outline-none"
+          >
+            <span className="h-12 w-1 rounded-full bg-plum/20 transition-colors group-hover:bg-plum group-focus-visible:bg-plum" />
+          </div>
+
+          {/* Right: Unified Tools, Configs & Vocabulary Unlock Sidebar */}
+          <aside
+            data-guide-target="right-sidebar"
+            aria-label="Reading tools and vocabulary sidebar"
+            style={{ "--right-sidebar-width": `${rightSidebarWidth}px` }}
+            className="theme-card rounded-2xl flex flex-col w-full lg:w-[var(--right-sidebar-width)] lg:shrink-0 lg:h-full lg:min-h-0 overflow-hidden"
+          >
         <div
           role="tablist"
           aria-label="Right sidebar tools"
@@ -593,8 +682,10 @@ export default function ReadingSpeedBuilder({
               unlockSecondsLeft={unlockSecondsLeft}
             />
           )}
-        </div>
-      </aside>
+          </div>
+        </aside>
+        </>
+      )}
 
       <PageFocusGuide
         isOpen={guideOpen}

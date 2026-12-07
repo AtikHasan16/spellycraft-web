@@ -6,9 +6,18 @@ import {
   HiCheckCircle,
   HiChevronLeft,
   HiChevronRight,
+  HiMagnifyingGlassMinus,
+  HiMagnifyingGlassPlus,
   HiPlay,
   HiStop,
+  HiViewColumns,
 } from "react-icons/hi2";
+import {
+  clampReadingZoom,
+  DEFAULT_READING_ZOOM,
+  MAX_READING_ZOOM,
+  MIN_READING_ZOOM,
+} from "../../utils/readingPassageStorage";
 import {
   buildChunkRanges,
   formatDurationClock,
@@ -51,11 +60,15 @@ export default function ReadingPassageView({
   glideCompletedStats,
   pacerEnabled,
   onTogglePacer,
+  readingZoom = DEFAULT_READING_ZOOM,
+  onChangeZoom,
   activeChunkIndex,
   onStartGlide,
   onCompleteGlideEarly,
   onResetSession,
   onOpenSetup,
+  rightSidebarOpen = true,
+  onToggleRightSidebar,
 }) {
   const visibleParagraphs = useMemo(() => {
     if (!passage?.paragraphs?.length) return [];
@@ -103,6 +116,7 @@ export default function ReadingPassageView({
   const totalParagraphs = passage?.paragraphs?.length || 0;
   const currentNumericParagraph =
     typeof selectedParagraphIndex === "number" ? selectedParagraphIndex : 0;
+  const safeZoom = clampReadingZoom(readingZoom);
 
   if (!passage) {
     return (
@@ -212,6 +226,42 @@ export default function ReadingPassageView({
             </div>
           )}
 
+          <div
+            role="group"
+            aria-label="Reading area zoom"
+            className="inline-flex items-center rounded-xl border border-plum/20 p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => onChangeZoom?.(clampReadingZoom(safeZoom - 10))}
+              disabled={safeZoom <= MIN_READING_ZOOM}
+              aria-label="Zoom out reading text"
+              title="Zoom out"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-body-dark hover:bg-plum/10 disabled:opacity-35 cursor-pointer"
+            >
+              <HiMagnifyingGlassMinus className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeZoom?.(DEFAULT_READING_ZOOM)}
+              aria-label={`Reset reading zoom (currently ${safeZoom}%)`}
+              title="Reset zoom to 100%"
+              className="min-h-10 px-2 font-mono text-xs font-bold text-body-dark hover:bg-plum/10 rounded-lg cursor-pointer"
+            >
+              {safeZoom}%
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeZoom?.(clampReadingZoom(safeZoom + 10))}
+              disabled={safeZoom >= MAX_READING_ZOOM}
+              aria-label="Zoom in reading text"
+              title="Zoom in"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-body-dark hover:bg-plum/10 disabled:opacity-35 cursor-pointer"
+            >
+              <HiMagnifyingGlassPlus className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onOpenSetup}
@@ -220,6 +270,24 @@ export default function ReadingPassageView({
           >
             {activeWordCount}w · {formatDurationClock(glideTotalSeconds)} @ {targetWpm} WPM ({minutes}m)
           </button>
+
+          {onToggleRightSidebar && (
+            <button
+              type="button"
+              onClick={onToggleRightSidebar}
+              aria-expanded={rightSidebarOpen}
+              aria-label={rightSidebarOpen ? "Hide reading tools sidebar" : "Show reading tools sidebar"}
+              title={rightSidebarOpen ? "Hide sidebar" : "Show sidebar"}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition cursor-pointer ${
+                rightSidebarOpen
+                  ? "border-plum/20 text-body-dark hover:bg-plum/10"
+                  : "border-plum bg-plum text-white shadow-xs"
+              }`}
+            >
+              <HiViewColumns className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{rightSidebarOpen ? "Hide panel" : "Show panel"}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -337,7 +405,10 @@ export default function ReadingPassageView({
       )}
 
       {/* Internal-Scroll Prose Body (fits cleanly above the fold on desktop) */}
-      <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto pr-1 space-y-4 text-base sm:text-lg leading-loose text-body-dark">
+      <div
+        className="font-reading lg:flex-1 lg:min-h-0 lg:overflow-y-auto pr-1 space-y-4 text-body-dark transition-[font-size] duration-150"
+        style={{ fontSize: `${(1.125 * safeZoom) / 100}rem`, lineHeight: 1.85 }}
+      >
         {tokenizedParagraphs.map(({ index, tokens }) => (
           <p key={index} className="leading-loose">
             <span className="mr-2 inline-block rounded-md bg-plum-light px-2 py-0.5 text-xs font-bold text-plum align-middle">

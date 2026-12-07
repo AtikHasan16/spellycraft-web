@@ -3,7 +3,7 @@ import { HiCheck, HiSwatch } from "react-icons/hi2";
 import { useTheme } from "../context/ThemeContext";
 import { THEME_OPTIONS } from "../utils/themePreference";
 
-export default function ThemeSwitcher({ placement = "navbar" }) {
+export default function ThemeSwitcher({ placement = "navbar", compact = false }) {
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
@@ -28,8 +28,10 @@ export default function ThemeSwitcher({ placement = "navbar" }) {
 
   const panelPosition =
     placement === "dock"
-      ? "left-14 bottom-0"
-      : "right-0 top-13";
+      ? "left-full ml-3 bottom-0"
+      : placement === "drawer"
+        ? "left-0 bottom-13 max-w-[calc(100vw-3rem)]"
+        : "right-0 top-13 max-w-[calc(100vw-1.5rem)]";
 
   return (
     <div ref={wrapperRef} className="relative">
@@ -40,11 +42,11 @@ export default function ThemeSwitcher({ placement = "navbar" }) {
         aria-expanded={open}
         title="Color theme preferences"
         className={`inline-flex min-h-11 items-center justify-center rounded-xl border border-plum/20 text-plum transition-all duration-150 hover:bg-plum/10 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
-          placement === "dock" ? "w-12 h-12" : "gap-1.5 px-3"
+          compact || placement === "dock" ? "w-11 h-11" : "gap-1.5 px-3"
         }`}
       >
         <HiSwatch className="h-5 w-5 shrink-0" aria-hidden="true" />
-        {placement !== "dock" && (
+        {!compact && placement !== "dock" && (
           <span className="hidden xl:inline text-xs font-semibold">Theme</span>
         )}
       </button>

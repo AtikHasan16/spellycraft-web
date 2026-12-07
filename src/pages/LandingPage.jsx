@@ -12,6 +12,8 @@ import {
   HiSpeakerWave,
 } from "react-icons/hi2";
 import heroShowcaseImg from "../assets/generated/hero-showcase.jpg";
+import heroGapFillImg from "../assets/generated/slide-gapfill.jpg";
+import heroOrthographyImg from "../assets/generated/slide-orthography.jpg";
 import MinimalFooter from "../components/MinimalFooter";
 import PublicNavbar from "../components/PublicNavbar";
 import { speakWithMicrosoftTTS } from "../utils/speechTts";
@@ -96,7 +98,103 @@ const features = [
   },
 ];
 
+const HERO_BACKGROUNDS = [heroShowcaseImg, heroOrthographyImg, heroGapFillImg];
+
 function ScrimmedHeroStage() {
+  const [bgIndex, setBgIndex] = useState(0);
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (prefersReducedMotion) return undefined;
+
+    const timer = setInterval(() => {
+      setBgIndex((prev) => (prev + 1) % HERO_BACKGROUNDS.length);
+    }, 7000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <section
+      aria-label="Hero showcase"
+      className="relative flex min-h-dvh w-full flex-col justify-center overflow-hidden bg-[#120b0e] px-4 pt-24 pb-16 text-center sm:px-8 sm:pt-28 sm:pb-20"
+    >
+      {/* Full-Window Background Visual + Subtle Vignette */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {HERO_BACKGROUNDS.map((src, index) => (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            aria-hidden="true"
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
+              index === bgIndex ? "opacity-65 animate-hero-kenburns" : "opacity-0"
+            }`}
+          />
+        ))}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 35%, rgba(72, 42, 50, 0.45) 0%, rgba(14, 8, 11, 0.84) 62%, rgba(9, 5, 7, 0.97) 100%)",
+          }}
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-black/30" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 45%, rgba(9, 5, 7, 0.55) 0%, rgba(9, 5, 7, 0) 72%)",
+          }}
+        />
+      </div>
+
+      {/* Centered Editorial Copy (strictly <= 40 words) */}
+      <div className="relative z-20 mx-auto my-auto max-w-3xl space-y-5 animate-slide-up">
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/35 px-3.5 py-1 text-xs uppercase tracking-[0.14em] text-white backdrop-blur-md">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+          <span>Academic English Mastery</span>
+        </div>
+
+        <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-black leading-[1.05] tracking-tight text-white drop-shadow-md">
+          Precision English spelling,
+          <br className="hidden sm:inline" /> vocabulary, and fluency.
+        </h1>
+
+        <p className="mx-auto max-w-xl text-sm sm:text-lg leading-relaxed text-white/90 drop-shadow">
+          Train acoustic recall, active reading speed, and grammar inside one distraction-free workspace.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <Link
+            to="/workspace/flashcard"
+            className="imlaa-btn-primary min-h-12 gap-2 rounded-full px-7 text-sm sm:text-base shadow-xl"
+          >
+            <span>Start learning free</span>
+            <HiArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={() =>
+              speakWithMicrosoftTTS("SpellyCraft sharpens English orthography and fluency.")
+            }
+            aria-label="Play spoken sample"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/35 px-5 text-xs sm:text-sm text-white backdrop-blur-md transition hover:bg-white/15 active:scale-95 cursor-pointer"
+          >
+            <HiSpeakerWave className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+            <span>Hear sample</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+  );
+}
+
+function ModeShowcase() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -116,118 +214,60 @@ function ScrimmedHeroStage() {
   const active = HERO_MODES[activeSlide];
 
   return (
-    <section
-      aria-label="Hero showcase"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      className="mx-auto w-full max-w-7xl px-4 pt-3 pb-4 sm:px-6"
-    >
-      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#151114] shadow-2xl min-h-[500px] lg:min-h-[540px] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
-        {/* Background Animated Visual Layer */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <img
-            src={heroShowcaseImg}
-            alt=""
-            aria-hidden="true"
-            className="h-full w-full object-cover object-center opacity-45 animate-hero-kenburns"
-          />
+    <section className="theme-section">
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-plum">
+            Four training engines
+          </p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
+            Switch modes without leaving the page.
+          </h2>
         </div>
 
-        {/* Multi-Layered Scrim Shadow Overlay for AAA Overlaid Legibility */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-linear-to-r from-[#110d10]/95 via-[#181317]/88 to-[#112124]/82"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-[#0b110d]/90 via-transparent to-[#110d10]/40"
-        />
-
-        {/* Overlaid Hero Copy + Dual CTAs */}
-        <div className="relative z-20 grid gap-8 lg:grid-cols-12 lg:items-end my-auto">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>English Orthography, Pronunciation &amp; Reading</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black leading-[1.06] tracking-tight text-white">
-              Master English spelling, sound recall, and rapid reading.
-            </h1>
-
-            <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-200/90">
-              Train ear-to-spelling recall across 2,000+ academic words, complete
-              segmented word tiles inside real passages, build 210+ WPM fluency, and
-              sharpen grammar—zero subscription required.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                to="/workspace/flashcard"
-                className="imlaa-btn-primary min-h-12 gap-2 px-6 text-sm sm:text-base font-bold shadow-lg"
-              >
-                <span>Enter Workspace</span>
-                <HiArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 text-sm sm:text-base font-bold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95"
-              >
-                Create Free Account
-              </Link>
+          className="theme-card mx-auto max-w-4xl rounded-2xl p-4 sm:p-6"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div
+            className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+            role="tablist"
+            aria-label="Workspace modes"
+          >
+            {HERO_MODES.map((item, idx) => (
               <button
+                key={item.id}
                 type="button"
-                onClick={() =>
-                  speakWithMicrosoftTTS("SpellyCraft sharpens English orthography and fluency.")
-                }
-                aria-label="Play spoken sample"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-black/25 px-4 text-xs sm:text-sm font-semibold text-white/95 backdrop-blur-md transition hover:bg-white/15 active:scale-95 cursor-pointer"
+                role="tab"
+                aria-selected={activeSlide === idx}
+                onClick={() => setActiveSlide(idx)}
+                className={`min-h-11 rounded-xl px-2 text-xs transition cursor-pointer ${
+                  activeSlide === idx
+                    ? "bg-plum text-white shadow-xs"
+                    : "theme-card-soft text-body-dark hover:border-plum/40 hover:text-plum"
+                }`}
               >
-                <HiSpeakerWave className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                <span>Hear Sample</span>
+                {item.tab}
               </button>
-            </div>
+            ))}
           </div>
 
-          {/* Floating Glassmorphic Interactive Mode Spotlight */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-white/15 bg-black/45 p-4 sm:p-5 backdrop-blur-xl shadow-2xl space-y-3.5 text-white">
-              <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Workspace modes">
-                {HERO_MODES.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeSlide === idx}
-                    onClick={() => setActiveSlide(idx)}
-                    className={`min-h-10 rounded-lg px-1.5 text-[11px] font-bold transition cursor-pointer ${
-                      activeSlide === idx
-                        ? "bg-[#f8f5f6] text-[#171316] shadow-xs"
-                        : "bg-black/35 text-slate-200 hover:bg-black/50"
-                    }`}
-                  >
-                    {item.tab}
-                  </button>
-                ))}
-              </div>
-
-              <div key={active.id} className="space-y-1.5 animate-tab-enter pt-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-300">
-                    {active.tag}
-                  </span>
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                    {active.badge}
-                  </span>
-                </div>
-                <h2 className="text-base sm:text-lg font-bold leading-snug text-white">
-                  {active.headline}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-200/85 leading-relaxed">
-                  {active.detail}
-                </p>
-              </div>
+          <div
+            key={active.id}
+            className="theme-card-soft mt-4 flex flex-col gap-3 rounded-xl px-4 py-4 animate-tab-enter sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="space-y-1">
+              <span className="text-[11px] uppercase tracking-[0.15em] text-plum">
+                {active.tag}
+              </span>
+              <p className="text-sm text-body-dark sm:text-base">
+                {active.headline}
+              </p>
             </div>
+            <span className="shrink-0 self-start rounded-full border border-plum/20 bg-plum/5 px-3 py-1 font-mono text-xs text-plum sm:self-center">
+              {active.badge}
+            </span>
           </div>
         </div>
       </div>
@@ -428,10 +468,11 @@ function MethodologySection() {
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col overflow-hidden bg-white text-body-dark">
-      <PublicNavbar />
+      <PublicNavbar flush />
 
       <main className="flex-1">
         <ScrimmedHeroStage />
+        <ModeShowcase />
 
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
           <div className="mx-auto mb-8 max-w-3xl text-center">

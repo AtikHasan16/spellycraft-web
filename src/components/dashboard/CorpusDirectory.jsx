@@ -91,80 +91,80 @@ export default function CorpusDirectory({ corpusList, loading, onUpload, userNam
         )
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {visibleCorpus.map((item) => (
               <article
                 key={`${item.category}:${item.title}`}
-                className="flex flex-col justify-between space-y-4 rounded-xl border border-plum/20 bg-plum/5 p-5 transition hover:shadow-sm"
+                className="flex flex-col justify-between gap-2.5 rounded-xl border border-plum/20 bg-plum/5 p-3 sm:p-5 transition hover:shadow-sm"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-label">
+                <div className="space-y-1.5 sm:space-y-2">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="hidden min-w-0 truncate text-[10px] font-bold uppercase tracking-wider text-muted-label sm:inline sm:text-xs">
                       {item.category}
                     </span>
                     {item.status === "completed" ? (
-                      <span className="rounded-md border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                      <span className="ml-auto shrink-0 whitespace-nowrap rounded-md border border-emerald-300 bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 sm:px-2 sm:text-[11px]">
                         Completed
                       </span>
                     ) : item.status === "in-progress" ? (
-                      <span className="rounded-md border border-plum/20 bg-plum/10 px-2 py-0.5 text-[11px] font-bold text-plum">
+                      <span className="ml-auto shrink-0 whitespace-nowrap rounded-md border border-plum/20 bg-plum/10 px-1.5 py-0.5 text-[10px] font-bold text-plum sm:px-2 sm:text-[11px]">
                         In Progress
                       </span>
                     ) : (
-                      <span className="rounded-md border border-stone-300 bg-stone-200/80 px-2 py-0.5 text-[11px] font-bold text-stone-700">
+                      <span className="ml-auto shrink-0 whitespace-nowrap rounded-md border border-stone-300 bg-stone-200/80 px-1.5 py-0.5 text-[10px] font-bold text-stone-700 sm:px-2 sm:text-[11px]">
                         Not Started
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-base font-bold leading-snug text-body-dark sm:text-lg">
+                  <h3 className="text-sm font-bold leading-snug text-body-dark sm:text-base">
                     {item.title}
                   </h3>
 
                   {item.category === "Uploaded" ? (
-                    <div className="inline-flex items-center space-x-1.5 rounded-md border border-plum/15 bg-white px-2 py-0.5 text-xs font-semibold text-plum">
-                      <HiUser className="h-3.5 w-3.5 text-plum" />
+                    <div className="inline-flex items-center space-x-1 whitespace-nowrap rounded-md border border-plum/15 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-plum sm:space-x-1.5 sm:px-2 sm:text-xs">
+                      <HiUser className="h-3 w-3 text-plum sm:h-3.5 sm:w-3.5" />
                       <span>Uploaded by {item.uploaderName || userName || "You"}</span>
                     </div>
                   ) : (
-                    <div className="inline-flex theme-badge items-center space-x-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold ">
-                      <HiAcademicCap className="h-3.5 w-3.5 text-plum" />
+                    <div className="inline-flex theme-badge items-center space-x-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold sm:space-x-1.5 sm:px-2 sm:text-xs">
+                      <HiAcademicCap className="h-3 w-3 text-plum sm:h-3.5 sm:w-3.5" />
                       <span className="">Curriculum Corpus</span>
                     </div>
                   )}
                 </div>
 
-                <div className="space-y-2 border-t border-plum/10 pt-2">
-                  <div className="flex items-center justify-between text-xs text-muted-label">
-                    <span>
+                <div className="space-y-1.5 border-t border-plum/10 pt-1.5 sm:space-y-2 sm:pt-2">
+                  <div className="flex items-center justify-between gap-1.5 text-[10px] text-muted-label sm:text-xs">
+                    <span className="whitespace-nowrap">
                       Progress ({item.masteredCount} / {item.wordsCount} words)
                     </span>
                     <span className="font-bold text-body-dark">{item.percent}%</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-plum/15">
                     <div
-                      className="h-full rounded-full bg-plum transition-all duration-500"
+                      className="h-full rounded-full bg-plum-accent transition-all duration-500"
                       style={{ width: `${item.percent}%` }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between pt-2">
+                  <div className="flex items-center justify-between gap-1.5 pt-1 sm:pt-2">
                     {item.mistakesCount > 0 ? (
-                      <span className="text-xs font-bold text-rose-600">
+                      <span className="whitespace-nowrap text-[10px] font-bold text-rose-600 sm:text-xs">
                         {item.mistakesCount} Needs Review
                       </span>
                     ) : (
-                      <span className="text-xs text-muted-label">
+                      <span className="whitespace-nowrap text-[10px] text-muted-label sm:text-xs">
                         {item.wordsCount} Total terms
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => onUpload("study")}
-                      className="imlaa-btn-secondary space-x-1 px-3 py-1.5 text-xs font-bold text-plum active:scale-95"
+                      className="imlaa-btn-secondary space-x-1 whitespace-nowrap px-2 py-1 text-[10px] font-bold text-plum active:scale-95 sm:px-3 sm:py-1.5 sm:text-xs"
                     >
                       <span>Study</span>
-                      <HiArrowTopRightOnSquare className="h-3.5 w-3.5" />
+                      <HiArrowTopRightOnSquare className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </button>
                   </div>
                 </div>

@@ -271,21 +271,21 @@ export default function ProfilePage() {
       </div>
 
       {/* BENTO ROW 1: Identity Hero (8 cols) + Milestones & Telemetry (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 theme-card-accent rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5">
-            <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5">
+        <div className="lg:col-span-8 theme-card-accent rounded-2xl sm:rounded-3xl p-4 sm:p-7 flex flex-col justify-between gap-4 sm:gap-6">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-3.5 sm:gap-5">
+            <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-5 text-center sm:text-left">
               {/* Avatar Display */}
               <div className="relative group shrink-0">
                 {user?.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
                     alt={user?.name || "Avatar"}
-                    className="w-24 h-24 rounded-3xl border-2 border-plum object-cover shadow-md"
+                    className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl border-2 border-plum object-cover shadow-md"
                   />
                 ) : (
                   <div
-                    className="w-24 h-24 rounded-3xl text-white flex items-center justify-center font-black text-3xl shadow-md"
+                    className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl text-white flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md"
                     style={{ backgroundColor: avatarColor.bg }}
                   >
                     {initials}
@@ -380,7 +380,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Milestones & Badges Bento (4 cols) */}
-        <div className="lg:col-span-4 theme-card rounded-3xl p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-4 theme-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -423,8 +423,8 @@ export default function ProfilePage() {
       <ProfilePreferences userId={user?.id} />
 
       {/* BENTO ROW 3: Client Device (8 cols) + Quick Jump & Sign Out (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 theme-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5">
+        <div className="lg:col-span-8 theme-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 sm:space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-plum/15 pb-3">
             <div className="flex items-center gap-2 text-plum">
               <HiComputerDesktop className="w-5 h-5" />
@@ -472,7 +472,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="lg:col-span-4 theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-4 theme-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4">
           <div className="space-y-3">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-label">
               Quick Study Launch

@@ -31,7 +31,7 @@ export default function SpellingSetsView({
             key={part}
             type="button"
             onClick={() => onPartChange(part)}
-            className={`imlaa-tab-btn text-base px-5 py-2.5 min-h-11 ${
+            className={`imlaa-tab-btn min-h-11 ${
               activePart === part ? "active" : ""
             }`}
           >
@@ -43,11 +43,11 @@ export default function SpellingSetsView({
       <div
         key={activePart}
         data-guide-target="spelling-sets"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-tab-enter"
+        className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 animate-tab-enter"
       >
         {activePart === "Mistakes" ? (
           mistakes.length === 0 ? (
-            <p className="imlaa-card md:col-span-2 lg:col-span-3 p-6 text-center text-muted-label">
+            <p className="imlaa-card col-span-2 lg:col-span-3 p-6 text-center text-muted-label">
               No spelling mistakes to review. Words you spell correctly will leave this list.
             </p>
           ) : (
@@ -62,7 +62,7 @@ export default function SpellingSetsView({
             ))
           )
         ) : groups.length === 0 ? (
-          <p className="imlaa-card md:col-span-2 lg:col-span-3 p-6 text-center text-muted-label">
+          <p className="imlaa-card col-span-2 lg:col-span-3 p-6 text-center text-muted-label">
             No vocabulary sets are available in this tab yet.
           </p>
         ) : (

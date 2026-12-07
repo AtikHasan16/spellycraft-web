@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import {
   HiBolt,
   HiBookOpen,
@@ -66,80 +66,64 @@ function writeSavedTab(userId, tab) {
 export default function SkillsLabPage() {
   const { user } = useAuth();
   const userId = user?.id || null;
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { moduleId } = useParams();
+  const [searchParams] = useSearchParams();
 
   const urlTab = searchParams.get("tab");
-  const activeModule = VALID_TABS.has(urlTab)
-    ? urlTab
-    : readSavedTab(userId) || "reading-speed";
+  const resolvedModule = VALID_TABS.has(moduleId)
+    ? moduleId
+    : VALID_TABS.has(urlTab)
+      ? urlTab
+      : readSavedTab(userId) || "reading-speed";
 
   useEffect(() => {
-    if (urlTab !== activeModule) {
-      setSearchParams({ tab: activeModule }, { replace: true });
+    if (VALID_TABS.has(moduleId)) {
+      writeSavedTab(userId, moduleId);
     }
-    writeSavedTab(userId, activeModule);
-  }, [activeModule, setSearchParams, urlTab, userId]);
-
-  const handleSelectModule = (tabId) => {
-    writeSavedTab(userId, tabId);
-    setSearchParams({ tab: tabId }, { replace: true });
-  };
+  }, [moduleId, userId]);
 
   const activeGuideKey =
-    activeModule === "reading-speed" ? "skills" : activeModule;
+    resolvedModule === "reading-speed" ? "skills" : resolvedModule;
   const { guideOpen, openGuide, closeGuide, guideButtonRef } = usePageFocusGuide(
     activeGuideKey,
     userId,
   );
 
+  if (!VALID_TABS.has(moduleId)) {
+    return <Navigate to={`/workspace/skills/${resolvedModule}`} replace />;
+  }
+
+  const activeModule = moduleId;
   const currentModule =
     SKILL_MODULES.find((item) => item.id === activeModule) || SKILL_MODULES[0];
+  const ModuleIcon = currentModule.icon;
 
   return (
     <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
-      {/* Compact Top Bar + Top Navigation Tabs */}
+      {/* Compact Top Bar for Active Independent Skill Route */}
       <header className="theme-card shrink-0 rounded-2xl px-3.5 py-2 sm:px-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 pr-2 sm:border-r sm:border-plum/15">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-plum hidden sm:inline">
-              Skills Lab
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-plum-light text-plum">
+              <ModuleIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
             </span>
-            <h1 className="text-base sm:text-lg font-black tracking-tight text-body-dark">
-              {currentModule.title}
-            </h1>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-plum block leading-none">
+                Skills Lab
+              </span>
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-body-dark leading-tight">
+                {currentModule.title}
+              </h1>
+            </div>
           </div>
 
-          <nav
-            aria-label="Skills Lab modules"
-            className="flex flex-wrap items-center gap-1.5"
+          <Link
+            to="/workspace/saved-words"
+            className="theme-card-soft inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-body-dark hover:border-plum hover:text-plum hover:-translate-y-0.5 hover:shadow-xs active:scale-95 transition-all duration-150"
           >
-            {SKILL_MODULES.map(({ id, label, icon: Icon }) => {
-              const isSelected = activeModule === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handleSelectModule(id)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold border transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs active:scale-95 cursor-pointer ${
-                    isSelected
-                      ? "bg-plum text-white border-plum shadow-xs"
-                      : "theme-card-soft text-body-dark hover:border-plum hover:text-plum"
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-            <Link
-              to="/workspace/saved-words"
-              className="theme-card-soft inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-body-dark hover:border-plum hover:text-plum hover:-translate-y-0.5 hover:shadow-xs active:scale-95 transition-all duration-150"
-            >
-              <HiBookOpen className="h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
-              <span>Saved Words</span>
-            </Link>
-          </nav>
+            <HiBookOpen className="h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
+            <span>Saved Words</span>
+          </Link>
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
