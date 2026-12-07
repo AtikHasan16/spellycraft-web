@@ -352,7 +352,7 @@ export default function AuthPage() {
         <div className="flex items-center space-x-2 shrink-0">
           <Link
             to="/"
-            className="font-black text-xl sm:text-2xl tracking-tight text-body-dark"
+            className="font-logo text-xl sm:text-2xl tracking-tight text-body-dark"
           >
             SpellyCraft<span className="text-plum">.</span>
           </Link>

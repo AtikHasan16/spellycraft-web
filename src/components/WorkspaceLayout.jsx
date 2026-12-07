@@ -63,10 +63,10 @@ export default function WorkspaceLayout() {
             ? "max-w-7xl px-3 sm:px-6 pt-18 pb-4 sm:pb-6"
             : isLockedShellRoute
               ? `max-w-none px-3 sm:px-5 pt-3 pb-24 md:py-4 ${
-                  navCollapsed ? "md:pl-[88px]" : "md:pl-[256px]"
+                  navCollapsed ? "md:pl-[108px]" : "md:pl-[304px]"
                 } md:pr-5 lg:py-3 lg:pb-3 lg:min-h-0 lg:overflow-hidden`
               : `max-w-[1480px] px-3 sm:px-6 pt-6 pb-24 sm:pb-8 md:px-8 md:py-8 ${
-                  navCollapsed ? "md:pl-[88px]" : "md:pl-[256px]"
+                  navCollapsed ? "md:pl-[108px]" : "md:pl-[304px]"
                 } md:pr-8 lg:pr-10 md:mb-8`
         }`}
       >
@@ -82,7 +82,7 @@ export default function WorkspaceLayout() {
 
       {/* Minimal Footer (Desktop workspace only; mobile keeps footer on public routes only) */}
       {!hideWorkspaceChrome && !isLockedShellRoute && (
-        <div className={`hidden md:block ${navCollapsed ? "md:pl-[72px]" : "md:pl-60"}`}>
+        <div className={`hidden md:block ${navCollapsed ? "md:pl-[92px]" : "md:pl-[288px]"}`}>
           <MinimalFooter />
         </div>
       )}

@@ -93,11 +93,22 @@ export default function FlashcardDrillView({
             </div>
           </div>
 
+          <div className="relative">
+            {/* Subtle layered deck cards behind active card */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 top-2 bottom-0 -rotate-2 rounded-3xl border border-plum/15 bg-plum-light/60"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 top-2 bottom-0 rotate-2 rounded-3xl border border-plum/15 bg-plum-light/40"
+            />
+
           <div
             key={currentIndex}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className={`imlaa-flip-card-container ${
+            className={`relative imlaa-flip-card-container ${
               slideDirection === "next" ? "animate-card-next" : "animate-card-prev"
             }`}
           >
@@ -105,44 +116,43 @@ export default function FlashcardDrillView({
               {/* FRONT FACE: prompt, pronunciation, flip affordance */}
               <div
                 onClick={() => onFlip(true)}
-                className="imlaa-flip-face imlaa-card p-4 sm:p-6 text-center bg-white border border-plum/20 shadow-md flex flex-col justify-between cursor-pointer min-h-60 sm:min-h-95"
+                className="imlaa-flip-face imlaa-card p-5 sm:p-7 text-center border border-plum/20 shadow-lg flex flex-col justify-between cursor-pointer min-h-64 sm:min-h-95"
               >
-                <div className="flex items-center justify-between text-xs font-bold text-muted-label uppercase tracking-wider">
-                  <span>Front • Word Recall</span>
-                  <span className="text-plum font-semibold">
-                    Press Tab or Space to Flip
-                  </span>
+                <div className="flex items-center justify-between text-[11px] text-muted-label uppercase tracking-wider">
+                  <span>Word Recall</span>
+                  <span className="text-plum">Tap or Space to flip</span>
                 </div>
 
                 <div className="flex flex-col items-center space-y-2.5 sm:space-y-4 my-auto">
-                  <h2 className="text-2xl sm:text-5xl font-black text-body-dark tracking-tight">
+                  <h2 className="text-2xl sm:text-5xl text-body-dark tracking-tight">
                     {currentWord.word}
                   </h2>
-                  <span className="text-lg text-plum font-semibold italic">
+                  <span className="text-base sm:text-lg text-plum italic">
                     {currentWord.pos || "Lexeme"}
                   </span>
 
-                  <div className="mt-3 flex items-center space-x-2">
+                  <div className="mt-2 flex items-center space-x-2">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSpeak();
                       }}
-                      className="w-12 h-12 rounded-xl bg-plum/10 hover:bg-plum hover:text-white text-plum flex items-center justify-center transition cursor-pointer min-h-11 min-w-11 active:scale-95"
+                      className="w-11 h-11 rounded-full bg-plum/10 hover:bg-plum hover:text-white text-plum flex items-center justify-center transition cursor-pointer active:scale-95"
                       title="Listen to pronunciation"
+                      aria-label="Listen to pronunciation"
                     >
                       <HiSpeakerWave
-                        className={`w-6 h-6 ${isSpeaking ? "animate-pulse" : ""}`}
+                        className={`w-5 h-5 ${isSpeaking ? "animate-pulse" : ""}`}
                       />
                     </button>
                     <AudioEqualizer isPlaying={isSpeaking} />
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-plum/10">
-                  <span className="text-sm font-semibold text-plum hover:underline">
-                    Click card or press Tab to reveal meaning & details →
+                <div className="pt-3 border-t border-plum/10">
+                  <span className="text-xs sm:text-sm text-plum hover:underline">
+                    Tap card to reveal meaning &rarr;
                   </span>
                 </div>
               </div>
@@ -299,22 +309,23 @@ export default function FlashcardDrillView({
               </div>
             </div>
           </div>
+          </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 w-full">
+          <div className="flex items-center justify-center gap-3 pt-2 w-full">
             <button
               type="button"
               onClick={onPrev}
               disabled={currentIndex === 0}
-              className="imlaa-btn-secondary py-2 sm:py-2 px-2 sm:px-3 text-sm sm:text-sm flex items-center justify-center space-x-2 w-full sm:w-auto"
+              aria-label="Previous word"
+              className="imlaa-btn-secondary h-11 w-11 rounded-full p-0 flex items-center justify-center disabled:opacity-40"
             >
               <HiChevronLeft className="w-5 h-5 shrink-0" />
-              <span>Previous</span>
             </button>
 
             <button
               type="button"
               onClick={() => onFlip(!isFlipped)}
-              className="imlaa-btn-secondary py-2 sm:py-2 px-2 sm:px-3 text-sm sm:text-sm flex items-center justify-center space-x-2 w-full sm:w-auto"
+              className="imlaa-btn-secondary min-h-11 rounded-full px-5 text-xs sm:text-sm flex items-center justify-center"
             >
               {isFlipped ? "Flip to Word" : "Flip to Meaning"}
             </button>
@@ -323,11 +334,9 @@ export default function FlashcardDrillView({
               type="button"
               onClick={onNext}
               disabled={!hasAnsweredCurrent}
-              className="imlaa-btn-primary py-2 sm:py-3 px-2 sm:px-3 text-sm sm:text-sm flex items-center justify-center space-x-2 w-full sm:w-auto "
+              aria-label={currentIndex === totalWords - 1 ? "Finish Drill" : "Next Word"}
+              className="imlaa-btn-primary h-11 w-11 rounded-full p-0 flex items-center justify-center disabled:opacity-40"
             >
-              <span>
-                {currentIndex === totalWords - 1 ? "Finish Drill" : "Next Word"}
-              </span>
               <HiChevronRight className="w-5 h-5 shrink-0" />
             </button>
           </div>

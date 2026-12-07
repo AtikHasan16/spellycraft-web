@@ -1,13 +1,8 @@
 /**
  * Flashcard corpus card (src/components/flashcards/FlashcardGroupCard.jsx)
- * Presentational card for one vocabulary set. All data arrives via props;
- * this component owns no fetching or persistence.
+ * Inspired by clean category cards with top-right launch icon and bottom progress bar.
  */
-import {
-  HiAcademicCap,
-  HiUser,
-  HiXCircle,
-} from "react-icons/hi2";
+import { HiArrowUpRight } from "react-icons/hi2";
 import { getFlashcardMasterySummary } from "../../utils/flashcardMastery";
 
 export default function FlashcardGroupCard({
@@ -20,74 +15,62 @@ export default function FlashcardGroupCard({
 }) {
   const summary = getFlashcardMasterySummary(masteryRecords, group.title);
   const uploader = group.uploaderName || userName || (isAdmin ? "Admin" : "You");
+  const subtitle =
+    group.part === "Uploaded"
+      ? `Uploaded by ${uploader} · ${group.wordsCount} words`
+      : group.description || `${group.wordsCount} words`;
 
   return (
-    <div className="imlaa-card p-6 flex flex-col justify-between hover:shadow-md transition-all duration-200 border border-plum/10">
-      <div>
-        <div className="flex items-center justify-between text-base font-semibold mb-2">
-          <span className="text-muted-label font-semibold">
-            {group.wordsCount} Terms
-          </span>
-          {group.hasMistakes && (
-            <span className="text-rose-600 bg-rose-50 px-2 py-0.5 rounded text-xs font-bold">
-              {group.mistakesCount} Needs Review
+    <article className="theme-card rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between gap-3 hover:shadow-md hover:border-plum/35 transition-all duration-200">
+      <div className="space-y-1.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-base sm:text-lg text-body-dark leading-snug truncate">
+              {group.title}
+            </h3>
+            <span className="text-[11px] text-muted-label">
+              {group.wordsCount} words · {summary.knew} known
             </span>
+          </div>
+
+          {group.part !== "Mistakes" && (
+            <button
+              type="button"
+              disabled={!group.wordsCount}
+              onClick={() => onStartDrill(group, false)}
+              aria-label={`Study ${group.title}`}
+              title={`Study ${group.title}`}
+              className="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
+            >
+              <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           )}
         </div>
 
-        <h3 className="text-xl font-bold text-body-dark leading-snug mb-1">
-          {group.title}
-        </h3>
-
-        <div className="mb-3">
-          {group.part === "Uploaded" ? (
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-plum/10 text-plum text-xs font-semibold border border-plum/20">
-              <HiUser className="w-3.5 h-3.5 text-plum" />
-              <span>Uploaded by {uploader}</span>
-            </span>
-          ) : group.part === "Mistakes" ? (
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 text-xs font-semibold border border-rose-200">
-              <HiXCircle className="w-3.5 h-3.5" />
-              <span>Needs Review</span>
-            </span>
-          ) : (
-            <span className="theme-badge inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold">
-              <HiAcademicCap className="w-3.5 h-3.5 text-plum" />
-              <span>Curriculum Corpus</span>
-            </span>
-          )}
-        </div>
-
-        <p className="text-base text-muted-label leading-relaxed mb-4">
-          {group.description}
+        <p className="text-xs sm:text-sm text-muted-label leading-snug line-clamp-2">
+          {subtitle}
         </p>
       </div>
 
-      <div>
-        <div className="mb-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-label mb-1.5">
-            <span>Corpus Mastery</span>
-            <span>{group.percent}%</span>
-          </div>
-          <div className="w-full bg-plum/10 rounded-full h-2 overflow-hidden">
+      <div className="space-y-2.5 pt-1">
+        <div className="flex items-center gap-2">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-plum/10">
             <div
               className="h-full rounded-full bg-plum transition-all duration-500"
               style={{ width: `${group.percent}%` }}
             />
           </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] font-medium text-muted-label">
-            <span>Know: {summary.knew}</span>
-            <span>Do Not Know: {summary.unknown}</span>
-            <span>Forgot: {summary.forgot}</span>
-          </div>
+          <span className="font-mono text-[11px] text-muted-label shrink-0">
+            {group.percent}%
+          </span>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-plum/10 gap-2">
+        <div className="flex items-center justify-between gap-2 pt-1 border-t border-plum/10">
           {group.hasMistakes ? (
             <button
               type="button"
               onClick={() => onStartDrill(group, true)}
-              className="imlaa-btn-secondary text-xs py-2 px-3 text-rose-700 font-bold border-rose-300"
+              className="min-h-9 rounded-full border border-rose-300 px-3 text-[11px] text-rose-700 hover:bg-rose-50 transition cursor-pointer"
             >
               Mistakes ({group.mistakesCount})
             </button>
@@ -95,7 +78,7 @@ export default function FlashcardGroupCard({
             <button
               type="button"
               onClick={() => onStartQuiz(group)}
-              className="imlaa-btn-secondary text-xs py-2 px-3 text-plum"
+              className="min-h-9 rounded-full border border-plum/20 px-3 text-[11px] text-plum hover:bg-plum/10 transition cursor-pointer"
             >
               Quiz
             </button>
@@ -106,13 +89,13 @@ export default function FlashcardGroupCard({
               type="button"
               disabled={!group.wordsCount}
               onClick={() => onStartDrill(group, false)}
-              className="imlaa-btn-primary py-2 px-4 text-sm font-semibold"
+              className="min-h-9 rounded-full bg-plum px-3.5 text-[11px] text-white hover:bg-plum-hover transition cursor-pointer disabled:opacity-40"
             >
-              Study Flashcards
+              Study
             </button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

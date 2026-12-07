@@ -100,8 +100,6 @@ export default function AdminOverviewShowcase({
               value={metrics.users.onlinePct}
               valueText={`${metrics.users.online}`}
               label="Active Sessions"
-              badge={`${metrics.users.total} Users`}
-              sublabel={`${metrics.users.admins} admins · ${metrics.users.general} free`}
             />
           </button>
 
@@ -117,8 +115,6 @@ export default function AdminOverviewShowcase({
             <SpeedometerGauge
               value={metrics.tickets.resolutionPct}
               label="Ticket Resolution"
-              badge={`${metrics.tickets.open} Open`}
-              sublabel={`${metrics.tickets.completed}/${metrics.tickets.total} resolved or closed`}
               color="#059669"
             />
           </button>
@@ -136,8 +132,6 @@ export default function AdminOverviewShowcase({
               value={metrics.audits.activityPct}
               valueText={`${metrics.audits.total}`}
               label="Audit Events"
-              badge={`${metrics.audits.last24h} / 24h`}
-              sublabel="90-day security trail active"
               color="#0284c7"
             />
           </button>

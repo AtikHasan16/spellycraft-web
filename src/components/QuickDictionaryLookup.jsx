@@ -160,6 +160,23 @@ export default function QuickDictionaryLookup({ variant = "floating" }) {
         <HiBookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline">Dictionary</span>
       </button>
+    ) : variant === "mobile-nav" ? (
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-controls="quick-dictionary-dialog"
+        aria-label={open ? "Close Quick Dictionary" : "Search Dictionary"}
+        title="Quick Dictionary"
+        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-plum text-white shadow-xl border border-white/15 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum cursor-pointer"
+      >
+        {open ? (
+          <HiXMark className="h-5 w-5 shrink-0" aria-hidden="true" />
+        ) : (
+          <HiMagnifyingGlass className="h-5 w-5 shrink-0" aria-hidden="true" />
+        )}
+      </button>
     ) : (
       <button
         ref={triggerRef}
@@ -182,12 +199,14 @@ export default function QuickDictionaryLookup({ variant = "floating" }) {
   const panelPositionClass =
     variant === "navbar"
       ? "fixed right-3 top-20 z-50 w-[min(94vw,26rem)] sm:right-6"
-      : "fixed right-4 top-16 z-50 w-[min(94vw,26rem)] md:right-6";
+      : variant === "mobile-nav"
+        ? "fixed left-3 right-3 bottom-20 z-[60] max-h-[70vh]"
+        : "fixed right-4 top-16 z-50 w-[min(94vw,26rem)] md:right-6";
 
   const wrapperClass =
-    variant === "navbar"
-      ? "relative inline-flex items-center"
-      : "fixed right-4 top-3 z-50 md:right-6 md:top-4";
+    variant === "navbar" || variant === "mobile-nav"
+      ? "relative inline-flex items-center shrink-0"
+      : "hidden md:block fixed right-6 top-4 z-50";
 
   return (
     <div className={wrapperClass}>

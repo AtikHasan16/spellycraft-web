@@ -24,6 +24,7 @@ import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 import { getAvatarColor, getInitials } from "../utils/avatarColors";
 import { showConfirmModal } from "../utils/sweetalert";
+import QuickDictionaryLookup from "./QuickDictionaryLookup";
 import ThemeSwitcher from "./ThemeSwitcher";
 
 const MOBILE_CORE_TABS = [
@@ -43,8 +44,8 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
   const [openGroups, setOpenGroups] = useState({
     practice: true,
     skills: true,
-    library: true,
-    admin: true,
+    library: false,
+    admin: false,
   });
 
   useEffect(() => {
@@ -148,17 +149,17 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
   );
 
   const renderGroupList = (isCompact = false, onNavigate) => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {filteredGroups.map((group) => {
         const isGroupOpen = normalizedQuery ? true : openGroups[group.id] !== false;
         return (
-          <div key={group.id} className="space-y-1">
+          <div key={group.id} className="space-y-0.5">
             {!isCompact ? (
               <button
                 type="button"
                 onClick={() => toggleGroup(group.id)}
                 aria-expanded={isGroupOpen}
-                className="flex w-full items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-label hover:text-plum transition cursor-pointer"
+                className="flex w-full items-center justify-between px-2.5 py-1 text-[11px] uppercase tracking-[0.12em] text-muted-label hover:text-plum transition cursor-pointer"
               >
                 <span>{group.label}</span>
                 <HiChevronDown
@@ -173,7 +174,7 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
             )}
 
             {(isCompact || isGroupOpen) && (
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -184,10 +185,10 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
                       aria-label={item.label}
                       title={isCompact ? item.label : undefined}
                       className={({ isActive }) =>
-                        `group relative flex items-center rounded-xl transition-all duration-150 min-h-11 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
+                        `group relative flex items-center rounded-xl transition-all duration-150 min-h-10 focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
                           isCompact
-                            ? "mx-auto w-11 h-11 justify-center"
-                            : "gap-3 px-3 py-2 text-sm font-semibold"
+                            ? "mx-auto w-11 h-10 justify-center"
+                            : "gap-3 px-3 py-1.5 text-sm"
                         } ${
                           isActive
                             ? "bg-plum text-white shadow-xs"
@@ -219,12 +220,12 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
   return (
     <>
       {/* ==================================================== */}
-      {/* Desktop / Tablet: Left-Sticked Collapsible Sidebar   */}
+      {/* Desktop / Tablet: Floating Rounded Left Sidebar      */}
       {/* ==================================================== */}
       <aside
         aria-label="Workspace Navigation"
-        className={`hidden md:flex fixed left-0 top-0 bottom-0 z-50 flex-col theme-floating-panel border-r border-plum/15 shadow-sm transition-[width] duration-200 select-none ${
-          collapsed ? "w-[72px]" : "w-60"
+        className={`hidden md:flex fixed left-4 top-4 bottom-4 z-50 flex-col theme-floating-panel rounded-3xl border border-plum/15 shadow-lg transition-[width] duration-200 select-none ${
+          collapsed ? "w-[76px]" : "w-68"
         }`}
       >
         {/* Edge Collapse / Expand Toggle */}
@@ -263,10 +264,10 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
             </span>
             {!collapsed && (
               <div className="min-w-0">
-                <span className="block text-sm font-black tracking-tight text-body-dark truncate">
+                <span className="font-logo block text-sm tracking-tight text-body-dark truncate">
                   SpellyCraft
                 </span>
-                <span className="block text-[11px] font-semibold text-muted-label truncate">
+                <span className="block text-[11px] text-muted-label truncate">
                   Study Workspace
                 </span>
               </div>
@@ -305,10 +306,10 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
           )}
         </div>
 
-        {/* Scrollable Grouped Navigation */}
+        {/* Grouped Navigation (no vertical scrollbar) */}
         <nav
           aria-label="Grouped workspace routes"
-          className="flex-1 min-h-0 overflow-y-auto px-2.5 py-3"
+          className="flex-1 min-h-0 overflow-hidden px-2.5 py-2.5 flex flex-col justify-start"
         >
           {renderGroupList(collapsed)}
         </nav>
@@ -317,13 +318,13 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
         <div className="shrink-0 border-t border-plum/10 p-2.5 space-y-2">
           {!collapsed && (
             <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-semibold text-muted-label">Theme</span>
-              <ThemeSwitcher compact />
+              <span className="text-[11px] text-muted-label">Theme</span>
+              <ThemeSwitcher placement="dock" compact />
             </div>
           )}
           {collapsed && (
             <div className="flex justify-center">
-              <ThemeSwitcher compact />
+              <ThemeSwitcher placement="dock" compact />
             </div>
           )}
 
@@ -382,52 +383,56 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
       </aside>
 
       {/* ==================================================== */}
-      {/* Mobile: 4-Item Pill Bottom Navigation Bar            */}
+      {/* Mobile: 4-Item Pill Bar + Dictionary Search Bubble   */}
       {/* ==================================================== */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-2.5 left-3 right-3 z-50 pointer-events-auto"
+        className="md:hidden fixed bottom-3 left-3 right-3 z-50 pointer-events-auto"
       >
-        <div className="theme-floating-panel mx-auto flex max-w-md items-center justify-around rounded-full border border-plum/15 px-2 py-1.5 shadow-xl backdrop-blur-md">
-          {MOBILE_CORE_TABS.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <NavLink
-                key={tab.to}
-                to={tab.to}
-                aria-label={tab.label}
-                className={({ isActive }) =>
-                  `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-all duration-150 ${
-                    isActive
-                      ? "bg-plum text-white shadow-xs"
-                      : "min-w-11 text-muted-label hover:text-body-dark"
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    {isActive && <span>{tab.label}</span>}
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
+        <div className="mx-auto flex max-w-md items-center justify-between gap-2">
+          <div className="theme-floating-panel flex flex-1 items-center justify-around rounded-full border border-plum/15 px-2 py-1.5 shadow-xl backdrop-blur-md">
+            {MOBILE_CORE_TABS.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <NavLink
+                  key={tab.to}
+                  to={tab.to}
+                  aria-label={tab.label}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-150 ${
+                      isActive
+                        ? "bg-plum text-white shadow-xs"
+                        : "min-w-11 text-muted-label hover:text-body-dark"
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      {isActive && <span>{tab.label}</span>}
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
 
-          <button
-            type="button"
-            onClick={() => setMobileDrawerOpen(true)}
-            aria-expanded={mobileDrawerOpen}
-            aria-label="More workspace navigation"
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-all duration-150 cursor-pointer ${
-              mobileDrawerOpen || !isMobileCoreActive
-                ? "bg-plum text-white shadow-xs"
-                : "min-w-11 text-muted-label hover:text-body-dark"
-            }`}
-          >
-            <HiBars3 className="h-5 w-5 shrink-0" aria-hidden="true" />
-            {(mobileDrawerOpen || !isMobileCoreActive) && <span>Menu</span>}
-          </button>
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-expanded={mobileDrawerOpen}
+              aria-label="More workspace navigation"
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-150 cursor-pointer ${
+                mobileDrawerOpen || !isMobileCoreActive
+                  ? "bg-plum text-white shadow-xs"
+                  : "min-w-11 text-muted-label hover:text-body-dark"
+              }`}
+            >
+              <HiBars3 className="h-5 w-5 shrink-0" aria-hidden="true" />
+              {(mobileDrawerOpen || !isMobileCoreActive) && <span>Menu</span>}
+            </button>
+          </div>
+
+          <QuickDictionaryLookup variant="mobile-nav" />
         </div>
       </nav>
 
@@ -507,8 +512,8 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
 
             <div className="border-t border-plum/10 px-4 py-3 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted-label">Theme</span>
-                <ThemeSwitcher compact />
+                <span className="text-xs text-muted-label">Theme</span>
+                <ThemeSwitcher placement="drawer" compact />
               </div>
               <div className="flex items-center gap-2">
                 <NavLink

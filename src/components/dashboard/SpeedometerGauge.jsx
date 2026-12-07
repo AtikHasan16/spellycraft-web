@@ -2,22 +2,20 @@ export default function SpeedometerGauge({
   value = 0,
   label = "",
   valueText,
-  sublabel = "",
   color = "var(--brand-accent, #4a2c33)",
-  badge = "",
 }) {
   const clamped = Math.max(0, Math.min(100, Number(value) || 0));
-  const radius = 58;
-  const cx = 80;
-  const cy = 76;
+  const radius = 68;
+  const cx = 92;
+  const cy = 88;
   const arcLength = Math.PI * radius;
   const dashOffset = arcLength * (1 - clamped / 100);
 
   return (
-    <div className="flex flex-col items-center py-1">
+    <div className="flex flex-col items-center py-2">
       <svg
-        viewBox="0 0 160 92"
-        className="w-full max-w-[144px] overflow-visible"
+        viewBox="0 0 184 104"
+        className="w-full max-w-[184px] overflow-visible"
         role="img"
         aria-label={`${label}: ${valueText ?? `${clamped}%`}`}
       >
@@ -26,7 +24,7 @@ export default function SpeedometerGauge({
           d={`M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`}
           fill="none"
           stroke="var(--brand-tint, rgba(74, 44, 51, 0.1))"
-          strokeWidth="10"
+          strokeWidth="12"
           strokeLinecap="round"
         />
 
@@ -35,7 +33,7 @@ export default function SpeedometerGauge({
           d={`M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`}
           fill="none"
           stroke={color}
-          strokeWidth="10"
+          strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={arcLength}
           strokeDashoffset={dashOffset}
@@ -47,39 +45,31 @@ export default function SpeedometerGauge({
         {/* Soft Tinted Top Indicator Dot */}
         <circle
           cx={cx}
-          cy={cy - 36}
-          r="9"
+          cy={cy - 42}
+          r="11"
           fill="var(--brand-tint, rgba(74, 44, 51, 0.1))"
         />
-        <circle cx={cx} cy={cy - 36} r="3.5" fill={color} />
+        <circle cx={cx} cy={cy - 42} r="4" fill={color} />
 
         {/* Central Value Readout */}
         <text
           x={cx}
           y={cy - 6}
           textAnchor="middle"
-          className="fill-current text-[20px] font-black font-mono"
+          className="fill-current text-[24px] font-black font-mono"
           style={{ fill: "var(--text-primary, #1f2937)" }}
         >
           {valueText ?? `${clamped}%`}
         </text>
       </svg>
 
-      <div className="mt-1 w-full max-w-[180px] border-t border-plum/10 pt-1.5 text-center space-y-0.5">
-        <div className="flex items-center justify-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-label">
+      {label && (
+        <div className="mt-2 w-full max-w-[184px] border-t border-plum/10 pt-2 text-center">
+          <span className="text-xs uppercase tracking-wider text-muted-label">
             {label}
           </span>
-          {badge && (
-            <span className="imlaa-badge px-1.5 py-0.5 text-[10px] font-bold">
-              {badge}
-            </span>
-          )}
         </div>
-        {sublabel && (
-          <p className="text-[11px] text-muted-label leading-snug">{sublabel}</p>
-        )}
-      </div>
+      )}
     </div>
   );
 }
