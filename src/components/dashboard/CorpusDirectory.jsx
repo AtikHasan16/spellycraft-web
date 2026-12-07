@@ -117,7 +117,7 @@ export default function CorpusDirectory({ corpusList, loading, onUpload, userNam
                     )}
                   </div>
 
-                  <h3 className="text-sm font-bold leading-snug text-body-dark sm:text-lg">
+                  <h3 className="text-sm font-bold leading-snug text-body-dark sm:text-base">
                     {item.title}
                   </h3>
 

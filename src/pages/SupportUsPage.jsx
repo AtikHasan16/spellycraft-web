@@ -130,7 +130,7 @@ export default function SupportUsPage() {
             <div
               role="tablist"
               aria-label="Support SpellyCraft"
-              className="flex gap-1 rounded-2xl border border-plum/15 bg-plum/5 p-1.5"
+              className="flex gap-2"
             >
               {SUPPORT_TABS.map(({ id, label, icon: Icon }, index) => {
                 const selected = activeTab === id;
@@ -145,10 +145,8 @@ export default function SupportUsPage() {
                     tabIndex={selected ? 0 : -1}
                     onClick={() => selectTab(id)}
                     onKeyDown={(event) => handleTabKeyDown(event, index)}
-                    className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition sm:text-base ${
-                      selected
-                        ? "bg-white text-plum shadow-sm ring-1 ring-plum/10"
-                        : "text-muted-label hover:bg-white/60 hover:text-body-dark"
+                    className={`imlaa-tab-btn inline-flex min-h-11 flex-1 items-center justify-center gap-2 ${
+                      selected ? "active" : ""
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

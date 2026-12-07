@@ -25,7 +25,7 @@ export default function FlashcardGroupCard({
       <div className="space-y-1.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="text-base sm:text-lg text-body-dark leading-snug truncate">
+            <h3 className="text-sm font-bold sm:text-base text-body-dark leading-snug truncate">
               {group.title}
             </h3>
             <span className="text-[11px] text-muted-label">
@@ -40,7 +40,7 @@ export default function FlashcardGroupCard({
               onClick={() => onStartDrill(group, false)}
               aria-label={`Study ${group.title}`}
               title={`Study ${group.title}`}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
+              className="inline-flex sm:hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
             >
               <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -70,7 +70,9 @@ export default function FlashcardGroupCard({
             <button
               type="button"
               onClick={() => onStartDrill(group, true)}
-              className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-rose-300 px-1.5 sm:px-3 text-[10px] sm:text-[11px] text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+              className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-rose-300 px-1.5 sm:px-3 text-[10px] sm:text-[13px] font-semibold text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+              aria-label={`View mistakes in ${group.title}`}
+              title={`View mistakes in ${group.title}`}
             >
               Mistakes ({group.mistakesCount})
             </button>
@@ -78,7 +80,7 @@ export default function FlashcardGroupCard({
             <button
               type="button"
               onClick={() => onStartQuiz(group)}
-              className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-plum/20 px-1.5 sm:px-3 text-[10px] sm:text-[11px] text-body-dark hover:bg-plum/10 transition cursor-pointer"
+              className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-plum/20 px-1.5 sm:px-3 text-[10px] sm:text-[13px] font-bold text-body-dark hover:bg-plum/10 transition cursor-pointer"
             >
               Quiz
             </button>
@@ -89,7 +91,7 @@ export default function FlashcardGroupCard({
               type="button"
               disabled={!group.wordsCount}
               onClick={() => onStartDrill(group, false)}
-              className="min-h-11 flex-1 whitespace-nowrap rounded-xl bg-plum px-1.5 sm:px-3.5 text-[10px] sm:text-[11px] text-white hover:bg-plum-hover transition cursor-pointer disabled:opacity-40"
+              className="min-h-11 flex-1 whitespace-nowrap rounded-xl bg-plum px-1.5 sm:px-3.5 text-[10px] sm:text-[13px] font-bold text-white hover:bg-plum-hover transition cursor-pointer disabled:opacity-40"
             >
               Study
             </button>

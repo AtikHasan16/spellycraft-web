@@ -258,10 +258,8 @@ export default function ContributePage() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => handleTabClick(id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3.5 text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 ${
-                  selected
-                    ? "border-plum bg-plum text-white shadow-sm"
-                    : "theme-card-soft text-muted-label hover:border-plum/40 hover:text-body-dark"
+                className={`imlaa-tab-btn inline-flex min-h-11 shrink-0 items-center gap-2 ${
+                  selected ? "active" : ""
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -269,9 +267,7 @@ export default function ContributePage() {
                 {id === "mine" && unreadCount > 0 && (
                   <span
                     className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                      selected
-                        ? "bg-[#f8f5f6] text-[#171316]"
-                        : "bg-rose-600 text-white"
+                      selected ? "bg-white/20 text-white" : "bg-rose-600 text-white"
                     }`}
                   >
                     {unreadCount}

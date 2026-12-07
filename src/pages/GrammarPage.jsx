@@ -67,8 +67,10 @@ export default function GrammarPage() {
   const [quizTimerMinutes, setQuizTimerMinutes] = useState(0);
   const [quizTimeRemaining, setQuizTimeRemaining] = useState(0);
   const [isRandomQuiz, setIsRandomQuiz] = useState(false);
-  const { startTimer: startQuizTimer, stopTimer: stopQuizTimer } =
-    useCountdownTimer(setQuizTimeRemaining, () => setViewMode("finished"));
+  const { startTimer: startQuizTimer, stopTimer: stopQuizTimer } = useCountdownTimer(
+    setQuizTimeRemaining,
+    () => setViewMode("finished"),
+  );
   useModalEffects(quizModalOpen, setQuizModalOpen);
 
   // Fetch dynamic grammar statistics
@@ -172,7 +174,11 @@ export default function GrammarPage() {
   }, [searchParams, setSearchParams, handleStartTopic]);
 
   const handleStartIdentification = useCallback((lesson) => {
-    if (!lesson || !lesson.identificationExercises || lesson.identificationExercises.length === 0) {
+    if (
+      !lesson ||
+      !lesson.identificationExercises ||
+      lesson.identificationExercises.length === 0
+    ) {
       return;
     }
     setSelectedLesson(lesson);
@@ -190,7 +196,10 @@ export default function GrammarPage() {
   const handleReturnToTopics = () => {
     stopQuizTimer();
     if (user?.id && drillStartTime) {
-      const durationSeconds = Math.max(1, Math.round((Date.now() - drillStartTime) / 1000));
+      const durationSeconds = Math.max(
+        1,
+        Math.round((Date.now() - drillStartTime) / 1000),
+      );
       apiClient
         .post("/user/study-session", {
           durationSeconds,
@@ -240,7 +249,9 @@ export default function GrammarPage() {
   };
 
   const currentQ = questions[currentIndex] || null;
-  const activeTopicLesson = selectedTopic?.id ? getLessonByTopicId(selectedTopic.id) : null;
+  const activeTopicLesson = selectedTopic?.id
+    ? getLessonByTopicId(selectedTopic.id)
+    : null;
 
   const handleSelectOption = (option) => {
     if (isAnswered) return;
@@ -325,7 +336,10 @@ export default function GrammarPage() {
       {/* 2. Topics Overview */}
       {viewMode === "overview" && (
         <div className="flex flex-col space-y-6">
-          <div data-guide-target="grammar-categories" className="flex flex-wrap items-center gap-3">
+          <div
+            data-guide-target="grammar-categories"
+            className="flex flex-wrap items-center gap-3"
+          >
             {GRAMMAR_CATEGORIES.map((cat) => {
               const count =
                 cat.id === "all"
@@ -337,7 +351,7 @@ export default function GrammarPage() {
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`imlaa-tab-btn text-base flex items-center space-x-2 px-5 py-2.5 ${
+                  className={`imlaa-tab-btn flex items-center space-x-2 min-h-11 ${
                     activeCategory === cat.id ? "active" : ""
                   }`}
                 >
@@ -369,10 +383,10 @@ export default function GrammarPage() {
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-base sm:text-lg text-body-dark leading-snug truncate">
+                      <h3 className="text-sm font-bold sm:text-base text-body-dark leading-snug truncate">
                         {topic.title}
                       </h3>
-                      <span className="text-[11px] text-muted-label">
+                      <span className="text-[11px] font-bold text-muted-label">
                         {topic.exercisesCount} exercises · {topic.percent}% mastery
                       </span>
                     </div>
@@ -383,7 +397,7 @@ export default function GrammarPage() {
                       onClick={() => handleStartTopic(topic)}
                       aria-label={`Drill ${topic.title}`}
                       title={`Drill ${topic.title}`}
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
+                      className="inline-flex sm:hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
                     >
                       <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -402,7 +416,7 @@ export default function GrammarPage() {
                         style={{ width: `${topic.percent}%` }}
                       />
                     </div>
-                    <span className="font-mono text-[11px] text-muted-label shrink-0">
+                    <span className="font-mono text-[11px] sm:text-[13px] text-muted-label shrink-0">
                       {topic.percent}%
                     </span>
                   </div>
@@ -412,7 +426,7 @@ export default function GrammarPage() {
                       type="button"
                       onClick={() => handlePreviewLesson(topic.id)}
                       title="Open Guided Lesson & Formulas"
-                      className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-plum/20 px-1.5 sm:px-3 text-[10px] sm:text-[11px] text-body-dark hover:bg-plum/10 transition cursor-pointer"
+                      className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-plum/20 px-1.5 sm:px-3 text-[10px] sm:text-[13px] font-semibold text-body-dark hover:bg-plum/10 transition cursor-pointer"
                     >
                       Learn
                     </button>
@@ -421,7 +435,7 @@ export default function GrammarPage() {
                       type="button"
                       disabled={!topic.realCount || topic.realCount === 0}
                       onClick={() => handleStartTopic(topic)}
-                      className={`min-h-11 flex-1 whitespace-nowrap rounded-xl px-1.5 sm:px-3.5 text-[10px] sm:text-[11px] font-bold transition ${
+                      className={`min-h-11 flex-1 whitespace-nowrap rounded-xl px-1.5 sm:px-3.5 text-[10px] sm:text-[13px] font-bold transition ${
                         !topic.realCount || topic.realCount === 0
                           ? "bg-plum/15 text-muted-label cursor-not-allowed opacity-60"
                           : "bg-plum text-white hover:bg-plum-hover cursor-pointer"
@@ -462,9 +476,7 @@ export default function GrammarPage() {
             <SkeletonDrillCard />
           ) : !currentQ ? (
             <div className="imlaa-card w-full p-12 text-center space-y-4">
-              <div className="text-2xl font-bold text-body-dark">
-                No questions found
-              </div>
+              <div className="text-2xl font-bold text-body-dark">No questions found</div>
               <button
                 type="button"
                 onClick={handleReturnToTopics}
@@ -477,7 +489,8 @@ export default function GrammarPage() {
             <div className="w-full flex flex-col space-y-6">
               <div className="w-full flex items-center justify-between px-1">
                 <span className="text-base font-bold text-body-dark bg-white px-3.5 py-1.5 rounded-xl border border-plum/20 shadow-xs">
-                  Question <span className="text-plum">{currentIndex + 1}</span> of {questions.length}
+                  Question <span className="text-plum">{currentIndex + 1}</span> of{" "}
+                  {questions.length}
                 </span>
 
                 <div className="flex items-center space-x-2 text-base font-bold text-body-dark">
@@ -528,13 +541,16 @@ export default function GrammarPage() {
                   {currentQ.options?.map((option, idx) => {
                     const isSelected = selectedOption === option;
                     const isCorrect = isCorrectGrammarAnswer(currentQ, option);
-                    let btnStyle = "border-plum/20 hover:border-plum hover:bg-plum/5 text-body-dark";
+                    let btnStyle =
+                      "border-plum/20 hover:border-plum hover:bg-plum/5 text-body-dark";
 
                     if (isAnswered) {
                       if (isCorrect) {
-                        btnStyle = "border-emerald-600 bg-emerald-50 text-emerald-900 font-bold ring-1 ring-emerald-600";
+                        btnStyle =
+                          "border-emerald-600 bg-emerald-50 text-emerald-900 font-bold ring-1 ring-emerald-600";
                       } else if (isSelected && !isCorrect) {
-                        btnStyle = "border-rose-600 bg-rose-50 text-rose-900 font-bold ring-1 ring-rose-600";
+                        btnStyle =
+                          "border-rose-600 bg-rose-50 text-rose-900 font-bold ring-1 ring-rose-600";
                       } else {
                         btnStyle = "border-gray-200 opacity-60 text-muted-label";
                       }
@@ -592,7 +608,9 @@ export default function GrammarPage() {
                   disabled={!isAnswered}
                   className="imlaa-btn-primary py-3 px-6 text-base font-bold"
                 >
-                  {currentIndex === questions.length - 1 ? "Finish Quiz" : "Next Question"}
+                  {currentIndex === questions.length - 1
+                    ? "Finish Quiz"
+                    : "Next Question"}
                 </button>
               </div>
             </div>
@@ -665,7 +683,8 @@ export default function GrammarPage() {
               <span>Back to Overview</span>
             </button>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-plum/10 text-plum border border-plum/20">
-              Pattern Recognition Training ({identificationExerciseIndex + 1}/{selectedLesson?.identificationExercises?.length || 1})
+              Pattern Recognition Training ({identificationExerciseIndex + 1}/
+              {selectedLesson?.identificationExercises?.length || 1})
             </span>
           </div>
 
@@ -688,10 +707,12 @@ export default function GrammarPage() {
                 const isAnswered = identificationSelectedIdx !== null;
                 const isCorrectError = sent.isError;
 
-                let btnStyle = "border-plum/20 hover:border-plum hover:bg-plum/5 text-body-dark";
+                let btnStyle =
+                  "border-plum/20 hover:border-plum hover:bg-plum/5 text-body-dark";
                 if (isAnswered) {
                   if (isCorrectError) {
-                    btnStyle = "border-rose-600 bg-rose-50 text-rose-950 font-semibold ring-1 ring-rose-500";
+                    btnStyle =
+                      "border-rose-600 bg-rose-50 text-rose-950 font-semibold ring-1 ring-rose-500";
                   } else if (isSelected && !isCorrectError) {
                     btnStyle = "border-amber-500 bg-amber-50 text-amber-900";
                   } else {
@@ -727,7 +748,10 @@ export default function GrammarPage() {
                       <span>Excellent Diagnosis!</span>
                     </div>
                     <div>
-                      {identificationExercise.sentences[identificationSelectedIdx].explanation}
+                      {
+                        identificationExercise.sentences[identificationSelectedIdx]
+                          .explanation
+                      }
                     </div>
                   </div>
                 ) : (
@@ -737,7 +761,10 @@ export default function GrammarPage() {
                       <span>This sentence is actually grammatically correct.</span>
                     </div>
                     <div>
-                      {identificationExercise.sentences.find((s) => s.isError)?.explanation}
+                      {
+                        identificationExercise.sentences.find((s) => s.isError)
+                          ?.explanation
+                      }
                     </div>
                   </div>
                 )}
@@ -751,18 +778,24 @@ export default function GrammarPage() {
                     Try Exercise Again
                   </button>
                   {selectedLesson?.identificationExercises &&
-                    identificationExerciseIndex < selectedLesson.identificationExercises.length - 1 && (
+                    identificationExerciseIndex <
+                      selectedLesson.identificationExercises.length - 1 && (
                       <button
                         type="button"
                         onClick={() => {
                           const nextIdx = identificationExerciseIndex + 1;
                           setIdentificationExerciseIndex(nextIdx);
-                          setIdentificationExercise(selectedLesson.identificationExercises[nextIdx]);
+                          setIdentificationExercise(
+                            selectedLesson.identificationExercises[nextIdx],
+                          );
                           setIdentificationSelectedIdx(null);
                         }}
                         className="imlaa-btn-primary py-2.5 px-5 text-xs sm:text-sm font-bold flex items-center justify-center space-x-1.5 w-full sm:w-auto"
                       >
-                        <span>Next Pattern ({identificationExerciseIndex + 2}/{selectedLesson.identificationExercises.length})</span>
+                        <span>
+                          Next Pattern ({identificationExerciseIndex + 2}/
+                          {selectedLesson.identificationExercises.length})
+                        </span>
                         <HiArrowRight className="w-4 h-4" />
                       </button>
                     )}

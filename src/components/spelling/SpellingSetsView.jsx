@@ -31,7 +31,7 @@ export default function SpellingSetsView({
             key={part}
             type="button"
             onClick={() => onPartChange(part)}
-            className={`imlaa-tab-btn text-base px-5 py-2.5 min-h-11 ${
+            className={`imlaa-tab-btn min-h-11 ${
               activePart === part ? "active" : ""
             }`}
           >
