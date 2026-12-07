@@ -3,19 +3,22 @@ export const GIT_RELEASE_SNAPSHOT = Object.freeze([
     version: "v3.1.0",
     date: "2026-12-08",
     badge: "Latest",
-    title: "Unified Tabs, Larger Card Type & Sticky Glass Navigation",
+    title: "Grouped Side Navigation, App-Style Mobile Shell & Landing Refresh",
     highlights: [
+      "Rebuilt the workspace side navigation into grouped sections (Practice, Skills Lab, Library & Community, Administration) with a compact active rail.",
+      "Rebuilt the mobile shell as an app-style layout: five-tab bottom dock (Home, Cards, Grammar, Skills, Saved), two-up corpus cards, and compact 44px actions.",
+      "Reworked the landing page with a full-bleed hero, a rotating mode showcase below it, timed hero background cycling, and a darker readable overlay.",
       "Unified tab navigation across Spelling, Grammar, Flashcards, Upload, Community, and Support with one bordered idle style and a solid plum active state.",
       "Raised button text to 14px on phones and 16px on desktop at weight 500, and corpus titles to 14px/16px semibold for clearer scanning.",
       "Fixed the public navbar so it hides on scroll down and returns on scroll up, keeping the glass blur over the hero.",
-      "Simplified Pricing into three clear plan cards (Free, Supporter, Volunteer) instead of a twelve-card feature grid.",
-      "Lifted dark-plum accent contrast and compacted mobile cards into a two-up grid.",
+      "Simplified Pricing into three clear plan cards (Free, Supporter, Volunteer), lifted dark-plum accent contrast, and compacted mobile cards.",
     ],
     commits: [
       { repo: "spellycraft-web", sha: "0c48e10", message: "fix: make public navbar hide reliably on scroll down and return on scroll up" },
       { repo: "spellycraft-web", sha: "d77a83e", message: "feat: unify tabs, raise card type, and simplify pricing" },
       { repo: "spellycraft-web", sha: "a83e0db", message: "fix: raise dark-mode accent contrast and glass public nav" },
       { repo: "spellycraft-web", sha: "dacd80c", message: "feat: align navigation and card components" },
+      { repo: "spellycraft-web", sha: "abf59c8", message: "feat: rebuild workspace dock and align card components" },
     ],
   },
   {
@@ -104,6 +107,30 @@ export const PRODUCT_ROADMAP = Object.freeze({
     },
   ],
   upNext: [
+    {
+      id: "rm-ielts-mock",
+      title: "Full IELTS Mock Tests",
+      tag: "IELTS",
+      summary: "Full-length timed Listening, Reading, and Writing papers with one exam clock and a review screen.",
+    },
+    {
+      id: "rm-ielts-modules",
+      title: "Individual Module Tests",
+      tag: "IELTS",
+      summary: "Standalone Listening, Reading, Writing, and Speaking sets with per-module band feedback.",
+    },
+    {
+      id: "rm-ielts-report",
+      title: "Band Score & Weakness Report",
+      tag: "Analytics",
+      summary: "Estimated band score plus a question-type breakdown after every mock or module test.",
+    },
+    {
+      id: "rm-ielts-bank",
+      title: "IELTS Question Bank",
+      tag: "Content",
+      summary: "Matching headings, True/False/Not Given, map labelling, and summary completion practice sets.",
+    },
     {
       id: "rm-audio-dictation-packs",
       title: "Connected-Speech Sentence Dictation",
