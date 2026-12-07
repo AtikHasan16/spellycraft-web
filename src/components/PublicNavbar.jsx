@@ -24,8 +24,15 @@ export default function PublicNavbar({ flush = false }) {
   useEffect(() => {
     const onScroll = () => {
       const currentY = window.scrollY;
-      setVisible(currentY < 40 || currentY < lastScrollY.current);
-      lastScrollY.current = currentY;
+      const delta = currentY - lastScrollY.current;
+
+      if (currentY < 40) {
+        setVisible(true);
+        lastScrollY.current = currentY;
+      } else if (Math.abs(delta) >= 4) {
+        setVisible(delta < 0);
+        lastScrollY.current = currentY;
+      }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

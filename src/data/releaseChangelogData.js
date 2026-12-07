@@ -1,8 +1,27 @@
 export const GIT_RELEASE_SNAPSHOT = Object.freeze([
   {
+    version: "v3.1.0",
+    date: "2026-12-08",
+    badge: "Latest",
+    title: "Unified Tabs, Larger Card Type & Sticky Glass Navigation",
+    highlights: [
+      "Unified tab navigation across Spelling, Grammar, Flashcards, Upload, Community, and Support with one bordered idle style and a solid plum active state.",
+      "Raised button text to 14px on phones and 16px on desktop at weight 500, and corpus titles to 14px/16px semibold for clearer scanning.",
+      "Fixed the public navbar so it hides on scroll down and returns on scroll up, keeping the glass blur over the hero.",
+      "Simplified Pricing into three clear plan cards (Free, Supporter, Volunteer) instead of a twelve-card feature grid.",
+      "Lifted dark-plum accent contrast and compacted mobile cards into a two-up grid.",
+    ],
+    commits: [
+      { repo: "spellycraft-web", sha: "0c48e10", message: "fix: make public navbar hide reliably on scroll down and return on scroll up" },
+      { repo: "spellycraft-web", sha: "d77a83e", message: "feat: unify tabs, raise card type, and simplify pricing" },
+      { repo: "spellycraft-web", sha: "a83e0db", message: "fix: raise dark-mode accent contrast and glass public nav" },
+      { repo: "spellycraft-web", sha: "dacd80c", message: "feat: align navigation and card components" },
+    ],
+  },
+  {
     version: "v2.4.0",
     date: "2026-12-03",
-    badge: "Latest",
+    badge: "Themes",
     title: "Visual Telemetry, Multi-Dark Palettes & Encrypted Support",
     highlights: [
       "Added Charcoal Black (#121212) and Midnight Slate (Onyx / Jet Black / Blue Slate) global CSS dark themes with diagonal peel wipe transitions.",
