@@ -31,7 +31,9 @@ export default function ThemeSwitcher({ placement = "navbar", compact = false })
       ? "left-full ml-3 bottom-0"
       : placement === "drawer"
         ? "left-0 bottom-13 max-w-[calc(100vw-3rem)]"
-        : "right-0 top-13 max-w-[calc(100vw-1.5rem)]";
+        : placement === "corner"
+          ? "left-0 top-13 max-w-[calc(100vw-1.5rem)]"
+          : "right-0 top-13 max-w-[calc(100vw-1.5rem)]";
 
   return (
     <div ref={wrapperRef} className="relative">
