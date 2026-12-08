@@ -6,12 +6,10 @@ import {
   HiShieldCheck,
   HiEnvelope,
   HiKey,
-  HiHeart,
   HiArrowLeft,
   HiArrowPath,
 } from "react-icons/hi2";
-import { speakWithMicrosoftTTS } from "../utils/speechTts";
-import AuthFeatureCarousel from "../components/auth/AuthFeatureCarousel";
+import authCoverImg from "../assets/generated/auth-studio-cover.jpg";
 import MinimalFooter from "../components/MinimalFooter";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import Turnstile from "../components/Turnstile";
@@ -60,7 +58,6 @@ export default function AuthPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
   const [isGoogleAlert, setIsGoogleAlert] = useState(false);
-  const [playingAudio, setPlayingAudio] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaError, setCaptchaError] = useState("");
   const turnstileRef = useRef(null);
@@ -336,72 +333,66 @@ export default function AuthPage() {
     }
   };
 
-  const playPhonemeSample = () => {
-    speakWithMicrosoftTTS("SpellyCraft", {
-      voice: "en-US-ChristopherNeural",
-      onStart: () => setPlayingAudio(true),
-      onEnd: () => setPlayingAudio(false),
-      onError: () => setPlayingAudio(false),
-    });
-  };
-
   return (
-    <div className="min-h-screen w-full bg-white text-body-dark flex flex-col justify-between px-3 sm:px-6 md:px-8 pt-4 sm:pt-6 overflow-x-hidden">
-      {/* Top Navbar */}
-      <header className="w-full max-w-6xl mx-auto flex items-center justify-between pb-4 sm:pb-6 gap-3">
-        <div className="flex items-center space-x-2 shrink-0">
+    <div className="min-h-screen w-full bg-plum-light text-body-dark flex flex-col justify-between px-3 sm:px-6 md:px-8 pt-4 sm:pt-6 overflow-x-hidden">
+      {/* Minimal Top Bar */}
+      <header className="w-full max-w-5xl mx-auto flex items-center justify-between pb-4 sm:pb-6 gap-3">
+        <Link
+          to="/"
+          className="font-logo text-xl sm:text-2xl tracking-tight text-body-dark min-h-11 inline-flex items-center"
+        >
+          SpellyCraft<span className="text-plum">.</span>
+        </Link>
+
+        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-semibold">
           <Link
             to="/"
-            className="font-logo text-xl sm:text-2xl tracking-tight text-body-dark"
+            className="text-muted-label hover:text-plum transition min-h-11 inline-flex items-center px-2.5 rounded-xl"
           >
-            SpellyCraft<span className="text-plum">.</span>
-          </Link>
-          <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-plum/10 text-plum text-xs font-bold tracking-wide">
-            Orthography &amp; Fluency
-          </span>
-        </div>
-
-        <div className="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm font-semibold">
-          <Link
-            to="/about"
-            className="text-muted-label hover:text-plum transition min-h-11 flex items-center px-1"
-          >
-            About
-          </Link>
-          <Link
-            to="/contact"
-            className="text-muted-label hover:text-plum transition min-h-11 flex items-center px-1"
-          >
-            Contact
-          </Link>
-          <Link
-            to="/support-us"
-            className="inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-plum/20 bg-plum/5 hover:bg-plum/10 text-plum font-bold transition min-h-11"
-          >
-            <HiHeart className="w-4 h-4 text-plum shrink-0" />
-            <span className="hidden sm:inline">Support Us</span>
+            Home
           </Link>
           <ThemeSwitcher placement="navbar" />
         </div>
       </header>
 
-      {/* Main Grid: Clean Auth Form LEFT + Auto-Sliding Visual Feature Carousel RIGHT */}
-      <main className="w-full max-w-6xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-4 sm:py-6">
-        {/* Right Column Desktop: Auto-Sliding Visual Carousel */}
-        <div className="lg:col-span-7 order-2 w-full">
-          <AuthFeatureCarousel
-            playingAudio={playingAudio}
-            onPlaySample={playPhonemeSample}
-          />
-        </div>
+      {/* Main 50/50 Split Auth Card */}
+      <main className="w-full max-w-5xl mx-auto my-auto py-2 sm:py-4">
+        <div className="rounded-3xl overflow-hidden theme-card border border-plum/15 shadow-2xl grid grid-cols-1 lg:grid-cols-2">
+          {/* Left 50%: Editorial Studio Artwork */}
+          <div className="relative hidden lg:flex flex-col justify-start min-h-[600px] bg-[#221519] overflow-hidden">
+            <img
+              src={authCoverImg}
+              alt="SpellyCraft Spelling, IELTS, and DET Studio"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#170b0f]/75 via-transparent to-[#170b0f]/25" />
+            <div className="relative z-10 p-10 text-center">
+              <span className="font-logo text-3xl tracking-tight text-white">
+                SpellyCraft<span className="text-rose-200">.</span>
+              </span>
+              <p className="mt-2 text-sm text-white/85 max-w-xs mx-auto leading-relaxed">
+                Spelling, IELTS &amp; DET preparation in one calm studio.
+              </p>
+            </div>
+          </div>
 
-        {/* Left Column Desktop: Authentication Widget */}
-        <div className="lg:col-span-5 order-1 flex flex-col justify-center w-full">
-          <div className="imlaa-card p-5 sm:p-8 border border-plum/20 shadow-md w-full">
-            {/* Header: Sign In vs Create Account OR Forgot Password Header */}
+          {/* Right 50%: Minimalist Auth Form */}
+          <div className="p-6 sm:p-10 lg:p-12 flex flex-col justify-center w-full">
+            {/* Heading / Mode Header */}
             {authMode === "signin" || authMode === "signup" ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-6 pb-2 border-b border-plum/15">
-                <div className="flex items-center space-x-2">
+              <div className="text-center mb-6">
+                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-plum">
+                  {authMode === "signin" ? "Welcome" : "Create account"}
+                </h1>
+                <p className="mt-1.5 text-sm font-medium text-muted-label">
+                  {authMode === "signin"
+                    ? "Sign in with email or continue with Google"
+                    : "Start practicing across Spelling, IELTS & DET"}
+                </p>
+              </div>
+            ) : (
+              <div className="mb-6">
+                <div className="flex items-center justify-between pb-3 border-b border-plum/15">
                   <button
                     type="button"
                     onClick={() => {
@@ -411,103 +402,27 @@ export default function AuthPage() {
                       setInfoMessage("");
                       setIsGoogleAlert(false);
                     }}
-                    className={`text-base sm:text-lg font-bold transition pb-1 cursor-pointer min-h-11 flex items-center ${
-                      authMode === "signin"
-                        ? "text-plum border-b-2 border-plum font-black"
-                        : "text-muted-label hover:text-body-dark"
-                    }`}
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-plum hover:text-plum-hover cursor-pointer min-h-11"
                   >
-                    Sign In
+                    <HiArrowLeft className="w-4 h-4" />
+                    <span>Back to Sign In</span>
                   </button>
-                  <span className="text-plum/30">|</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthMode("signup");
-                      navigate("/register");
-                      setErrorMessage("");
-                      setInfoMessage("");
-                      setIsGoogleAlert(false);
-                    }}
-                    className={`text-base sm:text-lg font-bold transition pb-1 cursor-pointer min-h-11 flex items-center ${
-                      authMode === "signup"
-                        ? "text-plum border-b-2 border-plum font-black"
-                        : "text-muted-label hover:text-body-dark"
-                    }`}
-                  >
-                    Create Account
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between mb-6 pb-2 border-b border-plum/15">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode("signin");
-                    navigate("/login");
-                    setErrorMessage("");
-                    setInfoMessage("");
-                    setIsGoogleAlert(false);
-                  }}
-                  className="inline-flex items-center space-x-1.5 text-sm font-bold text-plum hover:text-plum-hover cursor-pointer"
-                >
-                  <HiArrowLeft className="w-4 h-4" />
-                  <span>Back to Sign In</span>
-                </button>
 
-                <span className="text-xs font-bold text-muted-label uppercase tracking-wider">
+                  <span className="text-xs font-bold text-muted-label uppercase tracking-wider">
+                    {authMode === "otp"
+                      ? "Verification"
+                      : authMode === "forgot"
+                        ? "Recovery"
+                        : "Password Reset"}
+                  </span>
+                </div>
+                <h1 className="mt-4 text-2xl font-black tracking-tight text-plum">
                   {authMode === "otp"
-                    ? "Email Verification"
+                    ? "Verify your email"
                     : authMode === "forgot"
-                      ? "Password Recovery"
-                      : "Reset Password"}
-                </span>
-              </div>
-            )}
-
-            {/* Google OAuth (Primary 1-Click Button) */}
-            {(authMode === "signin" || authMode === "signup") && (
-              <div className="space-y-4 mb-6">
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  disabled={googleLoading}
-                  className={`w-full py-3.5 px-4 rounded-xl border text-body-dark font-bold text-base flex items-center justify-center space-x-3 transition shadow-xs cursor-pointer active:scale-98 ${
-                    isGoogleAlert
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-400 font-black animate-pulse"
-                      : "border-plum/25 bg-white hover:bg-plum/5"
-                  }`}
-                >
-                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
-                    <path
-                      fill="#4285F4"
-                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                    />
-                  </svg>
-                  <span>
-                    {googleLoading ? "Connecting to Google..." : "Continue with Google"}
-                  </span>
-                </button>
-
-                <div className="relative flex items-center justify-center">
-                  <div className="w-full border-t border-plum/15" />
-                  <span className="bg-white px-3 text-xs uppercase tracking-wider text-muted-label font-bold absolute">
-                    or with email
-                  </span>
-                </div>
+                      ? "Reset your password"
+                      : "Choose a new password"}
+                </h1>
               </div>
             )}
 
@@ -625,7 +540,7 @@ export default function AuthPage() {
                           setInfoMessage("");
                           setIsGoogleAlert(false);
                         }}
-                        className="text-xs text-plum font-bold hover:underline cursor-pointer"
+                        className="text-xs text-plum font-bold hover:underline cursor-pointer min-h-11 inline-flex items-center px-1"
                       >
                         Forgot password?
                       </button>
@@ -806,6 +721,7 @@ export default function AuthPage() {
               {requiresCaptcha && (
                 <div className="space-y-2">
                   <Turnstile
+                    key={authMode}
                     ref={turnstileRef}
                     sitekey={TURNSTILE_SITEKEY}
                     onVerify={(token) => {
@@ -835,13 +751,13 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={submitting || (requiresCaptcha && !captchaToken)}
-                className="imlaa-btn-primary w-full py-3.5 text-base font-bold space-x-2 mt-2 shadow-xs cursor-pointer flex items-center justify-center"
+                className="imlaa-btn-primary w-full min-h-11 py-3.5 text-base font-bold rounded-xl space-x-2 mt-2 shadow-xs cursor-pointer flex items-center justify-center"
               >
                 <span>
                   {submitting
                     ? "Processing..."
                     : authMode === "signin"
-                      ? "Sign In to Workspace"
+                      ? "Sign In"
                       : authMode === "signup"
                         ? "Create Free Account"
                         : authMode === "otp"
@@ -852,29 +768,86 @@ export default function AuthPage() {
                 </span>
                 <HiArrowRight className="w-5 h-5" />
               </button>
+            </form>
 
-              {authMode === "signin" && (
-                <div className="text-center pt-2">
+            {/* Google OAuth + Register/Sign-In Switcher */}
+            {(authMode === "signin" || authMode === "signup") && (
+              <div className="mt-6 space-y-4">
+                <div className="relative flex items-center justify-center">
+                  <div className="w-full border-t border-plum/15" />
+                  <span className="bg-[var(--surface-1)] px-3 text-xs uppercase tracking-wider text-muted-label font-bold absolute">
+                    OR
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={googleLoading}
+                  className={`w-full min-h-11 py-3 px-4 rounded-xl border text-body-dark font-bold text-sm sm:text-base flex items-center justify-center space-x-3 transition shadow-xs cursor-pointer active:scale-98 ${
+                    isGoogleAlert
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-400 font-black animate-pulse"
+                      : "border-plum/25 bg-[var(--surface-2)] hover:bg-plum/5"
+                  }`}
+                >
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                    <path
+                      fill="#4285F4"
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                    />
+                  </svg>
+                  <span>
+                    {googleLoading ? "Connecting to Google..." : "Continue with Google"}
+                  </span>
+                </button>
+
+                <div className="text-center pt-1">
                   <button
                     type="button"
                     onClick={() => {
-                      setAuthMode("forgot");
+                      const nextMode = authMode === "signin" ? "signup" : "signin";
+                      setAuthMode(nextMode);
+                      navigate(nextMode === "signin" ? "/login" : "/register");
                       setErrorMessage("");
                       setInfoMessage("");
+                      setCaptchaToken("");
+                      setCaptchaError("");
                       setIsGoogleAlert(false);
                     }}
-                    className="text-sm text-muted-label hover:text-plum font-semibold transition cursor-pointer"
+                    className="min-h-11 inline-flex items-center justify-center px-3 text-sm text-muted-label hover:text-plum transition cursor-pointer"
                   >
-                    Forgot your password? Click here to reset it
+                    {authMode === "signin" ? (
+                      <>
+                        Don&apos;t have an account?{" "}
+                        <span className="ml-1 font-bold text-plum">Register Now</span>
+                      </>
+                    ) : (
+                      <>
+                        Already have an account?{" "}
+                        <span className="ml-1 font-bold text-plum">Sign In</span>
+                      </>
+                    )}
                   </button>
                 </div>
-              )}
-            </form>
+              </div>
+            )}
 
             {/* Bottom Security Note */}
             <div className="mt-6 pt-4 border-t border-plum/15 flex items-center justify-center space-x-2 text-xs text-muted-label">
-              <HiShieldCheck className="w-4 h-4 text-plum" />
-              <span>Industry-standard encryption powered by Supabase Auth</span>
+              <HiShieldCheck className="w-4 h-4 text-plum shrink-0" />
+              <span>Encrypted with Supabase Auth</span>
             </div>
           </div>
         </div>

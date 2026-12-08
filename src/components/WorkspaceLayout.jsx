@@ -18,6 +18,9 @@ export default function WorkspaceLayout() {
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const hideWorkspaceChrome = normalizedPath === "/workspace/developer/application";
   const isSkillsLabRoute = normalizedPath.startsWith("/workspace/skills");
+  const isExamWorkspace =
+    normalizedPath.startsWith("/ielts-workspace") ||
+    normalizedPath.startsWith("/det-workspace");
   const isAdminRoute =
     normalizedPath === "/workspace/admin" || normalizedPath === "/admin";
   const isLockedShellRoute = isSkillsLabRoute || isAdminRoute;
@@ -42,7 +45,7 @@ export default function WorkspaceLayout() {
 
   return (
     <div
-      className={`w-full bg-white text-body-dark relative flex flex-col antialiased overflow-x-clip ${
+      className={`w-full bg-plum-light text-body-dark relative flex flex-col antialiased overflow-x-clip ${
         isLockedShellRoute ? "min-h-screen lg:h-dvh lg:overflow-hidden" : "min-h-screen"
       }`}
     >
@@ -56,33 +59,47 @@ export default function WorkspaceLayout() {
         <QuickDictionaryLookup variant="floating" />
       )}
 
-      {/* Main Workspace Canvas with responsive offsets */}
-      <main
-        className={`flex-1 w-full mx-auto flex flex-col justify-start overflow-x-clip ${
+      {/* Outer Dock Offset + Rounded Inner Workspace Canvas Sheet */}
+      <div
+        className={`flex-1 w-full flex flex-col ${
           hideWorkspaceChrome
-            ? "max-w-7xl px-3 sm:px-6 pt-18 pb-4 sm:pb-6"
-            : isLockedShellRoute
-              ? `max-w-none px-3 sm:px-5 pt-3 pb-24 md:py-4 ${
-                  navCollapsed ? "md:pl-[108px]" : "md:pl-[304px]"
-                } md:pr-5 lg:py-3 lg:pb-3 lg:min-h-0 lg:overflow-hidden`
-              : `max-w-[1480px] px-3 sm:px-6 pt-6 pb-24 sm:pb-8 md:px-8 md:py-8 ${
-                  navCollapsed ? "md:pl-[108px]" : "md:pl-[304px]"
-                } md:pr-8 lg:pr-10 md:mb-8`
+            ? "mx-auto max-w-7xl px-3 sm:px-6 pt-18 pb-4 sm:pb-6"
+            : `pb-24 md:pb-3 md:pt-3 md:pr-3 ${
+                navCollapsed ? "md:pl-[104px]" : "md:pl-[300px]"
+              } transition-[padding] duration-200 ${
+                isLockedShellRoute ? "lg:h-full lg:min-h-0" : ""
+              }`
         }`}
       >
-        <div
-          key={normalizedPath}
-          className={`animate-page-enter flex-1 flex flex-col ${
-            isLockedShellRoute ? "lg:h-full lg:min-h-0" : ""
+        <main
+          className={`flex-1 w-full flex flex-col justify-start overflow-x-clip ${
+            hideWorkspaceChrome
+              ? ""
+              : isLockedShellRoute
+                ? "theme-card md:rounded-[28px] px-3 sm:px-5 py-3 lg:h-full lg:min-h-0 lg:overflow-hidden shadow-sm"
+                : isExamWorkspace
+                  ? "theme-card md:rounded-[28px] px-4 sm:px-7 py-5 sm:py-6 shadow-sm"
+                  : "theme-card md:rounded-[28px] px-3.5 sm:px-6 md:px-8 py-5 sm:py-7 shadow-sm"
           }`}
         >
-          <Outlet />
-        </div>
-      </main>
+          <div
+            key={normalizedPath}
+            className={`animate-page-enter flex-1 flex flex-col w-full ${
+              isLockedShellRoute
+                ? "lg:h-full lg:min-h-0"
+                : isExamWorkspace
+                  ? "max-w-none"
+                  : "mx-auto max-w-[1440px]"
+            }`}
+          >
+            <Outlet />
+          </div>
+        </main>
+      </div>
 
       {/* Minimal Footer (Desktop workspace only; mobile keeps footer on public routes only) */}
       {!hideWorkspaceChrome && !isLockedShellRoute && (
-        <div className={`hidden md:block ${navCollapsed ? "md:pl-[92px]" : "md:pl-[288px]"}`}>
+        <div className={`hidden md:block ${navCollapsed ? "md:pl-[104px]" : "md:pl-[300px]"} md:pr-3`}>
           <MinimalFooter />
         </div>
       )}

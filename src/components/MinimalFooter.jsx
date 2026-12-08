@@ -4,6 +4,8 @@ import { HiArrowDownTray } from "react-icons/hi2";
 import Logo from "./Logo";
 
 const links = [
+  { to: "/ielts", label: "IELTS Mock" },
+  { to: "/det", label: "DET Mock" },
   { to: "/resources", label: "Resources" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
@@ -113,10 +115,10 @@ export default function MinimalFooter() {
         <div className="flex flex-col items-center gap-2 text-center text-xs leading-5 sm:flex-row sm:justify-between sm:text-left">
           <p>© {new Date().getFullYear()} SpellyCraft. All rights reserved.</p>
           <p className="text-balance sm:whitespace-nowrap">
-            <span className="whitespace-nowrap">
-              Speech by Microsoft Edge TTS <span className=" font-bold">· </span>
+            <span>
+              Speech by Microsoft Edge TTS <span className="font-bold">· </span>
             </span>
-            <span className="whitespace-nowrap">AI by Google Gemini and NVIDIA NIM</span>
+            <span>AI by Google Gemini and NVIDIA NIM</span>
           </p>
         </div>
       </div>
