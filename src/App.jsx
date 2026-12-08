@@ -44,6 +44,26 @@ const HelpAssistantPage = lazy(() =>
     default: module.HelpAssistantPage,
   })),
 );
+const IeltsPublicShowcase = lazy(() =>
+  import("./pages/MockShowcasePage").then((module) => ({
+    default: module.IeltsPublicShowcase,
+  })),
+);
+const DetPublicShowcase = lazy(() =>
+  import("./pages/MockShowcasePage").then((module) => ({
+    default: module.DetPublicShowcase,
+  })),
+);
+const IeltsWorkspaceShowcase = lazy(() =>
+  import("./pages/MockShowcasePage").then((module) => ({
+    default: module.IeltsWorkspaceShowcase,
+  })),
+);
+const DetWorkspaceShowcase = lazy(() =>
+  import("./pages/MockShowcasePage").then((module) => ({
+    default: module.DetWorkspaceShowcase,
+  })),
+);
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -135,6 +155,8 @@ export default function App() {
           <Route path="/contact" element={<PageRoute component={ContactPage} />} />
           <Route path="/support-us" element={<PageRoute component={SupportUsPage} />} />
           <Route path="/pricing" element={<PageRoute component={PricingPage} />} />
+          <Route path="/ielts" element={<PageRoute component={IeltsPublicShowcase} />} />
+          <Route path="/det" element={<PageRoute component={DetPublicShowcase} />} />
           <Route path="/terms" element={<PageRoute component={LegalPage} />} />
           <Route path="/privacy" element={<PageRoute component={LegalPage} />} />
           <Route
@@ -207,6 +229,32 @@ export default function App() {
               path="resources"
               element={<PageRoute component={PrivateResourcesPage} />}
             />
+          </Route>
+
+          {/* Authenticated IELTS Mock Workspace Shell */}
+          <Route
+            path="/ielts-workspace"
+            element={
+              <ProtectedRoute>
+                <PageRoute component={WorkspaceLayout} />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path=":sectionId" element={<PageRoute component={IeltsWorkspaceShowcase} />} />
+          </Route>
+
+          {/* Authenticated DET Mock Workspace Shell */}
+          <Route
+            path="/det-workspace"
+            element={
+              <ProtectedRoute>
+                <PageRoute component={WorkspaceLayout} />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path=":sectionId" element={<PageRoute component={DetWorkspaceShowcase} />} />
           </Route>
 
           {/* Catch-all 404 */}

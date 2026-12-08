@@ -38,6 +38,16 @@ const PAGE_METADATA = {
     title: "Free Pricing | SpellyCraft",
     description: "SpellyCraft learning tools are free. See what is included and support our mission if you can.",
   },
+  "/ielts": {
+    title: "IELTS Mock Tests (Cambridge 15–20 & Original Mocks) | SpellyCraft",
+    description:
+      "Experimental IELTS Academic and General Training mock suite preview — Listening, Reading, Writing, Speaking, and question-type practice coming soon.",
+  },
+  "/det": {
+    title: "Duolingo English Test (DET) Adaptive Mock Suite | SpellyCraft",
+    description:
+      "Experimental DET adaptive mock suite preview covering all 13 question formats and Literacy, Comprehension, Conversation, and Production subscores.",
+  },
   "/contact": {
     title: "Contact SpellyCraft",
     description:
@@ -88,6 +98,25 @@ const WORKSPACE_METADATA = {
   "/workspace/community": ["Community & Development", "Review private request statuses, aggregate community activity, and explore developer collaboration."],
   "/workspace/developer": ["Developer Collaboration", "Manage your SpellyCraft developer application, profile, and private project proposals."],
   "/workspace/developer/application": ["Developer Application", "Submit a private application to contribute to SpellyCraft development."],
+  "/ielts-workspace/dashboard": ["IELTS Mock Overview", "Preview your IELTS Academic & General Training band readiness across Cambridge 15–20 and SpellyCraft Original mocks."],
+  "/ielts-workspace/full-mock": ["IELTS Full Mock", "Complete 4-skill IELTS mock exam workspace (Coming Soon)."],
+  "/ielts-workspace/listening-mock": ["IELTS Listening Mock", "Timed 4-part IELTS Listening mocks across Cambridge 15–20 and original audio tests."],
+  "/ielts-workspace/reading-mock": ["IELTS Reading Mock", "Split-screen Academic & GT IELTS Reading mock exams (Coming Soon)."],
+  "/ielts-workspace/writing-mock": ["IELTS Writing Mock", "Task 1 and Task 2 IELTS Writing mock studio with 4-criterion scoring (Coming Soon)."],
+  "/ielts-workspace/speaking-mock": ["IELTS Speaking Mock", "Interactive 3-part IELTS Speaking mock test room (Coming Soon)."],
+  "/ielts-workspace/listening-question-type": ["IELTS Listening Question Types", "Targeted drills for all 11 IELTS Listening question formats (Coming Soon)."],
+  "/ielts-workspace/reading-question-type": ["IELTS Reading Question Types", "Targeted drills for True/False/Not Given, Matching Headings, and more (Coming Soon)."],
+  "/ielts-workspace/progress-report": ["IELTS Progress Report", "Detailed IELTS band score progression and question-type analytics (Coming Soon)."],
+  "/ielts-workspace/global-score-board": ["IELTS Global Score Board", "Candidate IELTS mock rankings and benchmarks (Coming Soon)."],
+  "/det-workspace/dashboard": ["DET Mock Overview", "Track 10–160 DET subscores across Literacy, Comprehension, Conversation, and Production (Coming Soon)."],
+  "/det-workspace/full-mock": ["DET Full Adaptive Mock", "Adaptive Reading & Listening + Timed Writing & Speaking DET mock exam (Coming Soon)."],
+  "/det-workspace/reading-practice": ["DET Reading Practice", "Read & Select, Fill in the Blanks, Read & Complete, and Interactive Reading drills (Coming Soon)."],
+  "/det-workspace/listening-practice": ["DET Listening Practice", "Listen & Type and Interactive Listening DET drills (Coming Soon)."],
+  "/det-workspace/writing-practice": ["DET Writing Practice", "Write about the Photo, Interactive Writing, and Writing Sample drills (Coming Soon)."],
+  "/det-workspace/speaking-practice": ["DET Speaking Practice", "Speak about the Photo, Read then Speak, Speaking Sample, and Interactive Speaking drills (Coming Soon)."],
+  "/det-workspace/question-type-practice": ["DET 13 Question Types", "Practice all 13 individual Duolingo English Test formats (Coming Soon)."],
+  "/det-workspace/progress-report": ["DET Progress Report", "DET 10–160 subscore trajectory and task diagnostics (Coming Soon)."],
+  "/det-workspace/global-score-board": ["DET Global Score Board", "DET mock leaderboard and CEFR/IELTS concordance table (Coming Soon)."],
 };
 
 function makeMetadata(title, description, pathname, robots = "index, follow") {
@@ -124,7 +153,11 @@ export function getPageSeo(pathname) {
     );
   }
 
-  if (path.startsWith("/workspace")) {
+  if (
+    path.startsWith("/workspace") ||
+    path.startsWith("/ielts-workspace") ||
+    path.startsWith("/det-workspace")
+  ) {
     const lessonPrefix = "/workspace/grammar/lesson/";
     if (path.startsWith(lessonPrefix)) {
       const topicId = path.slice(lessonPrefix.length).split("/")[0];

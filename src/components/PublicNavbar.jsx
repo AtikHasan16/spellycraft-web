@@ -8,10 +8,12 @@ import ThemeSwitcher from "./ThemeSwitcher";
 const links = [
   { to: "/", label: "Home" },
   { to: "/dictionary", label: "Dictionary" },
+  { to: "/ielts", label: "IELTS" },
+  { to: "/det", label: "DET" },
   { to: "/about", label: "About" },
   { to: "/resources", label: "Resources" },
-  { to: "/contact", label: "Contact" },
   { to: "/pricing", label: "Pricing" },
+  { to: "/contact", label: "Contact" },
   { to: "/support-us", label: "Support Us" },
 ];
 
@@ -92,13 +94,13 @@ export default function PublicNavbar({ flush = false }) {
     <>
       <Link
         to="/login"
-        className="imlaa-btn-secondary min-h-11 rounded-xl px-5 text-sm font-semibold"
+        className="imlaa-btn-secondary min-h-11 rounded-xl px-4 text-sm font-semibold whitespace-nowrap"
       >
         Sign in
       </Link>
       <Link
         to="/register"
-        className="imlaa-btn-primary min-h-11 rounded-xl px-5 text-sm font-bold"
+        className="imlaa-btn-primary min-h-11 rounded-xl px-4 text-sm font-bold whitespace-nowrap"
       >
         Create account
       </Link>
@@ -111,17 +113,17 @@ export default function PublicNavbar({ flush = false }) {
         className={`fixed left-1/2 top-3 z-40 w-full max-w-7xl -translate-x-1/2 px-4 transition-transform duration-300 sm:px-6 ${visible ? "translate-y-0" : "translate-y-[-150%]"}`}
       >
         <div className="rounded-2xl border theme-navbar shadow-lg backdrop-blur-2xl backdrop-saturate-150">
-          <div className="flex min-h-18 items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex min-h-18 items-center justify-between gap-2 px-4 sm:px-5">
             <Logo></Logo>
             <nav
               aria-label="Main navigation"
-              className="hidden items-center gap-1 lg:flex"
+              className="hidden items-center gap-0.5 lg:flex"
             >
               {links.map(({ to, label }) => (
                 <Link
                   key={to}
                   to={to}
-                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-body-dark hover:bg-plum/5 hover:text-plum"
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 xl:px-2.5 text-xs xl:text-sm font-medium whitespace-nowrap text-body-dark hover:bg-plum/5 hover:text-plum"
                 >
                   {label}
                 </Link>
@@ -158,7 +160,7 @@ export default function PublicNavbar({ flush = false }) {
                     key={to}
                     to={to}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-body-dark hover:bg-plum/5 hover:text-plum"
+                    className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium whitespace-nowrap text-body-dark hover:bg-plum/5 hover:text-plum"
                   >
                     {label}
                   </Link>

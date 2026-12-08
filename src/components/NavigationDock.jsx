@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import {
   HiAcademicCap,
+  HiArrowLeft,
   HiArrowRightOnRectangle,
   HiBars3,
   HiBolt,
   HiBookmark,
   HiBookOpen,
+  HiChartBar,
   HiCheckBadge,
   HiChevronDown,
   HiChevronLeft,
@@ -14,19 +16,35 @@ import {
   HiCloudArrowUp,
   HiFolder,
   HiMagnifyingGlass,
+  HiMicrophone,
   HiPencilSquare,
   HiSparkles,
+  HiSpeakerWave,
   HiSquares2X2,
+  HiTrophy,
   HiUserGroup,
   HiXMark,
 } from "react-icons/hi2";
 import { MdAdminPanelSettings, MdMonitorHeart } from "react-icons/md";
 import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
+import { MOCK_EXAMS } from "../data/mockShowcaseData";
 import { getAvatarColor, getInitials } from "../utils/avatarColors";
 import { showConfirmModal } from "../utils/sweetalert";
 import QuickDictionaryLookup from "./QuickDictionaryLookup";
 import ThemeSwitcher from "./ThemeSwitcher";
+
+const EXAM_ICON_MAP = {
+  overview: HiSquares2X2,
+  full: HiAcademicCap,
+  listening: HiSpeakerWave,
+  reading: HiBookOpen,
+  writing: HiPencilSquare,
+  speaking: HiMicrophone,
+  types: HiBolt,
+  progress: HiChartBar,
+  board: HiTrophy,
+};
 
 const MOBILE_CORE_TABS = [
   { to: "/workspace/dashboard", label: "Home", icon: HiSquares2X2 },
@@ -46,10 +64,23 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState({
     practice: true,
-    skills: true,
+    exams: true,
+    skills: false,
     library: false,
     admin: false,
+    "ielts-overview": true,
+    "ielts-mocks": true,
+    "ielts-drills": false,
+    "det-overview": true,
+    "det-practice": true,
+    "det-types": false,
   });
+
+  const activeExamMode = location.pathname.startsWith("/ielts-workspace")
+    ? "ielts"
+    : location.pathname.startsWith("/det-workspace")
+      ? "det"
+      : null;
 
   useEffect(() => {
     setMobileDrawerOpen(false);
@@ -81,51 +112,67 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
     }
   };
 
-  const navGroups = useMemo(
-    () =>
-      [
-        {
-          id: "practice",
-          label: "Practice",
-          items: [
-            { to: "/workspace/dashboard", label: "Dashboard", icon: HiSquares2X2 },
-            { to: "/workspace/flashcard", label: "Flashcards", icon: HiBookOpen },
-            { to: "/workspace/spelling", label: "Spelling", icon: HiPencilSquare },
-            { to: "/workspace/grammar", label: "Grammar", icon: HiAcademicCap },
-          ],
-        },
-        {
-          id: "skills",
-          label: "Skills Lab",
-          items: [
-            { to: "/workspace/skills/reading-speed", label: "3-Pass Reading", icon: HiBolt },
-            { to: "/workspace/skills/is-it-english", label: "Is It English?", icon: HiCheckBadge },
-            { to: "/workspace/skills/gap-fill", label: "Word Gap Fill", icon: HiPencilSquare },
-          ],
-        },
-        {
-          id: "library",
-          label: "Library & Community",
-          items: [
-            { to: "/workspace/saved-words", label: "Saved Words", icon: HiBookmark },
-            { to: "/workspace/resources", label: "Resources", icon: HiFolder },
-            { to: "/workspace/upload", label: "Upload Study", icon: HiCloudArrowUp },
-            { to: "/workspace/community", label: "Community", icon: HiUserGroup },
-            { to: "/help", label: "AI Assistant", icon: HiSparkles },
-          ],
-        },
-        {
-          id: "admin",
-          label: "Administration",
-          hidden: !isAdmin,
-          items: [
-            { to: "/workspace/upload-monitor", label: "Vocab Monitor", icon: MdMonitorHeart },
-            { to: "/workspace/admin", label: "Admin Console", icon: MdAdminPanelSettings },
-          ],
-        },
-      ].filter((group) => !group.hidden),
-    [isAdmin],
-  );
+  const navGroups = useMemo(() => {
+    if (activeExamMode && MOCK_EXAMS[activeExamMode]) {
+      return MOCK_EXAMS[activeExamMode].navGroups.map((group) => ({
+        ...group,
+        items: group.items.map((item) => ({
+          ...item,
+          icon: EXAM_ICON_MAP[item.iconKey] || HiAcademicCap,
+        })),
+      }));
+    }
+
+    return [
+      {
+        id: "practice",
+        label: "Practice",
+        items: [
+          { to: "/workspace/dashboard", label: "Dashboard", icon: HiSquares2X2 },
+          { to: "/workspace/flashcard", label: "Flashcards", icon: HiBookOpen },
+          { to: "/workspace/spelling", label: "Spelling", icon: HiPencilSquare },
+          { to: "/workspace/grammar", label: "Grammar", icon: HiAcademicCap },
+        ],
+      },
+      {
+        id: "exams",
+        label: "Mock Exams",
+        items: [
+          { to: "/ielts-workspace/dashboard", label: "IELTS Workspace", icon: HiAcademicCap, badge: "Soon" },
+          { to: "/det-workspace/dashboard", label: "DET Workspace", icon: HiBolt, badge: "Soon" },
+        ],
+      },
+      {
+        id: "skills",
+        label: "Skills Lab",
+        items: [
+          { to: "/workspace/skills/reading-speed", label: "3-Pass Reading", icon: HiBolt },
+          { to: "/workspace/skills/is-it-english", label: "Is It English?", icon: HiCheckBadge },
+          { to: "/workspace/skills/gap-fill", label: "Word Gap Fill", icon: HiPencilSquare },
+        ],
+      },
+      {
+        id: "library",
+        label: "Library & Community",
+        items: [
+          { to: "/workspace/saved-words", label: "Saved Words", icon: HiBookmark },
+          { to: "/workspace/resources", label: "Resources", icon: HiFolder },
+          { to: "/workspace/upload", label: "Upload Study", icon: HiCloudArrowUp },
+          { to: "/workspace/community", label: "Community", icon: HiUserGroup },
+          { to: "/help", label: "AI Assistant", icon: HiSparkles },
+        ],
+      },
+      {
+        id: "admin",
+        label: "Administration",
+        hidden: !isAdmin,
+        items: [
+          { to: "/workspace/upload-monitor", label: "Vocab Monitor", icon: MdMonitorHeart },
+          { to: "/workspace/admin", label: "Admin Console", icon: MdAdminPanelSettings },
+        ],
+      },
+    ].filter((group) => !group.hidden);
+  }, [activeExamMode, isAdmin]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredGroups = useMemo(() => {
@@ -153,7 +200,23 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
   );
 
   const renderGroupList = (isCompact = false, onNavigate) => (
-    <div className="space-y-2">
+    <div key={activeExamMode || "main"} className="animate-tab-enter space-y-2">
+      {activeExamMode && (
+        <NavLink
+          to="/workspace/dashboard"
+          onClick={onNavigate}
+          aria-label="Back to SpellyCraft Workspace"
+          title={isCompact ? "Back to SpellyCraft" : undefined}
+          className={`imlaa-btn-secondary min-h-10 rounded-xl font-semibold ${
+            isCompact
+              ? "mx-auto w-11 p-0 justify-center"
+              : "w-full justify-start gap-2 px-3 py-1.5 text-xs"
+          }`}
+        >
+          <HiArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {!isCompact && <span>Back to SpellyCraft</span>}
+        </NavLink>
+      )}
       {filteredGroups.map((group) => {
         const isGroupOpen = normalizedQuery ? true : openGroups[group.id] !== false;
         return (
@@ -201,7 +264,16 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
                       }
                     >
                       <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      {!isCompact && <span className="truncate">{item.label}</span>}
+                      {!isCompact && (
+                        <span className="flex flex-1 min-w-0 items-center justify-between gap-2">
+                          <span className="truncate">{item.label}</span>
+                          {item.badge && (
+                            <span className="shrink-0 rounded-full bg-plum-light px-2 py-0.5 text-xs text-plum">
+                              {item.badge}
+                            </span>
+                          )}
+                        </span>
+                      )}
                       {isCompact && (
                         <span className="theme-tooltip pointer-events-none absolute left-14 z-50 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold opacity-0 shadow-md transition-opacity group-hover:opacity-100">
                           {item.label}
@@ -271,8 +343,12 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
                 <span className="font-logo block text-sm tracking-tight text-body-dark truncate">
                   SpellyCraft
                 </span>
-                <span className="block text-[11px] text-muted-label truncate">
-                  Study Workspace
+                <span className="block text-xs text-muted-label truncate">
+                  {activeExamMode === "ielts"
+                    ? "IELTS Mock Studio"
+                    : activeExamMode === "det"
+                      ? "DET Mock Studio"
+                      : "Study Workspace"}
                 </span>
               </div>
             )}

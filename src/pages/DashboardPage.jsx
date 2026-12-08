@@ -867,6 +867,49 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Experimental IELTS & DET Mock Showcase Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5">
+        <div className="theme-card-accent rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 border border-plum/20">
+          <div className="space-y-1 min-w-0">
+            <span className="imlaa-badge text-xs">Coming Soon · Experimental</span>
+            <h3 className="text-base sm:text-lg font-bold text-body-dark truncate">
+              IELTS Mock Suite
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-label">
+              Cambridge 15–20 + 5 unique full mocks &amp; question-type drills.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/ielts-workspace/dashboard")}
+            className="imlaa-btn-secondary shrink-0 min-h-11 rounded-xl px-3.5 text-xs sm:text-sm font-bold gap-1"
+          >
+            <span>Open</span>
+            <HiArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="theme-card-accent rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 border border-plum/20">
+          <div className="space-y-1 min-w-0">
+            <span className="imlaa-badge text-xs">Coming Soon · Experimental</span>
+            <h3 className="text-base sm:text-lg font-bold text-body-dark truncate">
+              DET Mock Suite
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-label">
+              Adaptive full mocks &amp; all 13 Duolingo English Test task types.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/det-workspace/dashboard")}
+            className="imlaa-btn-secondary shrink-0 min-h-11 rounded-xl px-3.5 text-xs sm:text-sm font-bold gap-1"
+          >
+            <span>Open</span>
+            <HiArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
       {/* ==================================================== */}
       {/* 5. Corpus Progress Directory                         */}
       {/* ==================================================== */}

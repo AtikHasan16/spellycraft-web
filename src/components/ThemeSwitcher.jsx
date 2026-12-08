@@ -55,7 +55,7 @@ export default function ThemeSwitcher({ placement = "navbar", compact = false })
         <div
           role="menu"
           aria-label="Select color palette"
-          className={`theme-floating-panel absolute ${panelPosition} z-50 w-64 rounded-2xl p-2 shadow-xl space-y-1 animate-tab-enter`}
+          className={`bg-base-100 absolute ${panelPosition} z-50 w-64 rounded-2xl p-2 shadow-xl space-y-1 animate-tab-enter`}
         >
           <p className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-label">
             Appearance &amp; Dark Palettes
@@ -87,9 +87,6 @@ export default function ThemeSwitcher({ placement = "navbar", compact = false })
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-semibold">
                       {option.label}
-                    </span>
-                    <span className="block truncate text-[10px] text-muted-label">
-                      {option.detail}
                     </span>
                   </span>
                 </span>

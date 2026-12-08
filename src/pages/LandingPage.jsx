@@ -512,6 +512,61 @@ export default function LandingPage() {
           <MethodologySection />
         </div>
 
+        <section
+          aria-label="Experimental Mock Exam Suites"
+          className="mx-auto max-w-7xl px-4 pt-12 sm:px-6"
+        >
+          <div className="theme-card-accent rounded-3xl border border-plum/20 p-6 sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="imlaa-badge text-xs">Coming Soon · Experimental</span>
+                <h2 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-body-dark">
+                  Full IELTS &amp; Duolingo English Test Mock Suites
+                </h2>
+              </div>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <article className="theme-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-plum">
+                    Cambridge 15–20 + 5 Unique Mocks
+                  </p>
+                  <h3 className="text-lg font-bold text-body-dark">IELTS Mock Suite</h3>
+                  <p className="text-sm text-muted-label leading-relaxed">
+                    Dedicated Speaking, Listening, Reading, Writing, and question-type drills with Practice and CD IELTS modes.
+                  </p>
+                </div>
+                <Link
+                  to="/ielts"
+                  className="imlaa-btn-secondary min-h-11 justify-between rounded-xl px-4 text-sm font-bold"
+                >
+                  <span>Preview IELTS Mock Hub</span>
+                  <HiArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </article>
+
+              <article className="theme-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-plum">
+                    Adaptive Full Mock &amp; 13 Question Types
+                  </p>
+                  <h3 className="text-lg font-bold text-body-dark">DET Mock Suite</h3>
+                  <p className="text-sm text-muted-label leading-relaxed">
+                    Computer-adaptive Reading &amp; Listening paired with timed AI-rubric Writing &amp; Speaking tasks (10–160 scale).
+                  </p>
+                </div>
+                <Link
+                  to="/det"
+                  className="imlaa-btn-secondary min-h-11 justify-between rounded-xl px-4 text-sm font-bold"
+                >
+                  <span>Preview DET Mock Hub</span>
+                  <HiArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <section className="px-4 py-12 text-center sm:px-6 lg:py-16">
           <div className="theme-spotlight mx-auto max-w-4xl rounded-3xl px-5 py-10 shadow-sm sm:px-10 sm:py-14">
             <HiHeart className="mx-auto h-8 w-8 text-plum" aria-hidden="true" />
