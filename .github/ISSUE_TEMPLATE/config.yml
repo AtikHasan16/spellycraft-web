@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Account help and general support
+    url: https://www.spellycraft.com/contact
+    about: Use the private contact page for account access or personal support.
+  - name: Report a security vulnerability
+    url: https://github.com/AtikHasan16/spellycraft-web/blob/main/SECURITY.md
+    about: Follow the private reporting instructions; do not post vulnerabilities publicly.

@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a reproducible problem in the SpellyCraft website.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For account-specific support, use the [contact page](https://www.spellycraft.com/contact).
+        Do not include passwords, API keys, access tokens, or personal data. For security issues, follow [SECURITY.md](https://github.com/AtikHasan16/spellycraft-web/blob/main/SECURITY.md) instead of filing a public issue.
+  - type: input
+    id: summary
+    attributes:
+      label: What happened?
+      description: Give a short, specific summary of the problem.
+      placeholder: Audio does not play in the spelling practice screen
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area is affected?
+      options:
+        - Public website
+        - Workspace or navigation
+        - Sign-in or account
+        - Vocabulary or grammar content
+        - Audio or text-to-speech
+        - Reading or Skills Lab
+        - Community features
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest set of steps that reliably reproduces the issue.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected and actual behavior
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and version, operating system, and device type if relevant.
+      placeholder: Firefox 132, Windows 11, desktop
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Additional context
+      description: Add sanitized screenshots or console output. Remove personal data and secrets.
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed credentials and personal information, and this report does not disclose a security vulnerability.
+          required: true
