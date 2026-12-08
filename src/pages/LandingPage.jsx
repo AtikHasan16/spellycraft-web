@@ -171,7 +171,7 @@ function ScrimmedHeroStage() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <Link
             to="/workspace/flashcard"
-            className="imlaa-btn-primary min-h-12 gap-2 rounded-full px-7 text-sm sm:text-base shadow-xl"
+            className="imlaa-btn-primary min-h-12 gap-2 rounded-xl px-7 text-sm sm:text-base shadow-xl"
           >
             <span>Start learning free</span>
             <HiArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -182,7 +182,7 @@ function ScrimmedHeroStage() {
               speakWithMicrosoftTTS("SpellyCraft sharpens English orthography and fluency.")
             }
             aria-label="Play spoken sample"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/35 px-5 text-xs sm:text-sm text-white backdrop-blur-md transition hover:bg-white/15 active:scale-95 cursor-pointer"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/25 bg-black/35 px-5 text-sm text-white backdrop-blur-md transition hover:bg-white/15 active:scale-95 cursor-pointer"
           >
             <HiSpeakerWave className="h-4 w-4 text-emerald-300" aria-hidden="true" />
             <span>Hear sample</span>

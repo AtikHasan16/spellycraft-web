@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import RandomQuizSetupModal from "../components/RandomQuizSetupModal";
 import GrammarLessonModal from "../components/GrammarLessonModal";
 import PageFocusGuide from "../components/PageFocusGuide";
+import CategoryFilterBar from "../components/CategoryFilterBar";
 import { SkeletonDrillCard } from "../components/Skeletons";
 import { GRAMMAR_GUIDE_STEPS } from "../data/pageFocusGuideSteps";
 import { useCountdownTimer } from "../hooks/useCountdownTimer";
@@ -25,7 +26,6 @@ import {
   HiSparkles,
   HiLightBulb,
   HiArrowRight,
-  HiArrowUpRight,
   HiQuestionMarkCircle,
 } from "react-icons/hi2";
 
@@ -335,40 +335,21 @@ export default function GrammarPage() {
 
       {/* 2. Topics Overview */}
       {viewMode === "overview" && (
-        <div className="flex flex-col space-y-6">
-          <div
-            data-guide-target="grammar-categories"
-            className="flex flex-wrap items-center gap-3"
-          >
-            {GRAMMAR_CATEGORIES.map((cat) => {
-              const count =
+        <div className="flex flex-col space-y-4 sm:space-y-6">
+          <CategoryFilterBar
+            items={GRAMMAR_CATEGORIES.map((cat) => ({
+              id: cat.id,
+              label: cat.label,
+              count:
                 cat.id === "all"
                   ? dynamicGrammarTopics.length
-                  : dynamicGrammarTopics.filter((t) => t.category === cat.id).length;
-
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`imlaa-tab-btn flex items-center space-x-2 min-h-11 ${
-                    activeCategory === cat.id ? "active" : ""
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  <span
-                    className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                      activeCategory === cat.id
-                        ? "bg-white/20 text-white"
-                        : "bg-plum/10 text-plum"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  : dynamicGrammarTopics.filter((t) => t.category === cat.id).length,
+            }))}
+            activeId={activeCategory}
+            onSelect={setActiveCategory}
+            guideTarget="grammar-categories"
+            ariaLabel="Grammar module categories"
+          />
 
           <div
             key={activeCategory}
@@ -383,24 +364,13 @@ export default function GrammarPage() {
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold sm:text-base text-body-dark leading-snug truncate">
+                      <h3 className="text-base font-bold text-body-dark leading-snug truncate">
                         {topic.title}
                       </h3>
-                      <span className="text-[11px] font-bold text-muted-label">
+                      <span className="text-xs font-bold text-muted-label">
                         {topic.exercisesCount} exercises · {topic.percent}% mastery
                       </span>
                     </div>
-
-                    <button
-                      type="button"
-                      disabled={!topic.realCount || topic.realCount === 0}
-                      onClick={() => handleStartTopic(topic)}
-                      aria-label={`Drill ${topic.title}`}
-                      title={`Drill ${topic.title}`}
-                      className="inline-flex sm:hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
-                    >
-                      <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
                   </div>
 
                   <p className="text-xs sm:text-sm text-muted-label leading-snug line-clamp-2">
@@ -416,7 +386,7 @@ export default function GrammarPage() {
                         style={{ width: `${topic.percent}%` }}
                       />
                     </div>
-                    <span className="font-mono text-[11px] sm:text-[13px] text-muted-label shrink-0">
+                    <span className="font-mono text-xs sm:text-sm text-muted-label shrink-0">
                       {topic.percent}%
                     </span>
                   </div>
@@ -426,7 +396,7 @@ export default function GrammarPage() {
                       type="button"
                       onClick={() => handlePreviewLesson(topic.id)}
                       title="Open Guided Lesson & Formulas"
-                      className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-plum/20 px-1.5 sm:px-3 text-[10px] sm:text-[13px] font-semibold text-body-dark hover:bg-plum/10 transition cursor-pointer"
+                      className="imlaa-btn-secondary min-h-11 flex-1 whitespace-nowrap rounded-xl px-2 sm:px-3 py-2 text-xs sm:text-sm font-semibold"
                     >
                       Learn
                     </button>
@@ -435,11 +405,7 @@ export default function GrammarPage() {
                       type="button"
                       disabled={!topic.realCount || topic.realCount === 0}
                       onClick={() => handleStartTopic(topic)}
-                      className={`min-h-11 flex-1 whitespace-nowrap rounded-xl px-1.5 sm:px-3.5 text-[10px] sm:text-[13px] font-bold transition ${
-                        !topic.realCount || topic.realCount === 0
-                          ? "bg-plum/15 text-muted-label cursor-not-allowed opacity-60"
-                          : "bg-plum text-white hover:bg-plum-hover cursor-pointer"
-                      }`}
+                      className="imlaa-btn-primary min-h-11 flex-1 whitespace-nowrap rounded-xl px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-bold"
                     >
                       {topic.realCount === 0 ? "Coming Soon" : "Drill"}
                     </button>

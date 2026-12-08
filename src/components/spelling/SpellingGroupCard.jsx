@@ -2,7 +2,6 @@
  * Spelling corpus card (src/components/spelling/SpellingGroupCard.jsx)
  * Compact card matching the flashcard category card on every screen size.
  */
-import { HiArrowUpRight } from "react-icons/hi2";
 
 export default function SpellingGroupCard({
   group,
@@ -21,22 +20,11 @@ export default function SpellingGroupCard({
       <div className="space-y-1.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="text-sm font-bold sm:text-base text-body-dark leading-snug truncate">
+            <h3 className=" font-bold text-base text-body-dark leading-snug truncate">
               {group.title}
             </h3>
-            <span className="text-[11px] text-muted-label">{subtitle}</span>
+            <span className="text-xs text-muted-label">{subtitle}</span>
           </div>
-
-          <button
-            type="button"
-            disabled={!group.wordsCount}
-            onClick={() => onStartDrill(group, false)}
-            aria-label={`Start spelling ${group.title}`}
-            title={`Start spelling ${group.title}`}
-            className=" sm:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-plum/20 text-body-dark hover:bg-plum hover:text-white hover:border-plum transition cursor-pointer disabled:opacity-40"
-          >
-            <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </button>
         </div>
 
         {group.description && (
@@ -54,7 +42,7 @@ export default function SpellingGroupCard({
               style={{ width: `${group.percent}%` }}
             />
           </div>
-          <span className="font-mono text-[11px] text-muted-label shrink-0">
+          <span className="font-mono text-xs text-muted-label shrink-0">
             {group.percent}%
           </span>
         </div>
@@ -66,7 +54,7 @@ export default function SpellingGroupCard({
               onClick={() => onPracticeMistakes(group)}
               aria-label={`Practice mistakes in ${group.title}`}
               title={`Practice mistakes in ${group.title}`}
-              className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-rose-300 px-1.5 sm:px-3 text-[10px] sm:text-[13px]  text-rose-700 hover:bg-rose-50 transition cursor-pointer font-semibold"
+              className="imlaa-btn-secondary min-h-11 flex-1 whitespace-nowrap rounded-xl border-rose-300 px-2 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-50"
             >
               Mistakes ({group.incorrectCount})
             </button>
@@ -74,7 +62,7 @@ export default function SpellingGroupCard({
             <button
               type="button"
               onClick={() => onStartQuiz(group)}
-              className="min-h-11 flex-1 whitespace-nowrap rounded-xl border border-plum/20 px-1.5 sm:px-3 text-[10px] sm:text-[13px] text-body-dark hover:bg-plum/10 transition cursor-pointer font-bold"
+              className="imlaa-btn-secondary min-h-11 flex-1 whitespace-nowrap rounded-xl px-2 sm:px-3 py-2 text-xs sm:text-sm font-bold"
             >
               Quiz
             </button>
@@ -86,7 +74,7 @@ export default function SpellingGroupCard({
             onClick={() => onStartDrill(group, false)}
             aria-label={`Start spelling ${group.title}`}
             title={`Start spelling ${group.title}`}
-            className="min-h-11 flex-1 whitespace-nowrap rounded-xl bg-plum px-1.5 sm:px-3.5 text-[10px] sm:text-[13px] font-bold text-white hover:bg-plum-hover transition cursor-pointer disabled:opacity-40"
+            className="imlaa-btn-primary min-h-11 flex-1 whitespace-nowrap rounded-xl px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-bold"
           >
             Start
           </button>

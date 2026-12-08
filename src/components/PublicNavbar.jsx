@@ -42,7 +42,7 @@ export default function PublicNavbar({ flush = false }) {
     <>
       <Link
         to="/workspace/flashcard"
-        className="imlaa-btn-primary min-h-11 rounded-full px-5 text-sm font-bold"
+        className="imlaa-btn-primary min-h-11 rounded-xl px-5 text-sm font-bold"
       >
         Workspace
       </Link>
@@ -92,13 +92,13 @@ export default function PublicNavbar({ flush = false }) {
     <>
       <Link
         to="/login"
-        className="inline-flex min-h-11 items-center justify-center rounded-full border border-plum/20 px-5 text-sm font-semibold text-plum hover:bg-plum/5"
+        className="imlaa-btn-secondary min-h-11 rounded-xl px-5 text-sm font-semibold"
       >
         Sign in
       </Link>
       <Link
         to="/register"
-        className="imlaa-btn-primary min-h-11 rounded-full px-5 text-sm font-bold"
+        className="imlaa-btn-primary min-h-11 rounded-xl px-5 text-sm font-bold"
       >
         Create account
       </Link>
@@ -110,7 +110,7 @@ export default function PublicNavbar({ flush = false }) {
       <header
         className={`fixed left-1/2 top-3 z-40 w-full max-w-7xl -translate-x-1/2 px-4 transition-transform duration-300 sm:px-6 ${visible ? "translate-y-0" : "translate-y-[-150%]"}`}
       >
-        <div className="rounded-2xl border theme-navbar shadow-lg backdrop-blur-xl backdrop-saturate-150">
+        <div className="rounded-2xl border theme-navbar shadow-lg backdrop-blur-2xl backdrop-saturate-150">
           <div className="flex min-h-18 items-center justify-between gap-4 px-4 sm:px-6">
             <Logo></Logo>
             <nav

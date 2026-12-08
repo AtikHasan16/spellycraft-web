@@ -218,7 +218,7 @@ export default function QuickDictionaryLookup({ variant = "floating" }) {
           role="dialog"
           aria-modal="false"
           aria-label="Quick English Dictionary"
-          className={`${panelPositionClass} theme-floating-panel rounded-2xl p-4 shadow-2xl space-y-3 max-h-[80vh] overflow-y-auto`}
+          className={`${panelPositionClass} bg-base-100  rounded-2xl p-4 shadow-2xl space-y-3 max-h-[80vh] overflow-y-auto`}
         >
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -276,12 +276,13 @@ export default function QuickDictionaryLookup({ variant = "floating" }) {
             </label>
           )}
 
-          {loading && (
-            <SkeletonWordMeaning />
-          )}
+          {loading && <SkeletonWordMeaning />}
 
           {lookupError && (
-            <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            <p
+              role="alert"
+              className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+            >
               {lookupError}
             </p>
           )}

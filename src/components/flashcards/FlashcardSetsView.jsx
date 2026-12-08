@@ -3,6 +3,7 @@
  * Renders pill category tabs, compact 2-up/3-up category cards, and pagination.
  */
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
+import CategoryFilterBar from "../CategoryFilterBar";
 import FlashcardGroupCard from "./FlashcardGroupCard";
 
 export default function FlashcardSetsView({
@@ -22,26 +23,13 @@ export default function FlashcardSetsView({
 }) {
   return (
     <div className="flex flex-col space-y-4 sm:space-y-6">
-      <div
-        data-guide-target="flashcard-parts"
-        className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-      >
-        {parts.map((part) => {
-          const active = activePart === part;
-          return (
-            <button
-              key={part}
-              type="button"
-              onClick={() => onPartChange(part)}
-              className={`imlaa-tab-btn shrink-0 min-h-11 ${
-                active ? "active" : ""
-              }`}
-            >
-              {part}
-            </button>
-          );
-        })}
-      </div>
+      <CategoryFilterBar
+        items={parts.map((part) => ({ id: part, label: part }))}
+        activeId={activePart}
+        onSelect={onPartChange}
+        guideTarget="flashcard-parts"
+        ariaLabel="Flashcard vocabulary categories"
+      />
 
       <div className="flex items-center justify-between">
         <h2 className="text-sm sm:text-base text-body-dark">Categories</h2>
