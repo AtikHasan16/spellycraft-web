@@ -691,6 +691,9 @@ body {
   --surface-review-button: #ffffff;
   --text-review: #9f1239;
   --button-review: #be123c;
+  --surface-footer: linear-gradient(180deg, #381f25 0%, #1e1015 44%, #090507 100%);
+  --surface-footer-aura: radial-gradient(ellipse at 50% 0%, rgba(180, 118, 134, 0.28) 0%, transparent 70%);
+  --footer-accent: #f0c4cd;
 }
 
 :root[data-theme="dark"] {
@@ -739,6 +742,9 @@ body {
   --color-base-content: #e8dfe3;
   --color-primary: #cca0ab;
   --color-primary-content: #181417;
+  --surface-footer: linear-gradient(180deg, #271a1f 0%, #181014 48%, #090608 100%);
+  --surface-footer-aura: radial-gradient(ellipse at 50% 0%, rgba(228, 183, 193, 0.22) 0%, transparent 70%);
+  --footer-accent: #e4b7c1;
 }
 
 :root[data-theme="dark-charcoal"] {
@@ -787,6 +793,9 @@ body {
   --color-base-content: #e0e0e0;
   --color-primary: #888888;
   --color-primary-content: #ffffff;
+  --surface-footer: linear-gradient(180deg, #222222 0%, #141414 48%, #070707 100%);
+  --surface-footer-aura: radial-gradient(ellipse at 50% 0%, rgba(184, 184, 184, 0.16) 0%, transparent 70%);
+  --footer-accent: #d4d4d4;
 }
 
 :root[data-theme="dark-slate"] {
@@ -835,6 +844,9 @@ body {
   --color-base-content: #dbdfe6;
   --color-primary: #53627a;
   --color-primary-content: #dbdfe6;
+  --surface-footer: linear-gradient(180deg, #162a2e 0%, #0d181a 48%, #040809 100%);
+  --surface-footer-aura: radial-gradient(ellipse at 50% 0%, rgba(135, 187, 197, 0.24) 0%, transparent 70%);
+  --footer-accent: #87bbc5;
 }
 
 :root[data-theme^="dark"] body {

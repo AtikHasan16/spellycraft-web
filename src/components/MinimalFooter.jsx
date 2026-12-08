@@ -202,19 +202,17 @@ export default function MinimalFooter({ compact = false }) {
   return (
     <footer
       ref={footerRef}
-      className="relative mt-auto w-full overflow-hidden border-t border-plum/20 text-white"
+      className="relative mt-auto w-full overflow-hidden border-t border-[var(--brand-border)] text-white"
       style={{
-        background:
-          "linear-gradient(180deg, #27151c 0%, #160c11 45%, #0c0609 78%, #050304 100%)",
+        background: "var(--surface-footer)",
       }}
     >
-      {/* Soft plum top aura */}
+      {/* Theme-tinted top aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-60"
+        className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-75"
         style={{
-          background:
-            "radial-gradient(ellipse at 50% 0%, rgba(168, 108, 126, 0.25) 0%, rgba(16, 9, 13, 0) 70%)",
+          background: "var(--surface-footer-aura)",
         }}
       />
 
@@ -223,14 +221,17 @@ export default function MinimalFooter({ compact = false }) {
           {/* Left Column: Open Source, Contribute & Official GitHub Card */}
           <div className="space-y-6 lg:col-span-5">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-semibold tracking-wider text-rose-200 uppercase">
+              <div
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-semibold tracking-wider uppercase"
+                style={{ color: "var(--footer-accent)" }}
+              >
                 <HiSparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open English Learning Studio</span>
               </div>
               <h2 className="text-2xl font-black tracking-tight text-white">
                 Built with learners, for sharper recall &amp; exam readiness.
               </h2>
-              <p className="max-w-md text-sm leading-relaxed text-white/70">
+              <p className="max-w-md text-sm leading-relaxed text-white/75">
                 Help expand academic word banks, report audio fixes, or inspect the open
                 frontend repository on GitHub.
               </p>
@@ -240,7 +241,7 @@ export default function MinimalFooter({ compact = false }) {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/workspace/contribute"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#1e1015] shadow-md transition hover:bg-rose-50"
+                className="imlaa-btn-primary min-h-11 gap-2 rounded-xl px-4 text-sm font-bold shadow-md"
               >
                 <span>Contribute</span>
                 <HiArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -249,7 +250,11 @@ export default function MinimalFooter({ compact = false }) {
                 to="/support-us"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/8 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
               >
-                <HiHeart className="h-4 w-4 text-rose-300" aria-hidden="true" />
+                <HiHeart
+                  className="h-4 w-4 shrink-0"
+                  style={{ color: "var(--footer-accent)" }}
+                  aria-hidden="true"
+                />
                 <span>Support Us</span>
               </Link>
             </div>
@@ -260,21 +265,21 @@ export default function MinimalFooter({ compact = false }) {
                 href={GITHUB_REPO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-11 items-center gap-3 rounded-xl border border-white/20 bg-gradient-to-r from-white/12 to-white/5 px-4 py-2 text-sm transition hover:border-rose-200/45 hover:from-white/18"
+                className="group inline-flex min-h-11 items-center gap-3 rounded-xl border border-white/20 bg-gradient-to-r from-white/12 to-white/5 px-4 py-2 text-sm transition hover:border-white/40 hover:from-white/18"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#140b0e] shadow-xs">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f8f5f6] text-[#140b0e] shadow-xs">
                   <GithubMark className="h-5 w-5" />
                 </span>
                 <span className="text-left">
                   <span className="block text-xs font-bold text-white">
                     Open on GitHub
                   </span>
-                  <span className="block font-mono text-xs text-white/65">
+                  <span className="block font-mono text-xs text-white/70">
                     AtikHasan16/spellycraft-web
                   </span>
                 </span>
                 <HiArrowTopRightOnSquare
-                  className="ml-1 h-4 w-4 text-white/60 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                  className="ml-1 h-4 w-4 text-white/65 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
                   aria-hidden="true"
                 />
               </a>
@@ -327,7 +332,8 @@ export default function MinimalFooter({ compact = false }) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1.5 text-sm text-rose-200/90 transition hover:text-white hover:underline"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm transition hover:text-white hover:underline"
+                      style={{ color: "var(--footer-accent)" }}
                     >
                       <span>{item.name}</span>
                       <HiArrowTopRightOnSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

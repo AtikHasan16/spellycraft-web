@@ -518,7 +518,7 @@ export function HelpAssistantPage() {
   }
 
   return (
-    <main className="h-dvh overflow-hidden bg-[var(--surface-page)] px-3 py-3 sm:px-6 sm:py-6">
+    <main className="h-dvh overflow-hidden bg-(--surface-page) px-3 py-3 sm:px-6 sm:py-6">
       <div className="mx-auto flex h-full min-h-0 max-w-3xl flex-col">
         <div className="mb-3 flex shrink-0 items-center justify-between gap-3 px-1 sm:mb-5">
           <div className="flex items-center gap-3">
