@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import {
   HiAcademicCap,
@@ -13,6 +13,7 @@ import {
   HiChevronDown,
   HiChevronLeft,
   HiChevronRight,
+  HiChevronUp,
   HiCloudArrowUp,
   HiFolder,
   HiMagnifyingGlass,
@@ -59,9 +60,12 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
   const navigate = useNavigate();
   const location = useLocation();
   const searchInputRef = useRef(null);
+  const navScrollerRef = useRef(null);
+  const navContentRef = useRef(null);
 
   const [query, setQuery] = useState("");
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [navScroll, setNavScroll] = useState({ up: false, down: false });
   const [openGroups, setOpenGroups] = useState({
     practice: true,
     exams: true,
@@ -191,6 +195,35 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
 
   const toggleGroup = (groupId) => {
     setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
+  const updateNavScrollState = useCallback(() => {
+    const el = navScrollerRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    setNavScroll({
+      up: el.scrollTop > 4,
+      down: maxScroll > 4 && el.scrollTop < maxScroll - 4,
+    });
+  }, []);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(updateNavScrollState);
+    const scroller = navScrollerRef.current;
+    const content = navContentRef.current;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateNavScrollState) : null;
+    if (scroller) ro?.observe(scroller);
+    if (content) ro?.observe(content);
+    window.addEventListener("resize", updateNavScrollState);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener("resize", updateNavScrollState);
+    };
+  }, [openGroups, query, activeExamMode, collapsed, updateNavScrollState]);
+
+  const scrollNavBy = (delta) => {
+    navScrollerRef.current?.scrollBy({ top: delta, behavior: "smooth" });
   };
 
   const avatarColor = getAvatarColor(user?.name);
@@ -386,13 +419,41 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
           )}
         </div>
 
-        {/* Grouped Navigation (no vertical scrollbar) */}
-        <nav
-          aria-label="Grouped workspace routes"
-          className="flex-1 min-h-0 overflow-hidden px-2.5 py-2.5 flex flex-col justify-start"
-        >
-          {renderGroupList(collapsed)}
-        </nav>
+        {/* Grouped Navigation (scrollbar-free, up/down arrowed scroll) */}
+        <div className="flex-1 min-h-0 flex flex-col">
+          {navScroll.up && (
+            <button
+              type="button"
+              onClick={() => scrollNavBy(-180)}
+              aria-label="Scroll navigation up"
+              title="Scroll up"
+              className="shrink-0 flex min-h-11 w-full items-center justify-center border-b border-plum/10 text-muted-label hover:bg-plum-light hover:text-plum transition cursor-pointer"
+            >
+              <HiChevronUp className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+
+          <nav
+            ref={navScrollerRef}
+            onScroll={updateNavScrollState}
+            aria-label="Grouped workspace routes"
+            className="flex-1 min-h-0 overflow-y-auto no-scrollbar scroll-smooth px-2.5 py-2.5 flex flex-col justify-start"
+          >
+            <div ref={navContentRef}>{renderGroupList(collapsed)}</div>
+          </nav>
+
+          {navScroll.down && (
+            <button
+              type="button"
+              onClick={() => scrollNavBy(180)}
+              aria-label="Scroll navigation down"
+              title="Scroll down"
+              className="shrink-0 flex min-h-11 w-full items-center justify-center border-t border-plum/10 text-plum hover:bg-plum-light transition cursor-pointer"
+            >
+              <HiChevronDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
 
         {/* Bottom Profile, Theme Switcher & Exit */}
         <div className="shrink-0 border-t border-plum/10 p-2.5 space-y-2">
@@ -586,7 +647,7 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
               </label>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3">
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 py-3">
               {renderGroupList(false, () => setMobileDrawerOpen(false))}
             </div>
 

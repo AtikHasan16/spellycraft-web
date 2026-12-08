@@ -14,6 +14,8 @@ import ThemeSwitcher from "../components/ThemeSwitcher";
 import Turnstile from "../components/Turnstile";
 import { showErrorAlert } from "../utils/sweetalert";
 
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGeZ3kmXTNEOx2Ey";
+
 function getPostAuthPath(location) {
   const from = location.state?.from;
   const pathname = typeof from === "string" ? from : from?.pathname;
@@ -716,7 +718,7 @@ export default function AuthPage() {
                 <Turnstile
                   key={authMode}
                   ref={turnstileRef}
-                  sitekey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+                  sitekey={TURNSTILE_SITE_KEY}
                   onVerify={(token) => {
                     setCaptchaToken(token);
                     setCaptchaError("");
