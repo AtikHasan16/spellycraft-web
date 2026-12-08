@@ -267,7 +267,10 @@ function HelpChat({ fullPage = false, onClose }) {
 
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-plum-border/40 bg-plum-light px-4 py-2 text-xs text-plum">
         <div className="flex min-w-0 items-center gap-2" role="status">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-emerald-600"
+            aria-hidden="true"
+          />
           <span className="wrap-anywhere">
             Vocabulary, grammar, and platform help only.
           </span>
@@ -328,7 +331,10 @@ function HelpChat({ fullPage = false, onClose }) {
           </div>
         )}
         {failedRequest && (
-          <div className="flex items-center justify-between gap-3 text-xs text-rose-700" role="alert">
+          <div
+            className="flex items-center justify-between gap-3 text-xs text-rose-700"
+            role="alert"
+          >
             <span className="wrap-anywhere">{failedRequest.error}</span>
             <button
               type="button"
@@ -488,7 +494,7 @@ export default function HelpAssistant() {
         aria-expanded={open}
         aria-controls={open ? "help-assistant-panel" : undefined}
         aria-label={open ? "Close SpellyCraft help" : "Open SpellyCraft help"}
-        className="group relative inline-flex min-h-14 min-w-14 items-center justify-center rounded-full bg-plum text-white shadow-xl shadow-plum/25 transition duration-200 hover:-translate-y-1 hover:bg-plum-hover focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-plum"
+        className="group relative inline-flex min-h-14 min-w-14 items-center justify-center rounded-full bg-plum text-white  transition duration-200 hover:-translate-y-1 hover:bg-plum-hover focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-plum"
       >
         {open ? (
           <HiXMark className="h-6 w-6" aria-hidden="true" />
