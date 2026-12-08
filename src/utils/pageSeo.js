@@ -7,7 +7,7 @@ const PAGE_METADATA = {
   "/": {
     title: "English Spelling, Vocabulary & Reading Practice",
     description:
-      "Practice English spelling with audio dictation, build academic vocabulary and reading fluency, and strengthen grammar with SpellyCraft's free learning tools.",
+      "Practice English spelling with audio dictation, build academic vocabulary and reading fluency, and strengthen grammar alongside free IELTS and Duolingo English Test mock previews.",
   },
   "/dictionary": {
     title: "English Dictionary, IPA Phonetics & Pronunciation",
@@ -43,10 +43,75 @@ const PAGE_METADATA = {
     description:
       "Experimental IELTS Academic and General Training mock suite preview — Listening, Reading, Writing, Speaking, and question-type practice coming soon.",
   },
+  "/ielts/full-mock": {
+    title: "IELTS Full Mock Exams (Cambridge 15–20 & Unique Tests) | SpellyCraft",
+    description:
+      "Preview 24 Cambridge IELTS 15–20 tests and 5 unique full-length Academic & General Training mock exams with instant Band 0–9 diagnostics.",
+  },
+  "/ielts/listening-mock": {
+    title: "IELTS Listening Mock Tests (Parts 1–4 Audio Practice) | SpellyCraft",
+    description:
+      "Train IELTS Listening Part 1–4 mock tests with synced transcripts, variable audio speed, and Cambridge-style note completion sheets.",
+  },
+  "/ielts/reading-mock": {
+    title: "IELTS Reading Mock Tests (Academic & GT Split Screen) | SpellyCraft",
+    description:
+      "Practice computer-delivered IELTS Reading mocks in split-screen passages with highlighting, inline dictionary lookup, and T/F/NG drills.",
+  },
+  "/ielts/writing-mock": {
+    title: "IELTS Writing Task 1 & Task 2 Practice Studio | SpellyCraft",
+    description:
+      "Draft Academic & GT IELTS Writing Task 1 reports and Task 2 essays with live word count and 4-criterion Band 0–9 feedback previews.",
+  },
+  "/ielts/speaking-mock": {
+    title: "IELTS Speaking Mock Tests (Parts 1, 2 & 3 Room) | SpellyCraft",
+    description:
+      "Prepare for IELTS Speaking Parts 1, 2, and 3 with realistic cue card countdowns and fluency rubric feedback.",
+  },
+  "/ielts/listening-question-type": {
+    title: "IELTS Listening Question Types (11 Practice Formats) | SpellyCraft",
+    description:
+      "Drill every IELTS Listening question format including Form Completion, Note Completion, Multiple Choice, and Map Labelling.",
+  },
+  "/ielts/reading-question-type": {
+    title: "IELTS Reading Question Types (T/F/NG & Matching Headings) | SpellyCraft",
+    description:
+      "Master IELTS Reading question types including True/False/Not Given, Matching Headings, Summary Completion, and Multiple Choice.",
+  },
   "/det": {
     title: "Duolingo English Test (DET) Adaptive Mock Suite | SpellyCraft",
     description:
       "Experimental DET adaptive mock suite preview covering all 13 question formats and Literacy, Comprehension, Conversation, and Production subscores.",
+  },
+  "/det/full-mock": {
+    title: "Duolingo English Test (DET) Full Adaptive Mock | SpellyCraft",
+    description:
+      "Experience adaptive Duolingo English Test full mocks calibrated to the 10–160 integrated band scale across all four subscores.",
+  },
+  "/det/reading-practice": {
+    title: "DET Reading Practice (Read & Complete, Interactive Reading) | SpellyCraft",
+    description:
+      "Train Duolingo English Test Reading items: Read & Select, Fill in the Blanks, Read & Complete C-tests, and 6-part Interactive Reading.",
+  },
+  "/det/listening-practice": {
+    title: "DET Listening Practice (Listen & Type, Interactive Listening) | SpellyCraft",
+    description:
+      "Sharpen Duolingo English Test Listening accuracy with 60-second Listen & Type dictation and multi-turn campus dialogues.",
+  },
+  "/det/writing-practice": {
+    title: "DET Writing Practice (Write About Photo & Essays) | SpellyCraft",
+    description:
+      "Practice Duolingo English Test Writing formats including Write About the Photo, Interactive Writing, and 5-minute Writing Samples.",
+  },
+  "/det/speaking-practice": {
+    title: "DET Speaking Practice (Speak About Photo & Read Then Speak) | SpellyCraft",
+    description:
+      "Rehearse Duolingo English Test Speaking tasks with timed prep countdowns across Photo, Read-then-Speak, and Interactive Speaking.",
+  },
+  "/det/question-type-practice": {
+    title: "All 13 Duolingo English Test (DET) Question Types | SpellyCraft",
+    description:
+      "Browse isolated skill drills for all 13 official Duolingo English Test question formats with CEFR & IELTS concordance benchmarks.",
   },
   "/contact": {
     title: "Contact SpellyCraft",

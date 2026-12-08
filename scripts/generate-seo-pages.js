@@ -52,6 +52,30 @@ function replaceCanonical(html, canonical) {
   return updated;
 }
 
+const NAV_SITELINK_ANCHORS = [
+  ['/', 'Home'],
+  ['/dictionary', 'English IPA Dictionary'],
+  ['/ielts', 'IELTS Mock Tests'],
+  ['/ielts/reading-mock', 'IELTS Reading Mocks'],
+  ['/ielts/listening-mock', 'IELTS Listening Mocks'],
+  ['/ielts/writing-mock', 'IELTS Writing Mocks'],
+  ['/ielts/speaking-mock', 'IELTS Speaking Mocks'],
+  ['/det', 'Duolingo English Test (DET) Mocks'],
+  ['/det/question-type-practice', '13 DET Question Types'],
+  ['/resources', 'Free Study Resources'],
+  ['/pricing', 'Free Learning Access'],
+  ['/about', 'About SpellyCraft'],
+];
+
+function buildFallbackBody(seo) {
+  if (seo.robots !== 'index, follow') return '';
+  const heading = seo.title.replace(/\s*\|\s*SpellyCraft$/i, '');
+  const links = NAV_SITELINK_ANCHORS
+    .map(([href, label]) => `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`)
+    .join(' · ');
+  return `<main data-seo-fallback="true" style="max-width:68rem;margin:0 auto;padding:2rem 1rem;font-family:system-ui,sans-serif"><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(seo.description)}</p><nav aria-label="Primary sections">${links}</nav></main>`;
+}
+
 function renderSeoHtml(template, seo) {
   let html = template.replace(
     /<title>[\s\S]*?<\/title>/i,
@@ -67,8 +91,12 @@ function renderSeoHtml(template, seo) {
   html = replaceMetaContent(html, 'name', 'twitter:url', seo.canonical);
   html = replaceMetaContent(html, 'name', 'twitter:title', seo.title);
   html = replaceMetaContent(html, 'name', 'twitter:description', seo.description);
+  html = replaceCanonical(html, seo.canonical);
 
-  return replaceCanonical(html, seo.canonical);
+  const fallback = buildFallbackBody(seo);
+  return fallback
+    ? html.replace('<div id="root"></div>', `<div id="root">${fallback}</div>`)
+    : html;
 }
 
 function generateSeoPages() {
@@ -88,6 +116,10 @@ function generateSeoPages() {
     assert.ok(html.includes(`<title>${escapeHtml(seo.title)}</title>`));
     assert.ok(html.includes(`href="${escapeHtml(seo.canonical)}"`));
     assert.ok(html.includes(`name="robots" content="${escapeHtml(seo.robots)}"`));
+    if (seo.robots === 'index, follow') {
+      assert.ok(html.includes('data-seo-fallback="true"'));
+      assert.ok(html.includes('<h1>'));
+    }
   }
 
   console.log(`Generated route-specific SEO metadata for ${SEO_PAGE_PATHS.length} routes.`);

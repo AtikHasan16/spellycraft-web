@@ -156,7 +156,9 @@ export default function App() {
           <Route path="/support-us" element={<PageRoute component={SupportUsPage} />} />
           <Route path="/pricing" element={<PageRoute component={PricingPage} />} />
           <Route path="/ielts" element={<PageRoute component={IeltsPublicShowcase} />} />
+          <Route path="/ielts/:sectionId" element={<PageRoute component={IeltsPublicShowcase} />} />
           <Route path="/det" element={<PageRoute component={DetPublicShowcase} />} />
+          <Route path="/det/:sectionId" element={<PageRoute component={DetPublicShowcase} />} />
           <Route path="/terms" element={<PageRoute component={LegalPage} />} />
           <Route path="/privacy" element={<PageRoute component={LegalPage} />} />
           <Route

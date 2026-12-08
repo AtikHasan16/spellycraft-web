@@ -50,7 +50,7 @@
       property="og:description"
       content="Practice English spelling with audio dictation, build academic vocabulary and reading fluency, and strengthen grammar with SpellyCraft's free learning tools."
     />
-    <meta property="og:image" content="https://www.spellycraft.com/favicon.svg" />
+    <meta property="og:image" content="https://www.spellycraft.com/logo192.png" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary" />
@@ -63,28 +63,46 @@
       name="twitter:description"
       content="Practice English spelling with audio dictation, build academic vocabulary and reading fluency, and strengthen grammar with SpellyCraft's free learning tools."
     />
-    <meta name="twitter:image" content="https://www.spellycraft.com/favicon.svg" />
+    <meta name="twitter:image" content="https://www.spellycraft.com/logo192.png" />
 
     <!-- JSON-LD Structured Data Schema -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "SpellyCraft",
-        "url": "https://www.spellycraft.com",
-        "applicationCategory": "EducationalApplication",
-        "operatingSystem": "All",
-        "description": "SpellyCraft is an active English mastery platform built for sharpening orthography, phonetic pronunciation recall, rapid academic reading fluency, grammar accuracy, and lexical discrimination.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "SpellyCraft",
-          "url": "https://www.spellycraft.com"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://www.spellycraft.com/#website",
+            "name": "SpellyCraft",
+            "alternateName": ["SpellyCraft English Studio", "SpellyCraft IELTS & DET"],
+            "url": "https://www.spellycraft.com/"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://www.spellycraft.com/#organization",
+            "name": "SpellyCraft",
+            "url": "https://www.spellycraft.com/",
+            "logo": "https://www.spellycraft.com/logo192.png",
+            "sameAs": ["https://github.com/AtikHasan16/spellycraft-web"]
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://www.spellycraft.com/#app",
+            "name": "SpellyCraft",
+            "url": "https://www.spellycraft.com/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "All",
+            "description": "Free English learning platform for IELTS preparation, Duolingo English Test (DET) mock practice, acoustic spelling dictation, academic vocabulary, and reading fluency.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "publisher": {
+              "@id": "https://www.spellycraft.com/#organization"
+            }
+          }
+        ]
       }
     </script>
 

@@ -1,6 +1,5 @@
 import { Link, Navigate, useParams } from "react-router";
 import {
-  HiArrowLeft,
   HiArrowRight,
   HiCheckCircle,
   HiClock,
@@ -16,11 +15,16 @@ import IeltsMockWorkspaceView from "../features/mock/IeltsMockWorkspaceView";
 export default function MockShowcasePage({ exam = "ielts", publicMode = false }) {
   const { sectionId } = useParams();
   const suite = MOCK_EXAMS[exam] || MOCK_EXAMS.ielts;
-  const resolvedKey = publicMode ? "hub" : sectionId || "dashboard";
+  const resolvedKey = sectionId || (publicMode ? "hub" : "dashboard");
   const pageData = suite.sections[resolvedKey];
 
-  if (!publicMode && !pageData) {
-    return <Navigate to={`${suite.workspaceBase}/dashboard`} replace />;
+  if (!pageData) {
+    return (
+      <Navigate
+        to={publicMode ? suite.publicPath : `${suite.workspaceBase}/dashboard`}
+        replace
+      />
+    );
   }
 
   if (!publicMode) {
@@ -30,6 +34,24 @@ export default function MockShowcasePage({ exam = "ielts", publicMode = false })
       <IeltsMockWorkspaceView sectionKey={resolvedKey} />
     );
   }
+
+  const publicNavTabs = [
+    { to: suite.publicPath, label: `${suite.shortName} Overview`, active: resolvedKey === "hub" },
+    ...suite.navGroups
+      .flatMap((group) => group.items)
+      .filter((item) => {
+        const slug = item.to.replace(`${suite.workspaceBase}/`, "");
+        return !["dashboard", "progress-report", "global-score-board"].includes(slug);
+      })
+      .map((item) => {
+        const slug = item.to.replace(`${suite.workspaceBase}/`, "");
+        return {
+          to: `${suite.publicPath}/${slug}`,
+          label: item.label,
+          active: resolvedKey === slug,
+        };
+      }),
+  ];
 
   const content = (
     <div className="space-y-6 animate-fade-in">
@@ -59,25 +81,33 @@ export default function MockShowcasePage({ exam = "ielts", publicMode = false })
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {publicMode ? (
-            <Link
-              to={`${suite.workspaceBase}/dashboard`}
-              className="imlaa-btn-primary min-h-11 gap-2 rounded-xl px-4 text-xs sm:text-sm font-bold"
-            >
-              <span>Open Workspace Preview</span>
-              <HiArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          ) : (
-            <Link
-              to="/workspace/dashboard"
-              className="imlaa-btn-secondary min-h-11 gap-2 rounded-xl px-4 text-xs sm:text-sm font-semibold"
-            >
-              <HiArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to SpellyCraft</span>
-            </Link>
-          )}
+          <Link
+            to={`${suite.workspaceBase}/${resolvedKey === "hub" ? "dashboard" : resolvedKey}`}
+            className="imlaa-btn-primary min-h-11 gap-2 rounded-xl px-4 text-xs sm:text-sm font-bold"
+          >
+            <span>Open Workspace Preview</span>
+            <HiArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </div>
+
+      {/* Public Crawl & Section Navigation Pills */}
+      <nav aria-label={`${suite.shortName} public sections`} className="flex flex-wrap gap-2">
+        {publicNavTabs.map((tab) => (
+          <Link
+            key={tab.to}
+            to={tab.to}
+            aria-current={tab.active ? "page" : undefined}
+            className={`min-h-11 inline-flex items-center rounded-xl px-3.5 text-xs sm:text-sm font-semibold transition ${
+              tab.active
+                ? "bg-plum text-white shadow-xs"
+                : "theme-card text-body-dark hover:border-plum/40 hover:text-plum"
+            }`}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
 
       {/* Header Card */}
       <header className="theme-card rounded-2xl p-5 sm:p-7 space-y-2">
@@ -135,7 +165,7 @@ export default function MockShowcasePage({ exam = "ielts", publicMode = false })
                 </p>
               </div>
               <Link
-                to={card.to}
+                to={card.to.replace(suite.workspaceBase, suite.publicPath)}
                 className="imlaa-btn-secondary min-h-11 w-full justify-between rounded-xl px-4 text-xs sm:text-sm font-bold"
               >
                 <span>Preview Route</span>

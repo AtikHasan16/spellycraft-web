@@ -25,6 +25,12 @@ test("sitemap routes are indexable and route metadata is generated for private p
   assert.ok(!INDEXABLE_PAGE_PATHS.some((path) => path.startsWith("/workspace")));
   assert.ok(SEO_PAGE_PATHS.includes("/login"));
   assert.ok(SEO_PAGE_PATHS.includes("/workspace/grammar/lesson/parallelism"));
+  assert.ok(INDEXABLE_PAGE_PATHS.includes("/ielts/reading-mock"));
+  assert.ok(INDEXABLE_PAGE_PATHS.includes("/det/question-type-practice"));
+  assert.equal(getPageSeo("/ielts/listening-mock").robots, "index, follow");
+  assert.equal(getPageSeo("/ielts-workspace/listening-mock").robots, "noindex, nofollow");
+  assert.equal(getPageSeo("/det/speaking-practice").robots, "index, follow");
+  assert.equal(getPageSeo("/det-workspace/speaking-practice").robots, "noindex, nofollow");
 });
 
 test("page titles keep one brand suffix when page copy already includes the brand", () => {
