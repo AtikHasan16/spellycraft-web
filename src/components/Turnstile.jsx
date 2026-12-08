@@ -79,7 +79,7 @@ const Turnstile = forwardRef(function Turnstile(
     };
   }, [sitekey]);
 
-  return <div ref={containerRef} />;
+  return <div ref={containerRef} className="min-h-16.25" />;
 });
 
 export default Turnstile;
