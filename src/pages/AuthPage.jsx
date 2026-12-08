@@ -330,7 +330,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 theme-card text-body-dark overflow-x-hidden">
+    <div className="relative min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-(--surface-1) text-body-dark overflow-x-hidden">
       {/* Top-Left Corner Controls: Back & Theme */}
       <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30 flex items-center gap-2">
         <Link
@@ -347,7 +347,7 @@ export default function AuthPage() {
       </div>
 
       {/* Left 50%: Full-Height Studio Artwork */}
-      <aside className="relative hidden lg:flex flex-col justify-start min-h-screen w-full bg-[#221519] overflow-hidden rounded-r-4xl ">
+      <aside className="relative hidden lg:flex flex-col justify-start lg:sticky lg:top-0 lg:h-screen w-full bg-[#221519] overflow-hidden rounded-r-4xl">
         <img
           src={authCoverImg}
           alt="SpellyCraft Spelling, IELTS, and DET Studio"
@@ -365,11 +365,11 @@ export default function AuthPage() {
       </aside>
 
       {/* Right 50%: Full-Height Minimalist Auth Form */}
-      <main className="flex flex-col justify-center min-h-screen w-full px-5 pt-20 pb-8 sm:px-10 lg:py-12 lg:px-14">
+      <main className="flex flex-col justify-center min-h-screen w-full px-5 pt-20 pb-6 sm:px-10 lg:py-6 lg:px-14">
         <div className="w-full max-w-md mx-auto">
           {/* Heading / Mode Header */}
           {authMode === "signin" || authMode === "signup" ? (
-            <div className="text-center mb-6">
+            <div className="text-center mb-4">
               <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-plum">
                 {authMode === "signin" ? "Welcome" : "Create account"}
               </h1>
@@ -438,7 +438,7 @@ export default function AuthPage() {
           )}
 
           {/* Main Auth Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
             {/* Full Name (Sign Up Only) */}
             {authMode === "signup" && (
               <div>
@@ -765,7 +765,7 @@ export default function AuthPage() {
 
           {/* Google OAuth + Register/Sign-In Switcher */}
           {(authMode === "signin" || authMode === "signup") && (
-            <div className="mt-6 space-y-4">
+            <div className="mt-4 space-y-3">
               <div className="relative flex items-center justify-center">
                 <div className="w-full border-t border-plum/15" />
                 <span className="bg-(--surface-1) px-3 text-xs uppercase tracking-wider text-muted-label font-bold absolute">
@@ -838,7 +838,7 @@ export default function AuthPage() {
           )}
 
           {/* Bottom Security Note */}
-          <div className="mt-6 pt-4 border-t border-plum/15 flex items-center justify-center space-x-2 text-xs text-muted-label">
+          <div className="mt-4 pt-3 border-t border-plum/15 flex items-center justify-center space-x-2 text-xs text-muted-label">
             <HiShieldCheck className="w-4 h-4 text-plum shrink-0" />
             <span>Encrypted with Supabase Auth</span>
           </div>

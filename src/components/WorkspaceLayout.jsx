@@ -100,7 +100,7 @@ export default function WorkspaceLayout() {
       {/* Minimal Footer (Desktop workspace only; mobile keeps footer on public routes only) */}
       {!hideWorkspaceChrome && !isLockedShellRoute && (
         <div className={`hidden md:block ${navCollapsed ? "md:pl-[104px]" : "md:pl-[300px]"} md:pr-3`}>
-          <MinimalFooter />
+          <MinimalFooter compact />
         </div>
       )}
     </div>

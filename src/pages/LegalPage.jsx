@@ -14,6 +14,16 @@ function Section({ title, children }) {
   );
 }
 
+function TrademarkDisclaimer() {
+  return (
+    <aside className="rounded-2xl border border-plum/20 bg-plum/5 p-4 text-sm leading-6 text-body-dark">
+      <strong>Disclaimer:</strong> IELTS® is a registered trademark of British Council,
+      IDP: IELTS Australia, and Cambridge Assessment English. This platform is not
+      affiliated with, approved by, or endorsed by the trademark owners.
+    </aside>
+  );
+}
+
 function TermsOfService() {
   return (
     <>
@@ -38,10 +48,10 @@ function TermsOfService() {
         <p>
           Study materials are for learning support. AI-generated explanations and
           translations can be incomplete or wrong; review them before relying on them.
-          SpellyCraft is independent and is not affiliated with or endorsed by IELTS.
           We do not promise a particular exam result.
         </p>
       </Section>
+      <TrademarkDisclaimer />
       <Section title="Your content and account">
         <p>
           You keep rights to material you provide. You allow us and the services we use
@@ -152,6 +162,7 @@ function PrivacyPolicy() {
           . See also our <Link className="text-plum underline" to="/terms">Terms of Service</Link>.
         </p>
       </Section>
+      <TrademarkDisclaimer />
     </>
   );
 }
