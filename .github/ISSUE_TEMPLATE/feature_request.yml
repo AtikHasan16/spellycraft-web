@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an improvement to SpellyCraft or its learning experience.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For account-specific support, use the [contact page](https://www.spellycraft.com/contact).
+        Please describe the learner need and avoid including personal data or credentials.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Describe the learner or maintainer need, not just the desired feature.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: Describe the proposed behavior and where it would fit in the product.
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Who would benefit, and how?
+      description: Explain the expected learning, accessibility, or maintenance benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or additional context
+      description: Mention alternatives you've considered, relevant examples, or constraints.
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked for an existing request and removed any personal information or credentials.
+          required: true
