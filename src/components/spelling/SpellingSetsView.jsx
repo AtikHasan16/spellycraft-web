@@ -3,6 +3,7 @@
  * Renders part tabs, the mistakes grid, paginated corpus cards, and paging.
  */
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
+import CategoryFilterBar from "../CategoryFilterBar";
 import SpellingGroupCard from "./SpellingGroupCard";
 import SpellingMistakeCard from "./SpellingMistakeCard";
 
@@ -24,21 +25,17 @@ export default function SpellingSetsView({
   onPracticeMistakes,
 }) {
   return (
-    <div className="flex flex-col space-y-6">
-      <div data-guide-target="spelling-parts" className="flex flex-wrap items-center gap-2">
-        {parts.map((part) => (
-          <button
-            key={part}
-            type="button"
-            onClick={() => onPartChange(part)}
-            className={`imlaa-tab-btn min-h-11 ${
-              activePart === part ? "active" : ""
-            }`}
-          >
-            {part === "Mistakes" ? `Mistakes (${mistakes.length})` : part}
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-col space-y-4 sm:space-y-6">
+      <CategoryFilterBar
+        items={parts.map((part) => ({
+          id: part,
+          label: part === "Mistakes" ? `Mistakes (${mistakes.length})` : part,
+        }))}
+        activeId={activePart}
+        onSelect={onPartChange}
+        guideTarget="spelling-parts"
+        ariaLabel="Spelling vocabulary categories"
+      />
 
       <div
         key={activePart}

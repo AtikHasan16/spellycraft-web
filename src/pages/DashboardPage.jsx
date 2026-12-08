@@ -557,7 +557,7 @@ export default function DashboardPage() {
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
               <div className="theme-card-soft rounded-xl px-3 py-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                <span className="block text-xs font-bold uppercase tracking-wider text-muted-label">
                   Flashcard Known
                 </span>
                 <strong className="font-mono text-base font-black text-body-dark">
@@ -565,7 +565,7 @@ export default function DashboardPage() {
                 </strong>
               </div>
               <div className="theme-card-soft rounded-xl px-3 py-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                <span className="block text-xs font-bold uppercase tracking-wider text-muted-label">
                   Spelled Cleanly
                 </span>
                 <strong className="font-mono text-base font-black text-plum">
@@ -585,7 +585,7 @@ export default function DashboardPage() {
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
               <div className="theme-card-soft rounded-xl px-3 py-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                <span className="block text-xs font-bold uppercase tracking-wider text-muted-label">
                   Active Study Time
                 </span>
                 <strong className="font-mono text-base font-black text-body-dark">
@@ -597,7 +597,7 @@ export default function DashboardPage() {
                 onClick={() => navigate("/workspace/saved-words")}
                 className="theme-card-soft rounded-xl px-3 py-2 text-left hover:border-plum transition cursor-pointer"
               >
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                <span className="block text-xs font-bold uppercase tracking-wider text-muted-label">
                   Saved Word Cards
                 </span>
                 <strong className="font-mono text-base font-black text-plum">
@@ -621,7 +621,7 @@ export default function DashboardPage() {
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-plum/10">
               <div className="theme-card-soft rounded-xl px-3 py-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                <span className="block text-xs font-bold uppercase tracking-wider text-muted-label">
                   Grammar High Score
                 </span>
                 <strong className="font-mono text-base font-black text-body-dark">
@@ -631,7 +631,7 @@ export default function DashboardPage() {
                 </strong>
               </div>
               <div className="theme-card-soft rounded-xl px-3 py-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-label">
+                <span className="block text-xs font-bold uppercase tracking-wider text-muted-label">
                   Active Mistakes
                 </span>
                 <strong

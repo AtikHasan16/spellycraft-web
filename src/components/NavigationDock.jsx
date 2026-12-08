@@ -15,6 +15,7 @@ import {
   HiFolder,
   HiMagnifyingGlass,
   HiPencilSquare,
+  HiSparkles,
   HiSquares2X2,
   HiUserGroup,
   HiXMark,
@@ -110,6 +111,7 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
             { to: "/workspace/resources", label: "Resources", icon: HiFolder },
             { to: "/workspace/upload", label: "Upload Study", icon: HiCloudArrowUp },
             { to: "/workspace/community", label: "Community", icon: HiUserGroup },
+            { to: "/help", label: "AI Assistant", icon: HiSparkles },
           ],
         },
         {
@@ -452,10 +454,10 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setMobileDrawerOpen(false)}
-            className="fixed inset-0 bg-black/45 backdrop-blur-[2px] animate-backdrop-fade"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md animate-backdrop-fade"
           />
 
-          <div className="theme-floating-panel relative z-10 flex h-full w-[82%] max-w-xs flex-col border-r border-plum/15 shadow-2xl animate-drawer-slide-left">
+          <div className="theme-drawer-panel relative z-10 flex h-full w-[82%] max-w-xs flex-col border-r border-plum/20 shadow-2xl animate-drawer-slide-left">
             <div className="flex items-center justify-between border-b border-plum/10 px-4 py-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 {user?.avatarUrl ? (

@@ -470,7 +470,7 @@ export default function HelpAssistant() {
   }
 
   return (
-    <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-60 flex flex-col items-end gap-3 md:bottom-6 md:right-6">
+    <div className="hidden md:flex fixed z-60 flex-col items-end gap-3 md:bottom-6 md:right-6">
       {open && (
         <div
           id="help-assistant-panel"
