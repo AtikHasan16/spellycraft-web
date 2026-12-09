@@ -136,7 +136,7 @@ export default function PublicNavbar({ flush = false }) {
       aria-label="Open latest features drawer"
       aria-expanded={featuresDrawerOpen}
       title="Latest features & updates"
-      className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-plum/20 bg-[var(--surface-1)]/55 text-body-dark transition-all duration-150 hover:-translate-y-0.5 hover:border-plum/45 hover:bg-plum/10 hover:text-plum cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+      className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-plum/20 bg-(--surface-1)/55 text-body-dark transition-all duration-150 hover:-translate-y-0.5 hover:border-plum/45 hover:bg-plum/10 hover:text-plum cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
     >
       <MatrixGridIcon className="h-5 w-5" />
       <span
@@ -149,7 +149,7 @@ export default function PublicNavbar({ flush = false }) {
   return (
     <>
       <header
-        className={`fixed left-1/2 top-3 z-40 w-full max-w-[1380px] -translate-x-1/2 px-4 transition-transform duration-300 sm:px-6 ${
+        className={`fixed left-1/2 top-3 z-40 w-full max-w-345 -translate-x-1/2 px-4 transition-transform duration-300 sm:px-6 ${
           visible ? "translate-y-0" : "translate-y-[-150%]"
         }`}
       >

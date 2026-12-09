@@ -74,7 +74,7 @@ export default function PublicFeaturesDrawer({ open, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Latest SpellyCraft features"
-      className="fixed inset-0 z-[70] flex justify-end"
+      className="fixed inset-0 z-70 flex justify-end"
     >
       <button
         type="button"
