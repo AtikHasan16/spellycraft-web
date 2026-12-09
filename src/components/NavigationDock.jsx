@@ -360,10 +360,10 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
             to="/workspace/dashboard"
             aria-label="SpellyCraft Dashboard"
             className={`flex items-center rounded-xl transition focus-visible:ring-2 focus-visible:ring-plum focus-visible:outline-none ${
-              collapsed ? "justify-center" : "gap-2.5 px-1"
+              collapsed ? "justify-center" : "gap-3 px-1.5 py-0.5"
             }`}
           >
-            <span className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-plum/20 bg-[#E1DDC7] shadow-xs flex items-center justify-center">
+            <span className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-plum/25 bg-[#E1DDC7] shadow-xs flex items-center justify-center">
               <img
                 src={logo}
                 alt="SpellyCraft"
@@ -373,10 +373,10 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
             </span>
             {!collapsed && (
               <div className="min-w-0">
-                <span className="font-logo block text-sm tracking-tight text-body-dark truncate">
-                  SpellyCraft
+                <span className="font-logo block text-lg leading-tight tracking-tight text-body-dark truncate">
+                  SpellyCraft<span className="text-plum">.</span>
                 </span>
-                <span className="block text-xs text-muted-label truncate">
+                <span className="block text-xs font-medium text-plum/85 truncate">
                   {activeExamMode === "ielts"
                     ? "IELTS Mock Studio"
                     : activeExamMode === "det"
@@ -524,14 +524,14 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
       </aside>
 
       {/* ==================================================== */}
-      {/* Mobile: 4-Item Pill Bar + Dictionary Search Bubble   */}
+      {/* Mobile: 5-Tab Pill Bar + Dictionary Search Bubble */}
       {/* ==================================================== */}
       <nav
         aria-label="Mobile Bottom Navigation"
         className="md:hidden fixed bottom-3 left-3 right-3 z-50 pointer-events-auto"
       >
-        <div className="mx-auto flex max-w-md items-center justify-between gap-2">
-          <div className="theme-floating-panel flex flex-1 items-center justify-around rounded-full border border-plum/15 px-2 py-1.5 shadow-xl backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-md items-center justify-between gap-1.5 min-[390px]:gap-2">
+          <div className="theme-floating-panel flex min-w-0 flex-1 items-center justify-between rounded-full border border-plum/15 px-1.5 py-1.5 shadow-xl backdrop-blur-md min-[390px]:justify-around min-[390px]:px-2">
             {MOBILE_CORE_TABS.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -540,17 +540,21 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
                   to={tab.to}
                   aria-label={tab.label}
                   className={({ isActive }) =>
-                    `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-150 ${
+                    `inline-flex min-h-11 flex-1 min-w-0 items-center justify-center gap-1.5 rounded-full px-1 text-xs font-bold transition-all duration-150 min-[390px]:flex-none min-[390px]:px-3 ${
                       isActive
                         ? "bg-plum text-white shadow-xs"
-                        : "min-w-11 text-muted-label hover:text-body-dark"
+                        : "min-[390px]:min-w-11 text-muted-label hover:text-body-dark"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      {isActive && <span>{tab.label}</span>}
+                      {isActive && (
+                        <span className="hidden min-[390px]:inline whitespace-nowrap">
+                          {tab.label}
+                        </span>
+                      )}
                     </>
                   )}
                 </NavLink>
@@ -562,14 +566,16 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
               onClick={() => setMobileDrawerOpen(true)}
               aria-expanded={mobileDrawerOpen}
               aria-label="More workspace navigation"
-              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-150 cursor-pointer ${
+              className={`inline-flex min-h-11 flex-1 min-w-0 items-center justify-center gap-1.5 rounded-full px-1 text-xs font-bold transition-all duration-150 cursor-pointer min-[390px]:flex-none min-[390px]:px-3 ${
                 mobileDrawerOpen || !isMobileCoreActive
                   ? "bg-plum text-white shadow-xs"
-                  : "min-w-11 text-muted-label hover:text-body-dark"
+                  : "min-[390px]:min-w-11 text-muted-label hover:text-body-dark"
               }`}
             >
               <HiBars3 className="h-5 w-5 shrink-0" aria-hidden="true" />
-              {(mobileDrawerOpen || !isMobileCoreActive) && <span>Menu</span>}
+              {(mobileDrawerOpen || !isMobileCoreActive) && (
+                <span className="hidden min-[390px]:inline whitespace-nowrap">Menu</span>
+              )}
             </button>
           </div>
 
