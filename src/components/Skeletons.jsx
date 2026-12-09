@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 /**
  * Skeleton screens shaped like the real cards they stand in for.
  *
@@ -7,6 +9,55 @@
  * role="status" plus screen-reader text, because a shimmering box tells assistive
  * tech nothing.
  */
+
+/**
+ * Delayed animated loader for public routes — stays transparent during fast (<180ms)
+ * transitions and reveals an animated crest pulse only when loading takes longer.
+ */
+export function PublicRouteLoader() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), 180);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <div
+      role="status"
+      aria-label="Loading page"
+      className={`min-h-screen w-full flex flex-col items-center justify-center bg-[var(--surface-page)] text-body-dark transition-opacity duration-300 ${
+        visible ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      <span className="sr-only">Loading page</span>
+      {visible && (
+        <div className="flex flex-col items-center gap-4 px-4 text-center">
+          <div className="relative flex h-16 w-16 items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-2xl border-2 border-plum/30 animate-ping"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -inset-1.5 rounded-3xl border border-plum/20 border-t-plum animate-spin"
+            />
+            <img
+              src="/logo192.png"
+              alt=""
+              width="44"
+              height="44"
+              className="relative h-11 w-11 rounded-xl shadow-sm"
+            />
+          </div>
+          <p className="font-logo text-base tracking-tight text-body-dark">
+            SpellyCraft<span className="text-plum">.</span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function SkeletonFrame({ label = "Loading", className = "", children }) {
   return (

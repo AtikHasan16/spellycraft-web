@@ -11,9 +11,8 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import CapacityGuardModal from "./components/CapacityGuardModal";
 import SeoManager from "./components/SeoManager";
-import { SkeletonPage } from "./components/Skeletons";
-
-const LandingPage = lazy(() => import("./pages/LandingPage"));
+import { PublicRouteLoader, SkeletonPage } from "./components/Skeletons";
+import LandingPage from "./pages/LandingPage";
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const WorkspaceLayout = lazy(() => import("./components/WorkspaceLayout"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -84,15 +83,23 @@ function ScrollToTop() {
 
 function PageRoute({ component: Page }) {
   const { pathname } = useLocation();
-  const isWorkspaceShell = pathname === "/workspace" || pathname.startsWith("/workspace/");
+  const isWorkspaceShell =
+    pathname === "/workspace" ||
+    pathname.startsWith("/workspace/") ||
+    pathname.startsWith("/ielts-workspace") ||
+    pathname.startsWith("/det-workspace");
 
   return (
     <ErrorBoundary>
       <Suspense
         fallback={
-          <div className="min-h-screen bg-white">
-            <SkeletonPage />
-          </div>
+          isWorkspaceShell ? (
+            <div className="min-h-screen bg-white">
+              <SkeletonPage />
+            </div>
+          ) : (
+            <PublicRouteLoader />
+          )
         }
       >
         {isWorkspaceShell ? (

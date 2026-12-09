@@ -349,7 +349,7 @@ export default function AuthPage() {
       </div>
 
       {/* Left 50%: Full-Height Studio Artwork */}
-      <aside className="relative hidden lg:flex flex-col justify-start lg:sticky lg:top-0 lg:h-screen w-full bg-[#221519] overflow-hidden rounded-r-4xl">
+      <aside className="relative hidden lg:flex flex-col justify-start lg:sticky lg:top-0 lg:h-screen w-full bg-[#221519] overflow-hidden">
         <img
           src={authCoverImg}
           alt="SpellyCraft Spelling, IELTS, and DET Studio"

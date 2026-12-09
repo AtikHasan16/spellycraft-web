@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-function Logo() {
+function Logo({ tagline = "" }) {
   return (
     <Link
       to="/"
@@ -12,9 +12,18 @@ function Logo() {
         alt=""
         width="40"
         height="40"
-        className="h-10 w-10 rounded-xl"
+        className="h-10 w-10 rounded-xl shadow-2xs"
       />
-      <span className="font-logo text-lg tracking-tight">SpellyCraft</span>
+      <span className="leading-tight">
+        <span className="font-logo block text-lg sm:text-xl tracking-tight">
+          SpellyCraft<span className="text-plum">.</span>
+        </span>
+        {tagline && (
+          <span className="hidden sm:block text-xs font-medium text-body-dark/75 whitespace-nowrap">
+            {tagline}
+          </span>
+        )}
+      </span>
     </Link>
   );
 }

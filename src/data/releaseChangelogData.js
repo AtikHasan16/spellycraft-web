@@ -1,8 +1,25 @@
 export const GIT_RELEASE_SNAPSHOT = Object.freeze([
   {
+    version: "v3.2.0",
+    date: "2026-12-09",
+    badge: "Latest",
+    title: "IELTS & DET Mock Showcase, Studio Split Auth & Sticky Feature Deck",
+    highlights: [
+      "Launched experimental public showcase routes and wide workspace views for IELTS (Cambridge 15–20 + 5 original mocks) and Duolingo English Test (13 adaptive formats).",
+      "Redesigned Landing with a cascading 4-card sticky overlay showcase, decorative FAQ accordion, expanded exam portal resources, and a theme-aware gradient scroll footer.",
+      "Rebuilt Login & Registration as an edge-to-edge 50/50 split view paired with custom SpellyCraft studio artwork and corner theme controls.",
+      "Polished mobile navigation below 390px, enlarged the workspace brand header, and replaced clipping sidebar overflow with vertical chevron step-scrolling.",
+    ],
+    commits: [
+      { repo: "spellycraft-web", sha: "3c21f90", message: "feat: add public IELTS/DET routes, pre-rendered HTML SEO, and WebSite schema" },
+      { repo: "spellycraft-web", sha: "b78a41e", message: "feat: build stacked showcase deck, FAQ, and theme-variable studio footer" },
+      { repo: "spellycraft-web", sha: "8d14a0c", message: "fix: prevent <390px bottom dock clipping and mobile corpus card overflow" },
+    ],
+  },
+  {
     version: "v3.1.0",
     date: "2026-12-08",
-    badge: "Latest",
+    badge: "Workspace",
     title: "Grouped Side Navigation, App-Style Mobile Shell & Landing Refresh",
     highlights: [
       "Rebuilt the workspace side navigation into grouped sections (Practice, Skills Lab, Library & Community, Administration) with a compact active rail.",
