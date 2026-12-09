@@ -740,7 +740,7 @@ export default function DashboardPage() {
           <span className="text-xs font-semibold text-muted-label">4 Practice Engines</span>
         </div>
 
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
           {/* Module 1: Flashcards */}
           <div className="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-0.5 hover:shadow-md transition">
             <div className="space-y-2.5">
@@ -748,7 +748,7 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
                   <HiBookOpen className="w-5 h-5" />
                 </div>
-                <span className="imlaa-badge text-[11px]">Flashcards</span>
+                <span className="imlaa-badge text-xs">Flashcards</span>
               </div>
               <h3 className="text-base sm:text-lg font-bold text-body-dark">Vocabulary Recall</h3>
               <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
@@ -778,7 +778,7 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
                   <HiPencilSquare className="w-5 h-5" />
                 </div>
-                <span className="imlaa-badge text-[11px]">Spelling</span>
+                <span className="imlaa-badge text-xs">Spelling</span>
               </div>
               <h3 className="text-base sm:text-lg font-bold text-body-dark">Audio Dictation</h3>
               <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
@@ -810,7 +810,7 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
                   <HiAcademicCap className="w-5 h-5" />
                 </div>
-                <span className="imlaa-badge text-[11px]">Grammar</span>
+                <span className="imlaa-badge text-xs">Grammar</span>
               </div>
               <h3 className="text-base sm:text-lg font-bold text-body-dark">Grammar Mastery</h3>
               <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
@@ -842,7 +842,7 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-xl bg-plum-light text-plum flex items-center justify-center">
                   <HiBolt className="w-5 h-5" />
                 </div>
-                <span className="imlaa-badge text-[11px]">Skills Lab</span>
+                <span className="imlaa-badge text-xs">Skills Lab</span>
               </div>
               <h3 className="text-base sm:text-lg font-bold text-body-dark">Fluency &amp; Gap Fill</h3>
               <p className="text-xs sm:text-sm text-muted-label leading-relaxed">
@@ -947,7 +947,7 @@ export default function DashboardPage() {
       {/* ==================================================== */}
       {/* 6. Quick Action Links & Profile Hub                  */}
       {/* ==================================================== */}
-      <div className="p-6 rounded-2xl border border-plum/20 bg-white flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="theme-card p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1 text-center sm:text-left">
           <h3 className="text-base sm:text-lg font-bold text-body-dark">
             Need to update account credentials or photo?

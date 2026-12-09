@@ -169,7 +169,7 @@ export default function QuickDictionaryLookup({ variant = "floating" }) {
         aria-controls="quick-dictionary-dialog"
         aria-label={open ? "Close Quick Dictionary" : "Search Dictionary"}
         title="Quick Dictionary"
-        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-plum text-white shadow-xl border border-white/15 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum cursor-pointer"
+        className="inline-flex h-11 w-11 min-[390px]:h-12 min-[390px]:w-12 shrink-0 items-center justify-center rounded-full bg-plum text-white shadow-xl border border-white/15 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum cursor-pointer"
       >
         {open ? (
           <HiXMark className="h-5 w-5 shrink-0" aria-hidden="true" />
