@@ -334,7 +334,7 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
       <aside
         aria-label="Workspace Navigation"
         className={`hidden md:flex fixed left-4 top-4 bottom-4 z-50 flex-col theme-floating-panel rounded-3xl border border-plum/15 shadow-lg transition-[width] duration-200 select-none ${
-          collapsed ? "w-[76px]" : "w-68"
+          collapsed ? "w-19" : "w-68"
         }`}
       >
         {/* Edge Collapse / Expand Toggle */}
@@ -588,7 +588,7 @@ export default function NavigationDock({ collapsed = false, onToggleCollapse } =
       {/* ==================================================== */}
       {mobileDrawerOpen && (
         <div
-          className="md:hidden fixed inset-0 z-[60] flex"
+          className="md:hidden fixed inset-0 z-60 flex"
           role="dialog"
           aria-modal="true"
           aria-label="Workspace navigation drawer"
